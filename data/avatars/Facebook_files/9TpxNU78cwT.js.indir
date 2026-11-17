@@ -1,5 +1,0 @@
-;/*FB_PKG_DELIM*/
-
-__d("TopOfFeedAdditionalProfileDeferred.react",["deferredLoadComponent","requireDeferredForDisplay"],(function(t,n,r,o,a,i,l){"use strict";var e=r("deferredLoadComponent")(r("requireDeferredForDisplay")("TopOfFeedTrayAdditionalProfileRoot.react").__setRef("TopOfFeedAdditionalProfileDeferred.react")),s=e;l.default=s}),98);
-__d("TopOfFeedTrayAdditionalProfileRootQuery_facebookRelayOperation",[],(function(t,n,r,o,a,i){a.exports="28056566530686338"}),null);
-__d("TopOfFeedTrayAdditionalProfileRootQuery$Parameters",["TopOfFeedTrayAdditionalProfileRootQuery_facebookRelayOperation"],(function(t,n,r,o,a,i){"use strict";var e={kind:"PreloadableConcreteRequest",params:{id:n("TopOfFeedTrayAdditionalProfileRootQuery_facebookRelayOperation"),metadata:{},name:"TopOfFeedTrayAdditionalProfileRootQuery",operationKind:"query",text:null}};a.exports=e}),null);
