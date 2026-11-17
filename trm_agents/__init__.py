@@ -17,6 +17,7 @@ from .legal_shield_agent import LegalShieldAgent
 from .storyteller_agent import StorytellerAgent
 from .public_benefit_analyst_agent import PublicBenefitAnalystAgent
 from .transparency_broadcaster_agent import TransparencyBroadcasterAgent
+from .sosyal_medya_muhafiz_ajan import SosyalMedyaMuhafizAjan
 from .social_account_automation_agent import SocialAccountAutomationAgent
 from .mali_muhasebe_koprusu import MaliMuhasebeKoprusuAgent
 from .supply_quality_guardian_agent import SupplyQualityGuardianAgent
@@ -30,4 +31,4 @@ from .hukuki_sozlesme_ve_alacak_ajani import HukukiSozlesmeVeAlacakAjani
 from .siber_kalkan_ajani import SiberKalkanVeTehditAvcisi
 from .seffaflik_ve_denetim_ajani import SeffaflikVeDenetimAjani
 
-__all__ = ['CoreNexus', 'CamouflageAgent', 'AccountManagerAgent', 'AnalystAgent', 'ContentGeneratorAgent', 'QueueAgent', 'PosterAgent', 'HealthCheckAgent', 'build_expansion_agents', 'get_capacity_snapshot', 'IcerikAgent', 'SeoAgent', 'FinansAgent', 'DNPAgent', 'SentinelGuardAgent', 'FactCheckerAgent', 'LegalShieldAgent', 'StorytellerAgent', 'PublicBenefitAnalystAgent', 'TransparencyBroadcasterAgent', 'SocialAccountAutomationAgent', 'MaliMuhasebeKoprusuAgent', 'SupplyQualityGuardianAgent', 'FiyatsizlastirAjani', 'SpiritualHungerProfilerAgent', 'MasterGeoIntelligenceAgent', 'DynamicNicheProfiler', 'IcDenetimAjani', 'KureselIstihbaratAjani', 'HukukiSozlesmeVeAlacakAjani', 'SiberKalkanVeTehditAvcisi', 'SeffaflikVeDenetimAjani']
+__all__ = ['CoreNexus', 'CamouflageAgent', 'AccountManagerAgent', 'AnalystAgent', 'ContentGeneratorAgent', 'QueueAgent', 'PosterAgent', 'HealthCheckAgent', 'build_expansion_agents', 'get_capacity_snapshot', 'IcerikAgent', 'SeoAgent', 'FinansAgent', 'DNPAgent', 'SentinelGuardAgent', 'FactCheckerAgent', 'LegalShieldAgent', 'StorytellerAgent', 'PublicBenefitAnalystAgent', 'TransparencyBroadcasterAgent', 'SosyalMedyaMuhafizAjan', 'SocialAccountAutomationAgent', 'MaliMuhasebeKoprusuAgent', 'SupplyQualityGuardianAgent', 'FiyatsizlastirAjani', 'SpiritualHungerProfilerAgent', 'MasterGeoIntelligenceAgent', 'DynamicNicheProfiler', 'IcDenetimAjani', 'KureselIstihbaratAjani', 'HukukiSozlesmeVeAlacakAjani', 'SiberKalkanVeTehditAvcisi', 'SeffaflikVeDenetimAjani']

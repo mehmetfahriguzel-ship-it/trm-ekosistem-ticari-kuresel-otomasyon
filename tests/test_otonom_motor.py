@@ -7,6 +7,7 @@ da `python tests/test_otonom_motor.py` (bağımlılıksız) koşulabilir.
 """
 
 import os
+import re
 import sys
 import sqlite3
 import tempfile
@@ -42,16 +43,25 @@ def _veritabani():
 
 
 def _kayit_ekle(conn, **kw):
+    """Uçuş öncesi kapıdan GEÇEN bir kayıt üretir (kod + kaynak dolu).
+
+    Göçü burada çalıştırırız çünkü `kaynak` kolonu göçle gelir; kapı testi
+    olmayan sıradan kayıtların sıra dışı kalması testlerin niyetini bozar.
+    Kaynak istemeyen test `kaynak=None` geçebilir.
+    """
     alanlar = {
         "isletme": "Test Dukkan", "telefon": "905300000000", "kod": None,
-        "adres": "Kusadasi, test mah.", "durum": "onayli",
+        "adres": "Kusadasi, test mah.", "durum": "onayli", "kaynak": "test-liste",
     }
     alanlar.update(kw)
     if alanlar["kod"] is None:
         alanlar["kod"] = "TRM-" + str(alanlar["telefon"])[-4:] + "-" + str(os.urandom(2).hex())
+    m.sema_goc_uygula(conn)
     conn.execute(
-        "INSERT INTO esnaflar (isletme, telefon, kod, adres, durum) VALUES (?,?,?,?,?)",
-        (alanlar["isletme"], alanlar["telefon"], alanlar["kod"], alanlar["adres"], alanlar["durum"]),
+        "INSERT INTO esnaflar (isletme, telefon, kod, adres, durum, kaynak) "
+        "VALUES (?,?,?,?,?,?)",
+        (alanlar["isletme"], alanlar["telefon"], alanlar["kod"], alanlar["adres"],
+         alanlar["durum"], alanlar["kaynak"]),
     )
     conn.commit()
     return conn.execute("SELECT last_insert_rowid() AS i").fetchone()["i"]
@@ -63,7 +73,7 @@ def _yapi(**env):
     return m.Yapilandirma(e)
 
 
-def _motor(conn, yapi, gonder=None, oturum=True, kayitlar=None, aralar=None):
+def _motor(conn, yapi, gonder=None, oturum=True, kayitlar=None, aralar=None, logfn=None):
     """Motor her turda KENDI baglantisi ile calisir ve onu kapatir (uretimdeki
     veritabani_baglan() sozlesmesi). Testin kendi conn'i bu yuzden yol uzerinden
     yeni baglanti acmali; yoksa 'Cannot operate on a closed database' aliriz."""
@@ -87,7 +97,7 @@ def _motor(conn, yapi, gonder=None, oturum=True, kayitlar=None, aralar=None):
     return m.Motor(
         yapi, baglan, gonder or _gonder,
         lambda: oturum, lambda sn: (aralar if aralar is not None else []).append(sn),
-        lambda mesaj: None, simdi=lambda: TUR,
+        logfn or (lambda mesaj: None), simdi=lambda: TUR,
     )
 
 
@@ -95,9 +105,14 @@ def _motor(conn, yapi, gonder=None, oturum=True, kayitlar=None, aralar=None):
 def test_goc_idempotent_ve_veri_korunur():
     conn, yol = _veritabani()
     try:
-        id1 = _kayit_ekle(conn, isletme="Bayat Dukkan")
+        # GÖÇ ÖNCESİ ham satır: kod/kaynak kolonları henüz yokken yazılır.
+        conn.execute("INSERT INTO esnaflar (isletme, telefon, kod, adres) "
+                     "VALUES (?,?,?,?)", ("Bayat Dukkan", "905300000000", "TRM-1", "adr"))
+        conn.commit()
+        id1 = conn.execute("SELECT last_insert_rowid() AS i").fetchone()["i"]
         eklenen = m.sema_goc_uygula(conn)
         assert "izin" in eklenen and "gonderim_durumu" in eklenen
+        assert "kaynak" in eklenen, "kaynak (riza izi) gogten gelir"
         m.sema_goc_uygula(conn)  # ikinci kez: hata olmamalı, kolon listesi boş
         assert m.sema_goc_uygula(conn) == []
         row = conn.execute("SELECT isletme, izin, gonderim_durumu FROM esnaflar WHERE id=?",
@@ -106,6 +121,8 @@ def test_goc_idempotent_ve_veri_korunur():
         assert row["izin"] == 0, "izin varsayilan 0 olmali (fail-closed)"
         assert row["gonderim_durumu"] == m.HAZIR
         assert "kiralama_zamani" in m.mevcut_kolonlar(conn)
+        assert conn.execute("SELECT COUNT(*) FROM system_logs").fetchone()[0] == 0, \
+            "gog system_logs'u yaratir ama hicbir sey yazmaz"
     finally:
         conn.close(); os.unlink(yol)
 
@@ -253,7 +270,7 @@ def test_gunluk_tavan_dolunca_hicbir_sey_gonderilmez():
         m.sema_goc_uygula(conn)
         bugun = TUR.strftime("%Y-%m-%d %H:%M:%S")
         for i in range(5):
-            esnaf_id = _kayit_ekle(conn, telefon=f"9053000001{i}")
+            esnaf_id = _kayit_ekle(conn, telefon=f"9053000001{i:02d}")
             conn.execute("UPDATE esnaflar SET izin=1, gonderim_durumu=?, son_gonderim_tarihi=? "
                          "WHERE id=?", (m.GONDERILDI, bugun, esnaf_id))
         aday = _kayit_ekle(conn, telefon="905300000200")
@@ -453,7 +470,7 @@ def test_bilinen_esnaf_eleman_kuyrugu_dolu_iken_durur():
     try:
         m.sema_goc_uygula(conn)
         for i in range(8):
-            esnaf_id = _kayit_ekle(conn, telefon=f"9053000008{i}")
+            esnaf_id = _kayit_ekle(conn, telefon=f"9053000008{i:02d}")
             conn.execute("UPDATE esnaflar SET izin=1 WHERE id=?", (esnaf_id,))
         conn.commit()
         denenmis = []
@@ -636,6 +653,242 @@ def test_sabit_hat_onayinda_panel_uyarisi_ve_mobil_alani():
         assert s["ok"] and s["mobil"] == "" and "mobil-degil" in s["uyari"]
         c = m.izin_ver(conn, cep, 1, simdi=TUR)
         assert c["ok"] and c["mobil"] == "905309129965" and "uyari" not in c
+    finally:
+        conn.close(); os.unlink(yol)
+
+
+# ---------------------------------------------------------------------------
+# UÇUŞ ÖNCESİ KAPI + TELEFON HÜKMÜ + MAHREMİYET ODAKLI LOG
+# ---------------------------------------------------------------------------
+def test_numara_hukmu_bicimleri_normallestirir():
+    for giris, beklenen in (
+        ("0530 000 00 00", "905300000000"),
+        ("530 000 00 00", "905300000000"),
+        ("+90 530 000 00 00", "905300000000"),
+        ("905300000000", "905300000000"),
+        ("0 (530) 000 00 00", "905300000000"),
+        ("0256 612 99 65;0530 912 99 65", "905309129965"),
+    ):
+        cep, sonuc = m.numara_hukmu(giris)
+        assert cep == beklenen and sonuc is None, giris
+    for bozuk in ("+90 256 612 48 60", "02561234", "12345", "", None, "abc",
+                  "0530 000 00"):  # 10 haneye düşen kesik cep
+        cep, sonuc = m.numara_hukmu(bozuk)
+        assert cep is None and sonuc == m.SONUC_NUMARA, bozuk
+
+
+def test_kapi_kodu_bos_kaydi_engeller_ve_reddedildi_yazar():
+    conn, yol = _veritabani()
+    try:
+        id1 = _kayit_ekle(conn, isletme="Kodsuz", telefon="905300000501")
+        conn.execute("UPDATE esnaflar SET kod = NULL WHERE id = ?", (id1,))
+        conn.commit()
+        assert m.izin_ver(conn, id1, 1, simdi=TUR)["ok"] is True
+        assert m.uygun_esnaflar(conn, _yapi(), TUR, 20) == []
+        denenmis = []
+        _motor(yol, _yapi(OTONOM_GONDERIM="1"), kayitlar=denenmis).bir_tur()
+        assert denenmis == [], "var olmayan onay koduyla mesaj gitmez"
+        satir = conn.execute("SELECT gonderim_durumu, son_hata, deneme_sayisi "
+                             "FROM esnaflar WHERE id = ?", (id1,)).fetchone()
+        assert satir["gonderim_durumu"] == m.RED
+        assert satir["son_hata"] == m.SONUC_KOD
+        assert satir["deneme_sayisi"] == 0, "veri eksiği gönderim denemesi sayılmaz"
+        log = [r["message"] for r in conn.execute("SELECT message FROM system_logs ORDER BY id")]
+        assert log == [f"RowID: {id1} - {m.SONUC_KOD}"], log
+        elenen = {e["id"]: e["gerekce"] for e in m.engelli_kayitlar(conn, _yapi())}
+        assert elenen[id1] == "kod-bos"
+    finally:
+        conn.close(); os.unlink(yol)
+
+
+def test_kapi_kaynak_ve_opt_out_kayitlari_engeller():
+    conn, yol = _veritabani()
+    try:
+        kaynaksiz = _kayit_ekle(conn, isletme="Kaynaksiz", telefon="905300000502",
+                                kaynak=None)
+        elle_opt = _kayit_ekle(conn, isletme="Elle Opt Out", telefon="905300000512")
+        terminal = _kayit_ekle(conn, isletme="DUR Demis", telefon="905300000513")
+        for esnaf_id in (kaynaksiz, elle_opt, terminal):
+            m.izin_ver(conn, esnaf_id, 1, simdi=TUR)
+        conn.execute("UPDATE esnaflar SET opt_out = 1 WHERE id = ?", (elle_opt,))
+        conn.execute("UPDATE esnaflar SET opt_out = 1, gonderim_durumu = ? WHERE id = ?",
+                     (m.OPT_CIKTI, terminal))
+        conn.commit()
+        ozet = m.kapi_denetimi(conn, TUR)
+        assert ozet["red"] == 2, ozet
+        assert conn.execute("SELECT son_hata FROM esnaflar WHERE id = ?",
+                            (kaynaksiz,)).fetchone()[0] == m.SONUC_KAYNAK
+        assert conn.execute("SELECT son_hata FROM esnaflar WHERE id = ?",
+                            (elle_opt,)).fetchone()[0] == m.SONUC_OPT
+        # DUR'dan gelen OPT_CIKTI işareti RED ile ezilmez (kara liste zaten dolu).
+        assert conn.execute("SELECT gonderim_durumu FROM esnaflar WHERE id = ?",
+                            (terminal,)).fetchone()[0] == m.OPT_CIKTI
+        assert m.uygun_esnaflar(conn, _yapi(), TUR, 20) == []
+        elenen = {e["id"]: e["gerekce"] for e in m.engelli_kayitlar(conn, _yapi())}
+        assert elenen[kaynaksiz] == "kaynak-yok"
+    finally:
+        conn.close(); os.unlink(yol)
+
+
+def test_sabit_hat_ve_kisa_numara_gecersiz_numara_isareti_alir():
+    conn, yol = _veritabani()
+    try:
+        sabit = _kayit_ekle(conn, isletme="Sabit Hat", telefon="+90 256 612 48 60")
+        kisa = _kayit_ekle(conn, isletme="Kisa Numara", telefon="12345",
+                           kod="TRM-KISA")
+        for esnaf_id in (sabit, kisa):
+            m.izin_ver(conn, esnaf_id, 1, simdi=TUR)
+        assert m.uygun_esnaflar(conn, _yapi(), TUR, 20) == []
+        assert m.kapi_denetimi(conn, TUR)["red"] == 2
+        for esnaf_id in (sabit, kisa):
+            satir = conn.execute("SELECT durum, gonderim_durumu, son_hata "
+                                 "FROM esnaflar WHERE id = ?", (esnaf_id,)).fetchone()
+            assert satir["durum"] == m.DURUM_GECEERSIZ, "panel bu satiri gecersiz gorur"
+            assert satir["gonderim_durumu"] == m.RED
+            assert satir["son_hata"] == m.SONUC_NUMARA
+        mesajlar = [r["message"] for r in conn.execute("SELECT message FROM system_logs")]
+        assert f"RowID: {sabit} - {m.SONUC_NUMARA}" in mesajlar
+        elenen = {e["id"]: e["gerekce"] for e in m.engelli_kayitlar(conn, _yapi())}
+        assert elenen[sabit].startswith("gecersiz-numara")
+    finally:
+        conn.close(); os.unlink(yol)
+
+
+def test_on_inceleme_sql_suzgecini_ikinci_kez_dogrular():
+    """Sıra alındıktan sonra veri bozulursa (panel kodu silmiş olabilir) mesaj
+    yine de gitmez: kapı hem SQL'de hem gönderim anında aynı hükmü verir."""
+    conn, yol = _veritabani()
+    try:
+        id1 = _kayit_ekle(conn, telefon="905300000701")
+        m.izin_ver(conn, id1, 1, simdi=TUR)
+        aday = m.uygun_esnaflar(conn, _yapi(), TUR, 20)[0]
+        assert m.on_inceleme(conn, aday) == (True, m.SONUC_GONDERILDI)
+        for bozuk, bekle in (
+            ({"kod": "   "}, m.SONUC_KOD),
+            ({"kaynak": None}, m.SONUC_KAYNAK),
+            ({"opt_out": 1}, m.SONUC_OPT),
+            ({"izin": 0}, m.SONUC_IZIN),
+            ({"telefon": "0256 123 45 67"}, m.SONUC_NUMARA),
+            ({"telefon": ""}, m.SONUC_NUMARA),
+            ({"isletme": ""}, m.SONUC_SABLON),
+        ):
+            aday2 = dict(aday)
+            aday2.update(bozuk)
+            assert m.on_inceleme(conn, aday2) == (False, bekle), bozuk
+    finally:
+        conn.close(); os.unlink(yol)
+
+
+def test_veri_tamamlaninca_red_kaydi_siraya_donuyor():
+    conn, yol = _veritabani()
+    try:
+        id1 = _kayit_ekle(conn, telefon="905300000711", kaynak=None)
+        m.izin_ver(conn, id1, 1, simdi=TUR)
+        assert m.kapi_denetimi(conn, TUR)["red"] == 1
+        assert m.uygun_esnaflar(conn, _yapi(), TUR, 20) == []
+        conn.execute("UPDATE esnaflar SET kaynak = 'OSM:node/9' WHERE id = ?", (id1,))
+        conn.commit()
+        ozet = m.kapi_denetimi(conn, TUR)
+        assert ozet == {"red": 0, "donen": 1}, ozet
+        satir = conn.execute("SELECT gonderim_durumu, son_hata FROM esnaflar WHERE id = ?",
+                             (id1,)).fetchone()
+        assert satir["gonderim_durumu"] == m.HAZIR and satir["son_hata"] is None
+        assert [a["id"] for a in m.uygun_esnaflar(conn, _yapi(), TUR, 20)] == [id1]
+        assert f"RowID: {id1} - {m.SONUC_DONUS}" in [
+            r["message"] for r in conn.execute("SELECT message FROM system_logs")]
+        # Üçüncü yoklama hiçbir şey yazmaz: kapı aynı halinde dönen satırı tekrar
+        # loglamaz.
+        assert m.kapi_denetimi(conn, TUR) == {"red": 0, "donen": 0}
+    finally:
+        conn.close(); os.unlink(yol)
+
+
+def test_system_logs_kisisel_veri_tasimaz():
+    conn, yol = _veritabani()
+    try:
+        id1 = _kayit_ekle(conn, isletme="Gizli Kahve", telefon="905300000601")
+        id2 = _kayit_ekle(conn, isletme="Baska Kahve", telefon="905300000602")
+        m.izin_ver(conn, id1, 1, simdi=TUR)
+        m.izin_ver(conn, id2, 1, simdi=TUR)
+
+        def gonder(esnaf_id):
+            if esnaf_id == id1:
+                return {"status": "basarili", "esnaf_id": esnaf_id}
+            # Gerekçe işletme adı taşıyor: bu metin system_logs'a GİRMEMELİ.
+            return {"status": "gonderilemedi", "mesaj": "Baska Kahve sohbeti acilmedi"}
+
+        gorulen = []
+        motor = _motor(yol, _yapi(OTONOM_GONDERIM="1"), gonder=gonder, logfn=gorulen.append)
+        sonuc = motor.bir_tur()
+        assert sonuc["gonderilen"] == 1
+        mesajlar = [r["message"] for r in conn.execute("SELECT message FROM system_logs")]
+        assert mesajlar, "tur en az bir satir birakmali"
+        for mesaj in mesajlar:
+            assert m._LOG_DESEN.match(mesaj), mesaj
+        birlesik = " ".join(mesajlar + gorulen)
+        assert "Kahve" not in birlesik, "isim loga giremez"
+        assert "9053000006" not in birlesik, "telefon loga giremez"
+        assert f"RowID: {id1} - {m.SONUC_GONDERILDI}" in mesajlar
+        assert f"RowID: {id2} - {m.SONUC_HATA}" in mesajlar
+        # Ayrıntı son_hata'da kalır (panel teşhisi için), logda değil:
+        assert conn.execute("SELECT son_hata FROM esnaflar WHERE id = ?",
+                            (id2,)).fetchone()[0] == "Baska Kahve sohbeti acilmedi"
+    finally:
+        conn.close(); os.unlink(yol)
+
+
+def test_temiz_log_yaz_bicimdisi_metni_red_ediyor():
+    conn, yol = _veritabani()
+    try:
+        m.sema_goc_uygula(conn)
+        assert m.temiz_log_yaz(conn, 12, m.SONUC_GONDERILDI, simdi=TUR) == "RowID: 12 - GÖNDERİLDİ"
+        # Telefon/isim içeren bir metin sızsa bile satıra giremez:
+        sizan = m.temiz_log_yaz(conn, 5, "05301112233 Gizli Kahve", simdi=TUR)
+        assert sizan == "RowID: 5 - RED", sizan
+        # Küçük harfli sabit kod da büyüğe çevrilir (desen büyük harf ister).
+        assert m.temiz_log_yaz(conn, 7, "opt_out_red", simdi=TUR) == f"RowID: 7 - {m.SONUC_OPT}"
+        satirlar = conn.execute("SELECT message, timestamp FROM system_logs ORDER BY id").fetchall()
+        assert [r[1] for r in satirlar] == [TUR.strftime("%Y-%m-%d %H:%M:%S")] * 3
+        assert all(not re.search(r"\d{7,}", r[0]) for r in satirlar), \
+            "logda telefona benzeyen rakam zinciri kalamaz"
+    finally:
+        conn.close(); os.unlink(yol)
+
+
+def test_kapali_mod_kapi_denetimini_de_calistirmaz():
+    conn, yol = _veritabani()
+    try:
+        id1 = _kayit_ekle(conn, telefon="+90 256 111 22 33")
+        m.izin_ver(conn, id1, 1, simdi=TUR)
+        denenmis = []
+        _motor(yol, _yapi(OTONOM_GONDERIM="0"), kayitlar=denenmis).bir_tur()
+        assert denenmis == []
+        satir = conn.execute("SELECT gonderim_durumu FROM esnaflar WHERE id = ?",
+                             (id1,)).fetchone()
+        assert satir["gonderim_durumu"] == m.HAZIR, "kapali mod RED de yazmaz"
+        assert conn.execute("SELECT COUNT(*) FROM system_logs").fetchone()[0] == 0
+    finally:
+        conn.close(); os.unlink(yol)
+
+
+def test_onay_verilirken_kod_uyarisi_panelde_gorunur():
+    conn, yol = _veritabani()
+    try:
+        eksik = _kayit_ekle(conn, isletme="Eksik", telefon="905300000722")
+        conn.execute("UPDATE esnaflar SET kod = '', kaynak = NULL WHERE id = ?", (eksik,))
+        conn.commit()
+        son = m.izin_ver(conn, eksik, 1, simdi=TUR)
+        assert son["ok"] and son["yeniden_sirada"] is False
+        assert "kod-bos" in son["uyari"] and "kaynak-yok" in son["uyari"], son
+        assert m.uygun_esnaflar(conn, _yapi(), TUR, 20) == []
+        # Veri tamamlanınca ONAY satırı yeniden sıraya alır.
+        conn.execute("UPDATE esnaflar SET kod = 'TRM-4412', kaynak = 'liste:esnaf.csv#3' "
+                     "WHERE id = ?", (eksik,))
+        conn.execute("UPDATE esnaflar SET gonderim_durumu = ? WHERE id = ?", (m.RED, eksik))
+        conn.commit()
+        son = m.izin_ver(conn, eksik, 1, simdi=TUR)
+        assert son["ok"] and son["yeniden_sirada"] is True and "uyari" not in son
+        assert [a["id"] for a in m.uygun_esnaflar(conn, _yapi(), TUR, 20)] == [eksik]
     finally:
         conn.close(); os.unlink(yol)
 

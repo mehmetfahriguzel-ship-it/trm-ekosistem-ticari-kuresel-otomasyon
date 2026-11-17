@@ -130,31 +130,24 @@ class DriveFlashSync:
                 return True
             
             # Try service account with simplified credentials
-            if os.path.exists(self.credentials_file):
+            # Service account yalniz DPAPI kasasindan okunur. Koda gomulmus ya da
+            # diskte duz metin duran anahtar hicbir zaman kimlik kaynagi olarak
+            # kullanilmaz (Linux/VPS: kasa yoktur -> bu dal sessizce atlanir).
+            try:
+                from core.dpapi_vault import protected_file_bytes
+                kasa_ham = protected_file_bytes("service_account.json")
+            except ImportError:
+                kasa_ham = None
+            if kasa_ham:
                 try:
-                    # Create minimal service account info
-                    service_account_info = {
-                        "type": "service_account",
-                        "project_id": "trm-full-otomasyon-sistemi",
-                        "private_key_id": "c340c3e5202249bcda2080c66db1d3eabe033546",
-                        "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQDILLETEFHtMebB\nunakgXV0gZQQSYfAUK2rrdtFLgyH2UQ/VgO6p2WvWwpoW11kyMvLMe7rTG5qPPwx\nPphCgYx9nwNN2vhXYfst8WBaSvRaagOOlF7x/7hIslvPdwv3FV14IFx5laxD1Fs1\nwS8so8x4T7ngjHHIuxOQbFXrcpngBnVr5nujMLh3awyFKNgUkTzppfo0q09tEpei\nmfnsREgfRpKZg6BfxXZN1tGp+d+3pl/UMjUxTRZFw8S8mVfATPaqWbZGS7Msj823\nbpD9sKaPluMD4LnKe/Moj4Inlb5af8TgEile8OmaGV9Onab2BHo7xLoLL4jnul/H\n8WUUX8zLAgMBAAECggEAJsSFDNihzUrXUpi+xpBuA4DfAKKFAIl/gRrcNxM6iQra\njVumwD0QU/xRUTG0rkK3OWSzzW1RixDBlPX2/hZh86hatvbcFuxafaTcUNBob6RN\niQ0SMFMiyS2F23HGZvWD0zKNRlzm7oIPoiMGdGJKxNhH+wWoOcSFfviEUWOyCnFN\nwbpum9CdFKYqNjxne1PPPvcfQOY5jsP2J5nuXFb2ncgi1taSJgJPw88Hq/CK2ggv\nIRxhzn3XS8TZe4ce6ou3oFwutz77c8n/g+Q5Io9eltVUf8P3bKFaiWVamy3q0npr\nKdBfh1mOkO/ITqtdfM0u8JHoSPAasbkGB5x4g/jELQKBgQD3JTBgNihFYn0Yx7Ef\nMfUaFX7SyBf5s1TJBeNZjfV8z8oEHEInGrT52+lmvAlwUZYandv5zatTMPgGODw7\nSbBUEl8kjxhFm9xnoc9N53q52dCrkNx+1KOwCGn4HxoeJHkPzjhqfGLjTQTjxPXJ\nCZa5L0gtpWC7+1U0qHU+MuWxfwKBgQDPWLBFeV9H52Rju48vVdoYTgoLj0cDxwry\nT4sm7uAdk5VaOIfGPqGURdIzEii7bPsel42WqxbMmVYKaCec7czYugx6ZCOr9CrJ\nDD0RHINz6VbGJVMhD5Xcd+p7sSi4Mc5SJ4MCpk6dHitHdhkYPW+GLeZzZAj/IObc\n1TDltvGytQKBgAGK2N9w1xV/xNoXvPI95JKyGaWFHCkxxlCu2blgWmzZ+x/FcWA/\nGWwJxE4g1EpAKBiobYwEjZIqVxHq3e1cy13q828N+Y/NpjV7XAjXbfuk8VlwwP+F\nnojPiCY9D2mzfu2Wu2slHV3Kls2ccfpAvoCItulyWkKD7s49tkbW+qZJPAoGASKaH\npOAhHX2bNEK8qdZIA6ocZO5/8Hfmgv6SAENErbhPZXxXPoQlc2F/hDuBoCJQXui1\nSKyL4YZ8mkriTl8YHnwZ8SxzP0XfU/CA2SUHfi6tI+JiHTxrwwMVWt+5J8jzxN9p\nTR1egDjY60IbCt5D3Fzq2VWcvWAW5Bui9WpDh90CgYEAhTN64jD22PdS6VUsl2WT\nSUMpre2YhEhCwKdi3Z/WlBIhB0xslx/iSoV8SKK4k7hAp7XQsSpsAhWjsODKrd/M\nKyqLYi5ATnqi9hYXz/brVWAwMeOpV4fY4CZtMkOEaC8J0tHtbS51qZMtJEe6h9CR\nfZQg1uteOBVuAvGHCUp16Ao=\n-----END PRIVATE KEY-----\n",
-                        "client_email": "trm-full-otomasyon-sistemi@trm-full-otomasyon-sistemi.iam.gserviceaccount.com",
-                        "client_id": "112722806951435041982",
-                        "auth_uri": "https://accounts.google.com/o/oauth2/auth",
-                        "token_uri": "https://oauth2.googleapis.com/token",
-                        "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
-                        "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/trm-full-otomasyon-sistemi%40trm-full-otomasyon-sistemi.iam.gserviceaccount.com"
-                    }
-                    
+                    service_account_info = json.loads(kasa_ham.decode("utf-8"))
                     credentials = service_account.Credentials.from_service_account_info(
                         service_account_info,
                         scopes=['https://www.googleapis.com/auth/drive']
                     )
-                    
                     self.drive_service = build('drive', 'v3', credentials=credentials)
-                    logger.info("✅ Google Drive kimlik doğrulaması başarılı (Service Account)")
+                    logger.info("✅ Google Drive kimlik dogrulamasi basarili (Service Account)")
                     return True
-                    
                 except Exception as sa_error:
                     logger.warning(f"⚠️ Service account denemesi başarısız: {sa_error}")
             

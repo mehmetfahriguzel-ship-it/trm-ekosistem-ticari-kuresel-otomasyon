@@ -1,0 +1,2945 @@
+================================================================================
+TRM EKOSISTEM TICARI KURESEL OTOMASYON - "Besli Kontrol Paneli"
+A'DAN Z'YE KULLANIM REHBERI (RENK KODLU, EN UFAK AYRINTI SEVİYESİNE KADAR)
+================================================================================
+
+Hedef dosya : C:\Users\Habitat\Desktop\trm-ekosistem-ticari-kuresel-otomasyon
+               \TRM_EKOSISTEM_TICARI_KURESEL_BESLI_KONTROL_PANELI.html
+Boyut       : 212.721 bayt / 4.676 satir (tek dosya, harici CSS/JS dosyasi YOK)
+Hazirlanma  : 2026-10-22
+Tarayici    : Masaustu Chrome / Edge onerilir (Safari ve Firefox'ta ses motoru
+              farkli davranir; rehberdeki "tr-TR" uyarilarina bakin)
+
+ONEMLI NOT (NEDEN HEX + RGB + RGBA):
+Düz bir .txt dosyasi renk boyayamaz. Bu yuzden rehber boyunca her renk
+UNITE KODU (HEX), PİKSEL DEGERI (RGB 0-255) ve SAYDAMLIKLI KULLANIMI
+(RGBA) ile verilmistir. Panelde gecen her renk degeri ya bir CSS degiskeni
+(:root, satir 10-16) ya da kuralin icine gomulü ham degerdir; satir numarasi
+her seferinde belirtilmistir. Renk ismini tarayici gelistirme araçlarindaki
+"Computed" panelinde aynen gorebilirsiniz.
+
+ICINDEKILER
+--------------------------------------------------------------------------------
+ON SOZ .......................... s.1   Panel nedir, ne degildir
+KISIM A - RENK SISTEMI
+  2 ............................. Tam palet (token'lar) ve anlam haritasi
+  3 ............................. Saydamlik (alpha) kademeleri
+  4 ............................. Gradyan sistemi
+  5 ............................. Yazitipi ve olcu sistemi
+  6 ............................. Animasyon/renk zamanlama tablosu
+  7 ............................. Durum -> renk makinesi (tum durumlar)
+  8 ............................. Uc alt tema: ALTIN kabuk + TELE Komuta + JARVIS
+  9 ............................. Erisilebilirlik ve kontrast
+KISIM B - A'DAN Z'YE KULLANIM (adim adim)
+  10 ............................ Kurulum / backend baglantisi
+  11 ............................ Kabuk (ust bar + 5 sekme) ve kisayollar
+  12 ............................ ILK ACILIS: kilitli panel ve Volkan kilidi
+  13 ............................ SEKME 1 - Ultimate Komuta Merkezi
+  14 ............................ SEKME 2 - Ana Gosterge Paneli
+  15 ............................ SEKME 3 - Gelismis AI + SMDA
+  16 ............................ SEKME 4 - Komuta Merkezi / Drive Sosyal
+  17 ............................ SEKME 5 - J.A.R.V.I.S. Agent Ecosystem
+  18 ............................ Volkan kabarcigi + komut satiri + mikrofon
+  19 ............................ Toast, modal, alarm bari (geri bildirim)
+KISIM C - IC YAPI, VERI AKISI, TABLOLAR
+  20 ............................ Backend uclari (hangi buton hangi URL)
+  21 ............................ Zamanlayici (timer) envanteri
+  22 ............................ localStorage kalcil anahtarlari
+  23 ............................ 1200 ajanin ic yüzü (roster + kategoriler)
+  24 ............................ Osiloskoplarin boyama matematiigi
+  25 ............................ Chart.js grafikleri: renk/veri tablosu
+  26 ............................ SVG gorselleri (gasterge + dunya haritasi)
+  27 ............................ Tablolar/listeler ve kirpma sinirlari
+KISIM D - SORUN GIDERME, GIZLI KUSURLAR, GUENLIK
+  28 ............................ Sik hatalar ve cozumleri
+  29 ............................ "Demo modu" ne zaman devreye girer
+  30 ............................ Panelin gercek olmayan (simulasyon) kisimlari
+  31 ............................ Bilinen koddan kusurlar / tutarsizliklar
+  32 ............................ Guenlik ve guenlik-gizlilik kontrol listesi
+  33 ............................ Gunluk kullanim krolari (checklist)
+  34 ............................ Hizli basvuru: butun ID'ler
+
+
+================================================================================
+BOLUM 1 - PANEL NEDIR, NE DEGILDIR
+================================================================================
+
+Panel, TRM ekosisteminin "Besli" (5 sekmeli) tek dosyalik kontrol arayuzudur.
+5 sekme su 5 gorsel/etkilesim katmanini acar:
+
+  1  Ultimate Komuta Merkezi  : 1200 ajanlik akis/radar alani + Kara Kutu
+  2  Ana Gosterge Paneli      : trafik, osiloskop, SMDA hizli kontrol, gasterge
+  3  Gelismis AI + SMDA       : AI dogruluk grafikleri + SMDA tam kontrol
+  4  Komuta Merkezi / Drive   : 8 kanal telemetri, platform ızgarasi, medya
+  5  J.A.R.V.I.S.             : 9 modullü ajan ekosistemi + komut akisi
+
+Panel "tarayici-temelli"dir: HTML icinde gomerili <style> (satir 9-947) ve 8
+adet <script> bloğu (satir 1643-4674) vardir; derleme/paket adimi yoktur.
+
+NE DEGILDIR (bu cok onemli, yanlis kanaya sebebiyet vermesin):
+ - Panel tek basina hicbir AI/veritabani isi YAPMAZ. Sadece HTTP istegi gonderir.
+ - "Ultimate" sekmesindeki 1200 ajan, akis alanı, sayaclar ve Kara Kutu TAMAMEN
+   tarayici icinde Math.random() ile uretilir; network'e hicbir istek gitmez
+   (tek istisna: BAŞLAT butonunun POST /api/system/start istegi, satir 1834).
+ - Ana sekmesindeki "Son 20 Dagitim Batch'i" tablosu ve Dunya Haritasi da
+   sahte/rastgele veridir (satir 3026-3031 ve 2857-2861).
+ - Panelde HICBIR API anahtari, token, parola veya Authorization basi yoktur
+   (tum dosyada grep ile dogrulandi). Yani bu dosya gizli sir icermez; fakat
+   backend uclari KIMLIK DOGRULAMASIZ acilir -> asla halka acik sunmayin.
+
+
+================================================================================
+KISIM A - RENK SISTEMI
+================================================================================
+
+--------------------------------------------------------------------------------
+BOLUM 2 - TAM PALET: CSS TOKEN'LARI (:root, satir 10-16)
+--------------------------------------------------------------------------------
+
+Panel 16 CSS degiskeniyle baslar. Diger ~930 satir CSS bu token'lari ve
+kural ici ham degerleri kullanir.
+
+TOKEN            DEGER              RGB           ANLAMI / NEREDE
+---------------- ------------------ ------------- --------------------------------
+--void           #07090f            7, 9, 15      Ana zemin (en koyu uzay mavisi)
+--panel-a        #0f1420            15, 20, 32    Kart gradyaninin koyu ucu
+--panel-b        #1a2236            26, 34, 54    Kart gradyaninin acik ucu
+--gold           #e8b64c            232,182, 76   MARKA RENGİ: altin / neon
+--gold-dim       #8a6a26            138,106, 38   Soluk altin (progress basi)
+--gold-glow      rgba(232,182,76,.35)             Altin parlama golgesi
+--text           #eef2f8            238,242,248   Ana metin (kirimli beyaz)
+--text-dim       #8492ab            132,146,171   Ikincil metin (gri-mavi)
+--ok             #35d488            53,212,136    Yesil = basarili/aktif
+--warn           #f0b429            240,180, 41   Kehribar = uyaric/demoda
+--err            #ff4d5e            255,77, 94    Kirmizi = hata/durduruldu
+--jv-neon        #e8b64c            232,182, 76   Jarvis "neon"u = altinla ayni
+--jv-neon-glow   rgba(232,182,76,.55)             Jarvis neon parlamasi
+--jv-neon-dim    rgba(232,182,76,.12)             Jarvis neon dolgu
+--jv-purple      #a855f7            168,85,247    Jarvis moru (musteri/partner)
+--jv-gold        #e8b64c            232,182, 76   Jarvis altini (teklifler)
+
+Dikkat: --gold, --jv-neon ve --jv-gold UCU DE 232,182,76'dir. Yani panelde
+"neon" denilen sey aslinda altindir; tek degiskenle tum vurguyu degistirebilirsiniz.
+--ok/--warn/--err ise "durum" ucluilisidir ve paneldeki hemen her LED/saya bununla
+renklenir.
+
+--------------------------------------------------------------------------------
+BOLUM 2b - ANLAM HARITASI (renk -> ne anlama geliyor)
+--------------------------------------------------------------------------------
+
+ALTIN #e8b64c (232,182,76)
+  - Marka kimligi, basliklar, aktif sekme, vurgu, CEO seviyesi bilgi.
+  - neredeler: .shell-header h1 (57px), .tab-btn.active, .card h3, .btn-primary
+    zemini, th (tablo basliklari), .counter-big, timeline dugumleri, .jv-kpi-value,
+    radar hedef sayaci, .jv-card ustu 2px tarama cizgisi, Reactor halkalari,
+    .jv-corner koseli braketsleri, gelir grafigi cizgisi ve tooltip cercevesi.
+
+KIRIMLI BEYAZ #eef2f8 (238,242,248)
+  - Normal govde metni, legend etiketleri, gasterge sayisi, harita ulke isimleri.
+
+GRİ-MAVİ #8492ab (132,146,171)
+  - Ikincil/yardimci metin, alt basliklar, toast disi etiketler, chart tick'leri,
+    "yok/bos" durumlari, gecmis (gecmis tarihli) toplantilarin solusu.
+
+YESIL #35d488 (53,212,136) ve AKRABALARI
+  #3ddc71 (61,220,113)  : Ultimate akis "veri" kategori sol cercevesi + LED yesili
+  #35d488              : .led.ok, .btn-* degil; durum = basarili/canli/aktif
+  #7CFC90 (124,252,144) : .console metin rengi (klasik yesil terminal)
+  #9eff9e (158,255,158) : .ult-log-box metni
+  #b5ffd0 (181,255,208) : .kk-temizle-btn yazisi (Kara Kutu temizleme butonu)
+  #25D366 (37,211,102)  : WhatsApp platform bar rengi
+  #2ecc71 (46,204,113)  : niyet grafigindeki "Tesekkur" dilimi
+  #00d4aa (0,212,170)   : .jv-progress-fill.ok gradyan sonu
+  ANLAM: "iyi / calisiyor / onaylandi / canli".
+
+KEHRİBAR / SARI #f0b429 (240,180,41) ve AKRABALARI
+  #ffd23d (255,210,61)  : Ultimate "sari seviye" hata (ajan zorlaniyor)
+  #f0b429              : .led.warn, .btn-warning zemini (SMDA Test butonu)
+  #FFCC00 (255,204,0)   : Almanya bayragi / dil grafigi dilimi
+  #ffaa55 (255,170,85)  : .btn-group cercevesi, chart hover rengi
+  #ffaa33 (255,170,51)  : .btn-group hover zemini (uzerine #000 metin)
+  #ffd98a (255,217,138) : data-announce baslik hover rengi
+  ANLAM: "uyari / bekliyor / dikkat / tam basarili degil".
+
+KIRMIZI #ff4d5e (255,77,94) ve AKRABALARI
+  #ff4d5e              : .led.err, .btn-danger, alarm, kritik hata
+  #ff4d5e/#c81628      : .alarm-bar 45 derecelik uyari seritleri
+  #c81628 (200,22,40)  : seridin koyu parcasi
+  #ff8a95 (255,138,149) : Kara Kutu baslik yazisi
+  #ff8a95              : .jv-cmd-mic pasif yazisi, Kara Kutu h3
+  #ffb3bb (255,179,187) : kk-kod (kirmizi kart ajan kodu)
+  #ffc9ce (255,201,206) : kk-mesaj (kirmizi kart mesaj)
+  #ffdada (255,218,218) : .durum-kirmizi slot metni
+  #ff2d55 (255,45,85)  : Jarvis hata logu (console) + jv-pulse.err
+  #E30A17 (227,10,23)  : Turkiye bayragi
+  #FF0000             : YouTube bar rengi
+  ANLAM: "hata / durduruldu / geri alinamaz islem / kritik".
+
+MOR #a855f7 (168,85,247) ve AKRABALARI
+  #a855f7              : --jv-purple = musteri talepleri, kullanicinin kendi
+                         komut satiri (.jv-cmd-row.user), .jv-kpi-value.purple
+  #d946ef (217,70,239) : kategori cubugunun mor gradyan sonu
+  #8B5CF6 (139,92,246) : "Bloglar" platform bar rengi
+  #9b59b6 (155,89,182) : niyet grafigi "Iptal" + 8-kanal TRM senkron cizgisi
+  ANLAM: "insan tarafi" (musteri/kullanici/gelen talep).
+
+TEAL / CE (suyesili) #39ffe0 (57,255,224) ve AKRABALARI  <-- SADECE ULTIMATE
+  #39ffe0              : BAŞLAT butonu gradyan baslangici, .osc-live-value
+                         yazisi, .voice-log yazisi #8ff5e1, console banner
+  #1fb894 (31,184,148) : BAŞLAT gradyani sonu
+  #8ff5e1 (143,245,225): .voice-log govde rengi
+  rgba(57,255,224,.25) : .top-strip alt cercevesi
+  rgba(57,255,224,.4/.35/.15/.12) : mic/cerceve/golge/dolgu kademeleri
+  ANLAM: "Bu sekme sesli asistanin calistigi, gercek zamanli 'canli' alan".
+  Altin kabuktan farki: Ultimate sekmesi bilincli olarak TELE vurgu kullanir;
+  boylece BAŞLAT/KAPAT butonlari ve ses logu digersekmelerden ayni renkte gorunur.
+
+TURUNCU #ff8a3d (255,138,61) ve AKRABALARI
+  #ff8a3d              : .btn-gradient sonu, KAPAT/Ses Kapama gradyani,
+                         5-kanal "Caglik gecikmesi" cizgisi (#f0842a)
+  #e67e22 (230,126,34) : niyet grafigi "Kampanya"
+  #f0842a (240,132,42) : "Hata sayisi"/gecikme osiloskop cizgileri
+  ANLAM: "iddiali / geri donusu agir eylem" (kapatma, yayin, ikaz).
+
+MAVI #3b8bff (59,139,255) ve AKRABALARI
+  #3b8bff              : akis "sosyal" kategori cercevesi + RAM osiloskop cizgisi
+  #0d1a30 (13,26,48)   : sosyal slot zemini
+  #99bbff (153,187,255): slot gorev metni (.fs-gorev)
+  #1D70B8 (29,112,184) : Birlesik Krallik / Ingiltere bayragi mavi
+  #1877F2 (24,119,242) : Facebook bar rengi
+  #26A5E4 (38,165,228) : Telegram bar rengi
+  #2d3f8f (45,63,143)  : 5-kanal "tarama hizi" cizgisi
+  ANLAM: "sosyal medya / iletisim kanali" (Ultimate) ve "ulke/kanal" (bayraklar).
+
+KOYU ZEMIN MERDIVENI (panel ici "derinlik" kodlari)
+  #07090f --void        : sayfa zemini
+  #0b0e16 (11,14,22)    : govde gradyaninin ortasi
+  #0f1420 --panel-a     : kart koyu ucu / modal zemini
+  #1a2236 --panel-b     : kart acik ucu
+  #161d2e (22,29,46)    : Ultimate kart gradyan baslangici
+  #0d1119 (13,17,25)    : Ultimate kart gradyan sonu
+  #151b29 (21,27,41)    : toast zemini
+  #1e2a3a (30,42,58)    : buton/kutu koyu zemini (.btn-group, .kk-temizle-btn)
+  #173322 (23,51,34)    : .kk-temizle-btn hover (yesile kayan koyu)
+  #1b2230 (27,34,48)    : .btn-dark zemini
+  #0b0f18 (11,15,24)    : input/textarea/select zemini
+  #0d1420 (13,20,32)    : akis slotu zemini
+  #05070c (5,7,12)      : osiloskop zemini / console disi yuzeyler
+  #03060a (3,6,10)      : akis duvari (.flow-container-buyuk) zemini
+  #010203 (1,2,3)       : .console zemini (en koyu; terminal hissi)
+  #010101aa (0,0,0,a.67): .ult-log-box zemini (yar saydam siyah)
+  #022019 (2,32,25)     : BAŞLAT/gonder butonu USTUNDEKI METIN rengi
+  #241b04 (36,27,4)     : altin buton ustundeki metin rengi (koyu kahve)
+  #2b0906 (43,9,6)      : KAPAT butonu ustundeki metin rengi
+  #2b0509 (43,5,9)      : kk-badge uzerindeki sayi rengi
+  #020308 (2,3,8)       : gelir grafigi nokta cercevesi
+  ANLAM: karanlik = derinlik/arka plan; koyu ama renkli zeminer tek satirli
+  kod/kayit alanlaridir (log, console, slot).
+
+--------------------------------------------------------------------------------
+BOLUM 3 - SAYDAMLIK (ALPHA) KADEME SISTEMI
+--------------------------------------------------------------------------------
+
+Panel "altin"in N kopyasini farkli alfa ile uretir. Alfa kademesi rastgele
+degil; su anlamlari tasir:
+
+  a = .03  : en hafif dokunuş / hizalama izgarasi / hover dolgu
+             (rgba(232,182,76,.03) -> .tab-btn? hayir; grid overlay .jv::before,
+              rgba(255,255,255,.03) -> ust bar/kutu zeminleri)
+  a = .04  : log kutusu zemini / kart hover ici
+             (rgba(232,182,76,.04) -> .jv-cmd-row, .jv-module-btn)
+  a = .05  : pasif kanal butonu zemini (rgba(255,255,255,.05))
+  a = .06  : aktif sekme zemini (rgba(232,182,76,.06))
+  a = .08  : osiloskop izgara cizgisi + progress bar zemini + platform kutu
+             (rgba(232,182,76,.08) / rgba(255,255,255,.08))
+  a = .12  : Jarvis neon dolgu / aktif kanal butonu / osiloskop "canli" etiket
+             (rgba(232,182,76,.12) / rgba(57,255,224,.12))
+  a = .15  : chart dolgu (line fill) / badge zemini
+             (rgba(232,182,76,.15) / .16 .active)
+  a = .18  : KART CERCEVESI - paneldeki neredeyse tum kartlari cizen renk
+             (rgba(232,182,76,.18))
+  a = .20  : ses butonu cercevesi (rgba(232,182,76,.2))
+  a = .25  : SERIT/UP BAR CERCEVESI - shell-header alti, topbar alti,
+             .top-strip alti (teal), progress/sekme cizgileri
+  a = .30  : INPUT CERCEVESI (rgba(232,182,76,.3)), grid overlay kalinligi
+  a = .35  : --gold-glow / buton hover golgesi
+  a = .40  : btn-outline / jv-cmd-input focus / mic cercevesi
+  a = .55  : --jv-neon-glow (baslik text-shadow)
+  a = .85  : kart golgesi disinda, siyahi opaklasma (rgba(0,0,0,.85) chart etiket
+             golgesi), ve #010101aa (~.67) log zemini
+
+KURAL: cerceve = .18/.25/.3; dolgu = .03-.08; parlama = .35-.7; basi/buton metni
+daima koyu (#241b04/#022019) ya da beyaz (#fff).
+
+--------------------------------------------------------------------------------
+BOLUM 4 - GRADYAN SISTEMI
+--------------------------------------------------------------------------------
+
+ 1) Sayfa zemini (satir 21-23):
+    radial-gradient(circle at 15% 0%, rgba(232,182,76,.08), transparent 40%)
+    katmaninin ustunde
+    linear-gradient(160deg, #07090f 0%, #0b0e16 55%, #07090f 100%).
+    Sonuc: sol ustte hafif altin isik, govde koyu uzay.
+
+ 2) Ust barlar (satir 28 ve 87): linear-gradient(180deg,
+    rgba(26,34,54,.95) -> rgba(15,20,32,.5))  [shell-header]
+    rgba(26,34,54,.9)  -> rgba(15,20,32,.4)  [topbar]
+    Yani ust->asa dogru solusan koyu lacivert.
+
+ 3) Kartlar (satir 97): linear-gradient(155deg, #1a2236, #0f1420)
+    Ultimate kartlari (satir 208): linear-gradient(155deg, #161d2e, #0d1119)
+    Jarvis kartlari: linear-gradient(155deg, rgba(17,24,39,.85), rgba(10,14,23,.95))
+
+ 4) Buton gradyanlari:
+    .btn-gradient (163): 90deg, #e8b64c -> #ff8a3d   (metin #241b04)
+    .btn-unlock   (195): 90deg, #39ffe0 -> #1fb894   (metin #022019)  = BAŞLAT
+    KAPAT/Ses Kapama inline (980): 90deg, #ff8a3d -> #ff4d5e (metin #2b0906)
+    .jv-cmd-send  (~860): 90deg, #e8b64c -> #b8933a        (metin #022019)
+
+ 5) Progress dolgusu (139): 90deg, #8a6a26 -> #e8b64c
+    Jarvis ilerleme (jv-progress-fill): #e8b64c -> #a855f7
+      .gold varyanti: #e8b64c -> #ff8a3d
+      .ok   varyanti: #35d488 -> #00d4aa
+    Kategori "Sosyal Medya" cubugu (markup 1572): #a855f7 -> #d946ef
+
+ 6) Alarm seridi (168): repeating-linear-gradient(45deg,
+      #ff4d5e 0-10px, #c81628 10-20px) -> klasik polis seridi, uzerine .blink.
+
+ 7) Radar süpürme (jv-radar-sweep): conic-gradient(from 0deg, transparent 0-300deg,
+      rgba(232,182,76,.4) 340deg, rgba(232,182,76,.75) 360deg) + radial mask.
+      Yani kuyruk 0.4 -> 0.75 alfa arasinda kalinlasan altin koni.
+
+ 8) Gelir grafigi dolgu (4576-4578): createLinearGradient(0,0,0,180) dikey;
+      durak 0 = rgba(232,182,76,0.35), durak 1 = rgba(232,182,76,0.01).
+      Cizgi kirmizi degil ALTIN (#e8b64c), altina dogru yok olan dolgu.
+
+ 9) Jarvis ızgara dokusu (522-528): #content-jarvis::before 40px x 40px
+      cizgili altin izgara, alpha .03, opacity .5; cizimler uzerinde
+      pointer-events:none oldugu için tiklamayi engellemez.
+
+--------------------------------------------------------------------------------
+BOLUM 5 - YAZI TIPI VE OLCU SISTEMI
+--------------------------------------------------------------------------------
+
+  Georgia (serif)  : markali/buyuk rakamlar ve basliklar.
+     h1/h2/h3/.disp (83), .shell-header h1 = 57px (satir 32),
+     .topbar h1 = 22px, .counter-big = 38px (142), flow sayaç b = 26px (218),
+     .jv-title 20px, .jv-card-head h3 12.5px, .jv-kpi-value 24px.
+     letter-spacing: .01em - .12em arasi; buyuk basliklarda 0.12em'e kadar cikar.
+  'Segoe UI', system-ui, sans-serif : govde (body, satir 20).
+  'Consolas'/'Courier New', monospace : terminal/kod alanlari:
+     .console (183, 11.5px), .ult-log-box (334, 11px), .jv-chip (11px),
+     .jv-badge (9px), .flow-container-buyuk (232), .jv-cmd-input (13px),
+     .osc-live-value (10.5px), voice-log (11.5px).
+
+  Metin boyutu merdiveni (px):
+    9   -> .kk-seviye, .jv-cmd-tag
+    9.5/10 -> akis slot gorev metni, kk-incele, jv-badge
+    10.5-11 -> sayaç etiketleri, chip, jv-item-meta, .kk-badge 11
+    11.5-12.5 -> kart h3 (14 -> 11.5 mobil), butonlar 13, jv-card-head 12.5
+    13.5-14 -> .voice-btn .vb-title 13.5, .card h3 14, section h2 14
+    15 -> .flag-box .pct, .jv-cmd-send
+    22-26 -> sayilar
+    38 -> .counter-big (masaustu), mobilde 28 (455) / 24 (482)
+    57 -> .shell-header h1 (masaustu), 36px @<=1100px, 24px @<=700px
+
+--------------------------------------------------------------------------------
+BOLUM 6 - ANIMASYON / RENK ZAMANLAMA TABLOSU
+--------------------------------------------------------------------------------
+
+  ANIMASYON              SURE    ILERLEME TIPI        RENK ETKISI
+  ---------------------- ------- ------------------- ------------------------------
+  ultSlotGiris           .35s    ease                slot iceri kayarak belirir
+                                                    (translateX(-8px) scale(.92)
+                                                    opacity .3 -> 1)
+  flowNeonYesil          1.1s    steps(1,end)        golge 12px rgba(61,220,113,.85)
+                                                    <-> 3px rgba(.35)  (iki kare)
+  flowNeonMavi           1.3s    steps(1,end)        rgba(59,139,255,.85) <-> .35
+  flowNeonKirmizi        .5s     steps(1,end)        16px #ff4d5e + zemin #3a0d12
+                                                    <-> 4px .5 + zemin #1f0509
+  flowNeonSari           .6s     steps(1,end)        16px rgba(255,210,61,1) zemin
+                                                    #3a2f05 <-> 4px .5 zemin #241d03
+  neonPulse              1s      alternate           .sys-neon-dot.yellow opaklik
+                                                    1 -> .4
+  blink                  1s      -                   .alarm-bar  %50'de opacity .4
+  blink (buton)          1.2s    -                   .btn-emergency ayni
+  slidein                .25s    ease                toast sagdan 30px kayar
+  jvReactorPulse         2.5s    ease-in-out         reactor golgesi 20px->35px
+  jvCorePulse            1.5s    ease-in-out         cekirdek scale 1 -> .85, .1->.8
+  jvRingExpand           3s      linear              halka scale 1->1.4, .6->0
+  jvRadarSweep           3s      linear              koni 0 -> 360 derece
+  jvBlip                 2s      ease-in-out         nokta opacity .3->1, scale .7->1.2
+  jvPulseDot             1.5s    ease-in-out         CANLI noktasi sönüşü
+  micPulse               1s      ease-in-out         mic golgesi 12px -> 32px (kirmizi)
+
+  steps(1,end) KULLANIMININ ANLAMI (bilincli tercih):
+  Bu animasyonlar "yumusac yanip sonme" degil, IKI KATRE arast ANIDAN ATLAYAN
+  acil durum isigi gibi davranir. flowNeonKirmizi .5s = saniyede 2 tam yanip
+  sonme; flowNeonSari .6s = ~1.66; veri yesili 1.1s, sosyal mavisi 1.3s.
+  Yani hata kartlari saglam slotlardan HIZLI yanip sonerek dikkat ceker.
+
+  DOM siniri: Kara Kutu kartlarindan en fazla 60'i DOM'a cizilir
+  (KARAKUTU_MAX_DOM = 60, satir 3080); fazlasi "+ N kritik ajan daha" satiri
+  olarak toplanir (satir 3353).
+
+--------------------------------------------------------------------------------
+BOLUM 7 - DURUM -> RENK MAKINESI (tum durum gecisleri)
+--------------------------------------------------------------------------------
+
+A) SISTEM NOKTASI (.sys-neon-dot, satir 363-370; JS satir 1682-1687)
+   pasif (sinf yok) : #555 (85,85,85), golge 0 0 5px #555
+   green            : #3ddc71, golge 0 0 10px + 0 0 18px
+   yellow           : #ffd23d, ayni cerce + neonPulse 1s alternate
+   red              : #ff4d5e, cerce + golge
+   TETIKLEYENLER:
+     ses kilidi acildi        -> green (satir 1826)
+     ses kapatildi / KAPAT    -> red   (satir 1859)
+     ACIL DURUM aktif         -> yellow(1938)
+     ACIL durum kaldirildi    -> green (ses aciksa) / red (kapaliysa) (1941)
+   TOOLTIP (markup 979/1096/1204/1311):
+     "Sistem durumu: yesil=aktif, sari=acil durum, kirmizi=durduruldu"
+
+B) BAGLANTI LED'I (.led ok/warn/err; tanim 54-57 ve tekrar 91)
+   .led ok    -> #35d488   "Canli baglanti aktif" (2154) / "tamamlandi"
+   .led warn  -> #f0b429   "Backend'e ulasilamiyor (Demo modu)" (2157) / "calisiyor"
+   .led err   -> #ff4d5e   "backend yok (demo)" (2394)
+   KOD NOTU: .led iki kez tanimlandi - satir 54'te 9x9px, satir 91'de 11x11px.
+   CSS sirasi nedeniyle 11px kazanir; 9px tanim ölü kalir.
+
+C) JARVIS BAGLANTI BANDI (.jv-conn-banner)
+   online  -> zemin rgba(0,255,157,.08), yazi var olan --ok benzeri Yesil,
+              alt cerceve rgba(0,255,157,.2), metin
+              "SISTEM BAGLANTISI AKTIF · GECIKME NMS · SON GUNCELLEME SS"
+   offline -> zemin rgba(255,45,85,.08), yazi #ff2d55,
+              metin "BACKEND BAGLANTISI KESILDI · YENIDEN DENENIYOR...",
+              nokta .jv-pulse.err, etiket "CEVRIMDISI"
+   TUTARSIzLIK: bant ham rgba(0,255,157) ve rgba(255,45,85) kullanir; token'lar
+   ise #35d488 ve #ff4d5e'dir. Yani Jarvis'in yesil/kirmizisi digersekmelerden
+   bir ton farkli (daha doygun/parlak) gorunur. Bilincli mi, kaza mi: kodda
+   aciklama yok - iki renk setini birbirine karistirmayin.
+
+D) AKIS SLOTU DURUMLARI (Ultimate, satir 240-268)
+   bos          : zemin #0d1420, sol cerceve #232d3d, metin #3d4a5e, "· bos ·"
+   cat-veri     : sol cerceve #3ddc71 + flowNeonYesil 1.1s + golge rgba(61,220,113,.55)
+   cat-sosyal   : sol cerceve #3b8bff, zemin #0d1a30, flowNeonMavi 1.3s
+   durum-sari   : sol cerceve #ffd23d, zemin #3a2f05, metin #fff3c4, .6s blink
+   durum-kirmizi: sol cerceve #ff4d5e, zemin #3a0d12, metin #ffdada, .5s blink
+   icerik renkleri: ajan kodu .fs-kod #ffdd99; gorev .fs-gorev #99bbff (10px)
+
+E) KARA KUTU KARTI (satir 304-320)
+   kirmizi kart: zemin #1f0509, cerceve #ff4d5e, kod #ffb3bb, mesaj #ffc9ce,
+                 seviye etiketi "Yapamiyor", flowNeonKirmizi .6s
+   sari kart   : zemin #241d03, cerceve #ffd23d, kod #ffe9a8, mesaj #fff0c2,
+                 seviye "Zorlaniyor", flowNeonSari .7s
+   aksiyon     : "Incelendi" yazi rengi #3ddc71 alt cizgili (tiklanabilir)
+   bos         : .kk-bos #8492ab "Su an kritik hata yok - her sey yolunda."
+   badge       : zemin #ff4d5e, uzerindeki sayi #2b0509, 11px, radius 20px
+   temizle btn : zemin #1e2a3a, cerceve #3ddc71, yazi #b5ffd0; hover #173322
+
+F) TOAST / MODAL / ALARM
+   toast zemini #151b29, sol serit 4px; tip yoksa --gold, .ok -> #35d488,
+     .err -> #ff4d5e; metin --text (#eef2f8); sure 4000ms (B1) / 4500ms (B2-B4)
+   modal arka plan rgba(0,0,0,.6); kutu zemini #0f1420, cerceve #8a6a26 (dim altin)
+   alarm bari: 45deg #ff4d5e/#c81628 serit + #fff yazi + blink 1s; .show ile acilir
+
+G) ULTIMATE BUTON GRUBU (satir 321-333)
+   zemin #1e2a3a, cerceve #ffaa55, yazi #fff, radius 40px
+   hover: zemin #ffaa33, yazi #000
+   input-group input: zemin #0b0f18, cerceve #ffaa55, yazi #eef2f8
+   log kutusu: zemin #010101aa, cerceve #2a3344, yazi #9eff9e, monospace 11px
+
+H) JARVIS LISTE/ROZET RENK KURALLARI (JS 4391-4504)
+   ajan durumu active-> .ok (yesil), error -> .err (kirmizi), idle -> .warn
+   (kehribar), diger -> .neon (altin)
+   kategori sosyal -> .purple (mor), veri -> .neon (altin)
+   teklif accepted/approved -> .ok "KABUL"; rejected -> .err "RED"; diger ->
+   .warn "BEKLIYOR"; marka adi + tutar --jv-gold (#e8b64c)
+   talep resolved/closed -> .ok "COZULDU"; pending/open -> .warn "BEKLIYOR";
+   oncelik high/urgent -> .err, low -> .ok, normal -> .neon
+   toplanti completed -> .ok "TAMAMLANDI"; cancelled -> .err "IPTAL";
+   planlandi -> .neon "PLANLANDI"; GECMIS tarihli satirlarin sol cercevesi ve
+   yazisi #8492ab'a solusur (isPast, satir 4509-4511), gelecek olanlar #e8b64c
+   komut satiri: kullanici = mor (#a855f7 cerceve + rozet), Volkan = altin,
+   hata = kirmizi (#ff4d5e)
+
+--------------------------------------------------------------------------------
+BOLUM 8 - UC ALT TEMA: ALTIN KABUK vs TELE KOMUTA vs JARVIS
+--------------------------------------------------------------------------------
+
+Panel tek dosyada 3 gorunum dili tasir. Kullaniciyi yaniltan en buyuk nokta
+budur; bu yuzden ayri ayri ezberlenmeli:
+
+  (1) ALTIN KABUK (varsayilan): 5 sekmenin tamaminin cerceve/baslik/buton dili.
+      Vurgu #e8b64c, kart lacivert, console siyah + #7CFC90.
+      Kodlar: :root, .shell-header, .tab-bar, .topbar, .card, .btn-*.
+
+  (2) TELE (Ultimate sekmesi, #content-ultimate): BAŞLAT butonu ve ses logu
+      cam-yesili #39ffe0. Diger her sey (bolum basliklari, kart cerceveleri)
+      ALTIN kalirken bu iki alan teal'dir. KAPAT butonu ise inline stil ile
+      TURUNCU-KIRMIZI gradyandir (#ff8a3d -> #ff4d5e, yazi #2b0906); yani
+      BAŞLAT soguk/teal, KAPAT sicak/kirmizi - yön hissi renklerle verilmistir.
+      Hata/kritik alan (Kara Kutu + slotlar) KIRMIZI/KEHRİBAR/SARI yesiline
+      kayar; altin burada geri plandadir.
+
+  (3) JARVIS (#content-jarvis): altin + mor ikilisi, 40px izgara dokusu,
+      koselerde 14px altin braketsler, Reactor/radar animasyonlari. Burada
+      "kirmizi" neredeyse hic yoktur; hata rengi #ff2d55 (parlak) ile verilir.
+
+  KULLANIM KURALI: bir alanin rengi, o alanin hangi sekmede oldugunu soyleyen
+  ipucudur. Tele = "sesli asistan canli, komut verebilirsiniz". Parlak kirmizi
+  serit = "otomasyon durduruldu". Altin = "standart gosterim".
+
+--------------------------------------------------------------------------------
+BOLUM 9 - ERISILEBILIRLIK / KONTRAST NOTLARI
+--------------------------------------------------------------------------------
+
+  - #eef2f8 metin, #0f1420 kart uzerinde ~13:1 kontrast -> rahat okunur.
+  - #8492ab metin, #0f1420 uzerinde ~5:1 -> yardimci metin icin kabul edilebilir;
+    10px altindaki usemlerde (kk-seviye 9px, jv-cmd-tag 9px) zorlanir.
+  - #3d4a5e "· bos ·" yazisi #0d1420 uzerinde ~2:1'dir -> BILINCLI olarak cok
+    soluk: bos slot "okunacak sey yok" demek istiyor. Anlam kaybetmeyin.
+  - #241b04 yazi / #e8b64c zemin ~9:1; #022019 yazi / #39ffe0 zemin ~13:1.
+    Buton metinleri koyu secilmistir, bu bir tercih (altin/teal uzerine beyaz
+    okunmaz).
+  - steps(1,end) blink animasyonlari fotosensitif kullanicilar icin risklidir:
+    kritik hata karti saniyede 2 tam parlama yapar. Ekranda uzun sure kalmayin;
+    "Hepsini Incelendi" (markup 1343) ile havuzu bosaltin.
+  - Tiklanabilir baslik ipucu: h2/h3[data-announce] kursor pointer + hover'da
+    #ffd98a ve 0 0 12px rgba(232,182,76,.6) isik (satir 390-397). Baska gorsel
+    ipucu (ikon/alt cizgi) YOKTUR - renk degisimi tek ipucudur.
+  - Sesli anlatim (data-announce) ekrani gormeyen kullanicilar icin asil arayuzdur;
+    ancak once BAŞLAT ile kilidi acmak sarttir (aksi halde toast: "Once 'Volkan
+    001 AI Ajanı BAŞLAT' butonuna basmalisiniz").
+
+
+================================================================================
+KISIM B - A'DAN Z'YE KULLANIM (ADIM ADIM)
+================================================================================
+
+--------------------------------------------------------------------------------
+BOLUM 10 - KURULUM: PANELI ACMAK VE BAGLANTIYI GERCEKTEN KURMAK
+--------------------------------------------------------------------------------
+
+ADIM 1 - Dosyayi acin
+  C:\Users\Habitat\Desktop\trm-ekosistem-ticari-kuresel-otomasyon\
+  TRM_EKOSISTEM_TICARI_KURESEL_BESLI_KONTROL_PANELI.html dosyasina cift tiklayin
+  (Edge/Chrome). Dosya adres cubugunda file:///... ile baslar. Bu onemli, cunku:
+
+  Panel adresi kendisi seciyor (satir 2120, 2470, 2723 ve 3610):
+    - file:// ile actiysaniz  -> API_BASE = http://localhost:5000
+                                 (Bridge icin http://127.0.0.1:5000, satir 3612)
+    - http/https ile actiysaniz-> API_BASE = "" (goreli, ayni kaynak)
+  Jarvis ve komut API'si ise SABIT kodlanmistir: http://localhost:8000
+  (satir 4151 ve 1992). Yani jarvis sekmesi her zaman 8000 portunu ister.
+
+ADIM 2 - Backend'leri calistirin (ikisi farkli port)
+  Port 5000 (ana backend): klasorde 5000'i bind eden birden cok dosya var;
+  ayni anda BIR tanesi calisabilir:
+     api_server_2.py:2650, orchestrator_api.py:1352 (socketio.run),
+     MASTER_CONTROLLER.py:572, trm_ana_aktor_motoru.py:131, trm_api_server.py:244,
+     web_kontrol.py:51, api_server.py:100, whatsapp_agent_bridge.py:2477
+  Panelin ciktigi uclari (/health, /metrics/realtime, /metrics/multilang,
+  /logs/conversation, /panel/social/run, /webhook/test, /ai/test,
+  /social/stop-loop, /social/media/generate, /volkan/speak veya
+  /panel/volkan/speak, /api/system/start|stop) sunan servis secin.
+  Not: orchestrator_api.py socketio.run kullaniyor; Socket.IO olayini
+  (metrics_update) görmek istiyorsaniz bu servis olmali.
+
+  Port 8000 (Jarvis): agent_ecosystem_backend.py:711 -> uvicorn host 0.0.0.0 port 8000.
+  Bu servis /api/dashboard, /api/agents, /api/brand-offers, /api/customer-requests,
+  /api/meetings, /api/metrics, /api/revenue ve POST /api/command uclarini sunar.
+
+  UYARI (port 0.0.0.0): backend'ler butun arayuzlere acilir ve KIMLIK DOGRULAMASI
+  YOK. Paneli/public sunucuda host etmeyin; uzak VPS'e baglanacaksaniz SSH tuneli
+  kullanin: ssh -L 5000:localhost:5000 -L 8000:localhost:8000 <sunucu>
+
+ADIM 3 - Beklenen durum
+  Backend yoksa panel CALISIR ama DEMO modunda:
+    - Ana sekme: LED kehribar #f0b429, yazi "Backend'e ulasilamiyor (Demo modu)"
+      (#8492ab, opacity .7), osiloskop cizgileri duz 6 degerinde yatay gider.
+    - Bridge demo fallback (satir 3972-3986) sentetik degerler uretir:
+      whatsapp 10-50, cpu 20-70, ram 30-80, ai 70-98, smda 60-98, gecikme 2-8,
+      hatalar 1-5, trm_sync 50-95; dil istatistikleri tr=900/en=250/de=130.
+    - Jarvis: bant kirmizi "BACKEND BAGLANTISI KESILDI · YENIDEN DENENIYOR..."
+      ve listelerde "Henüz ... yok." bos halleri.
+  Bunlar ariza degil; tasarlanmis davranistir.
+
+--------------------------------------------------------------------------------
+BOLUM 11 - KABUK: UST BAR, SAAT, 5 SEKME, KISAYOLLAR
+--------------------------------------------------------------------------------
+
+11.1 shell-header (markup 951-954, CSS 25-53)
+  - 57px Georgia #e8b64c baslik: "TRM Kuresel Otomasyon Kontrol Merkezi Paneli"
+  - Sag ust kosede .shell-status kapsulu: yesil nokta (.led ok = #35d488, 11px)
+    + #8492ab 12px saat (#shellClock). Saat her 1000ms'de tr-TR formatinda
+    yenilenir (JS 1666-1670). Kapsul zemin rgba(255,255,255,.03), cerceve
+    rgba(255,255,255,.06), radius 20px.
+  - Alt cerceve: 1px rgba(232,182,76,.25).
+
+11.2 Tab bar (markup 956-972, CSS 58-81)
+  Her sekme = 20px cember (.num) + etiket (.label).
+  Pasif: yazi #8492ab; hover #eef2f8 + rgba(255,255,255,.03).
+  AKTIF: yazi #e8b64c, alt cizgi 3px #e8b64c, zemin rgba(232,182,76,.06) ve
+  .num dolgusu #e8b64c uzerinde #241b04 rakam.
+  1 -> Ultimate Komuta Merkezi (varsayilan: markup 1303 class="tab-content active")
+  2 -> Ana Gosterge Paneli
+  3 -> Gelismis AI + SMDA Paneli
+  4 -> Komuta Merkezi / Drive Sosyal Paneli
+  5 -> J.A.R.V.I.S. Agent Ecosystem
+
+11.3 Klavye kisayollari (JS 1671-1678)
+  Tuşlar: 1 2 3 4 5 -> ilgili sekme. INPUT/TEXTAREA icindeyken DEVREDISI
+  (e.target.tagName kontrolu). Yani komut kutusuna "1" yazmak sekmeyi degistirmez.
+
+11.4 Sekme gecisinde ne olur (JS switchPanel 1651-1665)
+  - .tab-btn.active ve .tab-content.active siniflari tasinir.
+  - window.dispatchEvent(new Event("resize")) -> canvas'lar yeniden boyutlanir.
+  - Ses aciksa Volkan: "su an <panel adi> panelindesiniz." (isimler 1644-1650)
+  - Jarvis komut satiri (#jvCmdBar) yalnizca jarvis sekmesinde gorunur
+    (classList.toggle("active", key==="jarvis")).
+  - jarvis'e geciste window.jv_startBridge() cagrilir (zaten calisiyorsa no-op).
+
+11.5 Mobil daralmalar (CSS 45-53, 77-81, 444-510)
+  <=1100px: baslik 36px, alt baslik 16px; Jarvis grid tum kartlar span 12.
+  <=1000px: .grid>div hepsi span 12 (kartlar tek sutun).
+  <=900px : osiloskop yuksekligi 100px, .counter-big 28px.
+  <=700px : baslik 24px; SEKME ETIKETLERI GIZLENIR (.tab-btn span.label
+            display:none) -> yalnizca 1-5 cemberleri gorunur; bu yuzden
+            kullanicilar kisayollari ogrenmelidir. .panel-voice-mini tam genislik.
+  <=640px : akis duvari 2 sutun, max-height 260px; kara kutu grid tek sutun.
+  <=420px : osiloskop padding 22px, .chan-btn 9.5px, flag-box 3'lü sarar.
+
+--------------------------------------------------------------------------------
+BOLUM 12 - ILK ACILIS: KILITLI PANEL ve VOLKAN KILIDINI ACMAK
+--------------------------------------------------------------------------------
+
+Bu, panelin A->Z kullanimindaki EN KRITIK adimdir; kilit acilmadan cogu buton
+greyscaledir.
+
+12.1 Baslangic durumu (JS 1680-1697)
+  window.PANEL_ACTIVE_TASKS = 0
+  window.PANEL_LOCKED = true
+  vt_lockPanel(true) -> BUTUN button ve .chan-btn ogelerine:
+     el.disabled = true (yalnizca BUTTON'lar), sinif vt-locked
+  .vt-locked etkisi (CSS 373): opacity .4, filter grayscale(.5),
+  cursor:not-allowed, pointer-events:none -> butonlar gri/oluk gorunur.
+  IStisna: data-vmode="greet" (BASLAT) ve data-vmode="farewell" (KAPAT)
+  butonlari hicbir zaman kilitlenmez (JS 1691) - kilit acmak icin tasarlandi.
+
+12.2 BAŞLAT'a basin (markup 1310, id=ult_btnUnlockVoice, class btn-unlock)
+  Gorsel: zemin linear-gradient(90deg, #39ffe0, #1fb894), yazi #022019,
+  font-weight 800, padding 11px 20px, radius 10px; hover golge 0 0 16px
+  rgba(57,255,224,.55); tiklamada scale(.97); disabled iken opacity .5.
+  Diger sekmelerde ayni islevi goren kucuk varyant (.panel-voice-mini, markup
+  977-981/1094/1202): "Ses Acma" (btn-unlock teal) + "Ses Kapama"
+  (turuncu-kirmizi gradyan, yazi #2b0906).
+
+12.3 Kilit acildiginda sirayla ne olur (JS panelVoiceOn 1821-1844)
+  1) Buton devre disi + yazisi "⏳ Baslatiliyor…" olur (1823).
+  2) VolkanVoice.unlock(): hacmi 0 olan bos bir SpeechSynthesisUtterance
+     (" ") tr-TR ile konusturulur (1749-1763). Bu, tarayicinin "kullanici
+     jesti olmadan ses caldirilamaz" kisitini asmanin tek yoludur.
+  3) Basariliysa: .sys-neon-dot -> green; vt_lockPanel(false) ile butun butonlar
+     canlanir; toast "Sesli asistan aktif edildi" (yesil serit); ult_voiceLog
+     "✅ Ses motoru kilidi acildi."
+  4) data-vmode="greet" ise (yani 1. sekmedeki BASLAT ise):
+       - buton yazisi "✅ Sistem Aktif" olur ve BUTON KAPATILIR (1831-1832);
+         tekrar acmak icin KAPAT gerekir.
+       - ult_tumAjanlariCalistir() cagrilir -> 1200 ajan kuyruga alinir,
+         550ms tick baslar (bkz. Bolum 13).
+       - POST http://localhost:5000/api/system/start gonderilir (fire-and-forget;
+         cevap okunmaz, hata yutulur - satir 1834).
+       - Volkan yuksek sesle: "Sayin CEO Fahri Bey hos geldiniz, ben Volkan 001
+         AI Ajanı, 1200 yapay zeka ajanımız ile komutlarinizi bekliyoruz."
+  5) tr-TR sesi yoksa (1733-1743): toast "⚠️ Turkcě ses motoru (tr-TR) bu
+     tarayicida bulunamadi. Metin log olarak gosterilecek." (kirmizi serit) ve
+     voice-log'a FALLBACK satiri duser; panel metin modunda calismaya devam eder.
+  6) Tarayici speechSynthesis desteklemiyorsa unlock false doner ve toast:
+     "Bu tarayici sesli okumayi desteklemiyor olabilir". KILIT ACILMAZ.
+
+12.4 Butonlarin "gorev" animansli (delegated click, JS 1880-1915)
+  Ses acik herhengi bir buton/.chan-btn tiklamasinda Volkan konusur:
+   - once data-vtask-start / data-vtask-done metni (markup'ta elle yazilmis),
+   - yoksa buton metninden emoji temizlenerek gorev adi uretilir (vt_taskName
+     1873-1879) ve "<gorev> baslamistir / tamamlandi." denir.
+   - Her butonun baslangicta/bitisde ne soylenecegi markup'ta tanimlidir; or:
+     Ana > WhatsApp Koprusu Test: "Vatsap kopru bağlantısı test ediliyor." /
+     "Vatsap kopru testi tamamlandi." (markup 1027).
+   - PANEL_ACTIVE_TASKS sayaci tiklamalarla 1 artar / 1 azalir (1906). Bu
+     sayac OSMILOSKOP DEMO DEGERLERI icin esik olarak kullanilir: 0 ise osiloskop
+     duz 6 cizer (2298, 2591, 2823).
+  HARIC tutulanlar (anons yapilmayan): ses ac/kapat butonlari, .voice-btn,
+  .jv-module-btn, #jvCmdSendBtn, #jvCmdMicBtn, akis butonlari
+  (#ult_btnAksSifirla, #ult_btnRastgele, #ult_btnKaristir, #ult_btnGonder,
+  #ult_btnKKIncele, #ult_btnKKIncelendi). Bunlarin kendi ozel anonslari vardir.
+
+12.5 Sesli basliklar (data-announce)
+  h2/h3[data-announce] tiklanirsa "Sayin CEO, <metin>" okunur (1917-1926).
+  Her sekmeyi ilk kez kullanan kisi icin tasarlanmis kullanim kilavuzu
+  metinleridir; ekrani goremiyen kullanicinin "burada ne var?" sorusunun
+  cevabidir. Baslik hover'da #ffd98a + 12px altin isik yapar (renk ipucu).
+
+12.6 KAPAT (markup 1312, id=ult_btnKapat, data-vmode="farewell")
+  panelVoiceOff (1846-1868): once "Sayin CEO Fahri bey, bir sonraki
+  komutlarinizi yerine getirmek uzere simdilik hosca kalın." -> sonra
+  .sys-neon-dot red, vt_lockPanel(true) (her sey tekrar kilitlenir), BASLAT
+  butonu tekrar aktif ve eski yazisinda, ult_tumAjanlariDurdur() ve
+  POST /api/system/stop.
+  KAPAT butonunun zemini gradyan(90deg,#ff8a3d,#ff4d5e), yazisi #2b0906,
+  onunde "⏻" sembolu vardir.
+
+--------------------------------------------------------------------------------
+BOLUM 13 - SEKME 1: ULTIMATE KOMUTA MERKEZI (A'dan Z'ye)
+--------------------------------------------------------------------------------
+
+Bu sekme #content-ultimate icinde, markup 1303-1374, kod B5 (3073-3603).
+Alt tema: TELE vurgu + kirmizi/kehribar hata dili.
+
+13.1 Ust serit (.top-strip, markup 1304-1314)
+  Sol: "🔊 Ses Acma" (teal) + "🔇 Ses Kapama" (turuncu-kirmizi) butonlari.
+  Sag: "🔓 Volkan 001 AI Ajanı BASLAT" (#ult_btnUnlockVoice, data-vmode greet),
+       12px .sys-neon-dot (#555 pasif), "⏻ KAPAT" (#ult_btnKapat, farewell).
+  Serit alt cizgisi rgba(57,255,224,.25) -> bu sekmede oldugunuzun renk ipucu.
+
+13.2 Bolum basligi
+  h2 "🐉 AKIS ALANI (Calisan Ajanlar) - 1200 Ajan Canli Akis & Radar"
+  14px, uppercase, #e8b64c, alt cizgi rgba(232,182,76,.2); tiklanabilir
+  (data-announce: "1200 ajani kayit olarak, sadece o an gorevde olan yaklasik
+  24 tanesi burada canli akar...").
+
+13.3 Trafik sayaclari (markup 1319-1324, CSS 213-223)
+  4 kutu; her biri zemin #00000055 (%33 opak siyah), cerceve #2a3344, radius 14px.
+  Rakam 26px Georgia; etiket 11px #8492ab.
+    ult_sayacAktif   0     baslik rengi #3ddc71   etiket "🟢 Aktif Calisan"
+    ult_sayacKuyruk  1200  #ffd23d               "🟡 Kuyrukta Bekleyen"
+    ult_sayacHata    0     #ff4d5e               "🔴 Hata / Kritik Durum"
+    ult_sayacToplam  1200  #e8b64c               "Toplam Ajan"
+  Sayaclar her tick'te (550ms) guncellenir (ult_sayaclariGuncelle 3358-3367);
+  Bridge de ayni ID'lere yazabilir (3812-3820) - backend'den active_agents,
+  queue_agents, error_agents, total_agents gelirse onlar kazanir.
+
+13.4 Akis duvari (.flow-container-buyuk, id=ult_flowContainer)
+  Zemin #03060a, cerceve #1c2636, radius 16px, iceride 30px yesil golge
+  (inset 0 0 30px rgba(0,255,120,.04)),Consolas/Courier, min/max-height 460px,
+  grid auto-fill minmax(190px,1fr), gap 8px -> ekrana sigdigi kadâr slot.
+  24 slot DOM'a kurulur (MAX_CONCURRENT=24, JS 3252-3264); bos slotlar
+  "· bos ·" (#3d4a5e). Dolu slot:
+     class="flow-slot giris cat-veri" (yesil) veya cat-sosyal (mavi)
+     satir 1: ajan kodu .fs-kod #ffdd99 bold
+     satir 2: gorev metni .fs-gorev #99bbff 10px, ILK 42 KARAKTER, tek satir,
+              tasma yaparsa "..." (ellipsis) (JS 3272)
+  Slot sureleri: her gorev 3000 + random*6000 ms (3399, 3425) -> 3-9 saniye.
+
+13.5 Hata gorunumu ve Kara Kutuya tasima (ult_tick 3369-3412)
+  Slot suresi dolunca %7 olasilikla (HATA_OLASILIGI=0.07) hata:
+     hatalarin %60'i "sari" (zorlaniyor), %40'i "kirmizi" (yapamiyor) (3379)
+     mesaj metinleri birebir:
+       sari   : "Gorevi zorlukla yurutuyor: gecikme/yeniden deneme yasiyor."
+       kirmizi: "Gorevi tamamlayamiyor: islem durdu / yanit alinamıyor."
+     slot 350ms boyunca durum-sari / durum-kirmizi olarak yanip soner, sonra
+     bosalmir (3385); ajan akistan kaybolmaz, Kara Kutu'ya tasinyor.
+
+13.6 Akis butonlari (.btn-group, markup 1328-1332; CSS 321-327)
+  Zemin #1e2a3a, cerceve #ffaa55, yazi #fff, radius 40px; hover zemin #ffaa33,
+  yazi #000. Uc buton:
+   a) "🔄 Ajanlarin Akışlarını Sıfirla" (#ult_btnAksSifirla)
+      ult_akisSifirla (3476-3485): once anons ("Tum aktif ve bekleyen ajanlar
+      ile kara kutu sıfırlandi"), sonra tum ajanlari durdur, kara kutuyu
+      temizle (localStorage anahtari silinir), log: "🔄 Akis alanı ve kara kutu
+      sıfırlandı." DIKKAT: sistem de durur; devam icin yeniden BASLAT.
+   b) "🎲 Ajanlara Rasgele Gorev Ver" (#ult_btnRastgele)
+      ult_rastgeleGorevVer (3487-3501): meşgul/kara kutuda olmayan ajanlardan
+      biri secilir; sistem kapaliysa otomatik acilir; anons
+      "<Agent-xxxx> ajanına oncelikli gorev verildi."
+      Aday kalmadiysa: "⚠️ Tum ajanlar zaten mesgul veya kara kutuda!"
+   c) "🔀 Bekleme Kuyrugu Karistir" (#ult_btnKaristir)
+      Fisher-Yates karistirma (3503-3513) + log/anons + kuyruk kaydi.
+
+13.7 Komut gonderme (markup 1333-1336; CSS 328-333)
+  Input placeholder: "Orn: Agent-0042 5 dakikalık analiz"
+  Buton "📨 Gonder" (#ult_btnGonder) -> ult_gonderKomut (3515-3549):
+    - Metin regex /Agent-0*(\d{1,4})/i ile aranir.
+    - Eslesirse: kalan metin gorev olur (Agent etiketi silinmis hali), bos ise
+      ajanin kendi gorevi kullanilir; sistem kapaliysa acilir.
+    - Ajan zaten aktif veya kara kutuda ise -> "⚠️ Agent-xxxx zaten calisiyor
+      veya kara kutuda."
+    - Ajan yoksa -> "❌ Agent-<n> bulunamadı." + anons.
+    - Hic eslesmezse -> "❓ Komut anlasilamadi: "<metin>"".
+    - Basari durumunda Volkan once komutu okur, sonra "gönderilme islemi
+      tamamlandı." der.
+  .ult-log-box (markup 1337, CSS 334-338): #010101aa zemin, #2a3344 cerceve,
+  #9eff9e monospace 11px, max-height 120px; her satir "⏱️ HH:MM:SS · <mesaj>",
+  en fazla 100 satir korunur (3248).
+
+13.8 Kara Kutu - Kritik Mudahale Havuzu (markup 1339-1349)
+  Baslik h3: #ff8a95, 14px, onunde 🕳️; yaninda kk-badge (zemin #ff4d5e,
+  yazi #2b0509) -> kayıt adedi.
+  Alt metin (#8492ab): "Hata alan ajanlar buradan kaybolmaz; siz 'Incelendi'
+  diyene kadar kalici olarak yanip soner."
+  Iki aksiyon butonu (.kk-temizle-btn; zemin #1e2a3a, cerceve #3ddc71,
+  yazi #b5ffd0, hover zemin #173322):
+    🔍 Hepsini Incele (#ult_btnKKIncele) -> ult_karaKutuHepsiniIncele (3307):
+       yalnizca OKUR. Kayitlari "Agent-xxxx, kirmizi seviye: <mesaj> ... "
+       formatinda birlestirip Volkan'a okutur; HICBIR DURUM DEGISTIRMEZ.
+    ✅ Hepsi Incelendi (#ult_btnKKIncelendi) -> ult_karaKutuHepsiIncelendi (3322):
+       tum kayitlari siler ve ajanlari kuyruga geri itier; anons
+       "Kara kutudaki N kritik ajan incelendi ve kuyruğa geri alindi."
+       Kayit yoksa hicbir sey yapmaz (sessiz).
+  Grid (karakutu-grid, CSS 299-320): auto-fill minmax(190px,1fr), max-height
+  220px, dikey kaydirma. Kartlar kirmizi/kehribar blink (bkz. Bolum 7E).
+  Karta TIKLAMA -> ult_karaKutuIncele(id) (3294): o ajan tek basina
+  incelemis sayilir, kuyruga doner, kart silinir, anons edilir.
+  Gorunen en fazla 60 kart; fazlası "+ N kritik ajan daha" satiri.
+
+13.9 Sesli CEO Bildirimli Eylemler (markup 1353-1358; JS 3551-3577)
+  .voice-actions grid: auto-fill minmax(230px,1fr), gap 14px.
+  .voice-btn kartlari: zemin rgba(255,255,255,.04), cerceve rgba(232,182,76,.2),
+  radius 12px; hover cerceve #e8b64c + zemin rgba(232,182,76,.06).
+  Iki satir: .vb-title 13.5px bold #e8b64c + .vb-desc 11.5px #8492ab.
+  6 kart (metniyle birlikte):
+    1 📊 Sistem Durum Raporu      -> sadece anons
+    2 🛡️ Guvenlik Taramasi Baslat -> anons + rastgele gorev ver (gercek islem!)
+    3 📢 SMDA Dry-Run Bildirimi   -> anons + rastgele gorev ver (gercek islem!)
+    4 🚨 Acil Durum Tatbikati     -> sadece anons
+    5 👥 Ajan Kapasite Özeti      -> anons: "N ajan gorevde, M ajan kuyrukta,
+                                      K ajan kritik hata havuzunda" (gercek sayilar)
+    6 🌙 Vardiya Kapanis bildirimi-> anons: "Gunluk operasyon tamamlandi.
+                                      Iyi calismalar, Fahri Bey."
+  .voice-log (markup 1357, CSS 349-353): #05070c zemin, cerceve
+  rgba(57,255,224,.15), yazi #8ff5e1 Consolas 11.5px, height 130px; Volkan'in
+  soyledigi her cumle [HH:MM:SS] onekiyle buraya duser, 200 satiri asinca
+  eskiler silinir (1716).
+
+13.10 Bu sekmeyi saglikli kullanim sirasi
+  1) 🔓 BASLAT -> yesil nokta + kilitlerin acildigini dogrulayin.
+  2) Akis duvarinda 24 slotun dolmasini bekleyin (3-9 sn/gorev).
+  3) Sayaclarin yesil/sari/kirmizi renkleriyle ahenk icinde degistigini izleyin.
+  4) Kirmizi kartlari tek tek tiklayarak inceleyin; yiginla birikirse
+     "Hepsini Incele" ile okutun, sonra "Hepsi Incelendi".
+  5) Kuyruk tukenirse (sari sayaç 0) 🎲 veya 🔀 ile tazeleyin; gerekirse
+     🔄 ile bastan sifirlayin.
+
+--------------------------------------------------------------------------------
+BOLUM 14 - SEKME 2: ANA GOSTERGE PANELI
+--------------------------------------------------------------------------------
+
+markup 975-1091, kod B2 (2118-2466). Altin kabuk temasindadir.
+
+14.1 Ust mini ses satiri (.panel-voice-mini, markup 977-981)
+  Kucuk teal butonlar (padding 10px 18px, 13px) + sistem noktasi +
+  "🔇 Ses Kapama" (turuncu-kirmizi gradyan, #2b0906). Kapsul zemin
+  rgba(255,255,255,.03), cerceve rgba(255,255,255,.08), radius 10px.
+
+14.2 Topbar (markup 982-985)
+  22px Georgia #e8b64c: "🌐 SOSYAL IMECE - Ana Gosterge Paneli", alt satiri
+  #8492ab 13px sans-serif: "Kuresel Imece Dunyasi · Otonom Panel".
+  Sagda status-pill (.led ok + #ana_connText): "Baglanti kontrol ediliyor…"
+  -> /health 10 saniyede bir yoklanir (2455).
+     yesil "Canli baglanti aktif" (opacity 1)
+     kehribar "Backend'e ulasilamiyor (Demo modu)" (opacity .7)
+  Bridge acildiginda ayni alan daha ayrintili yazar:
+     "Canli baglanti aktif (<ms>ms · Socket.IO|Polling)" (3790-3791)
+
+14.3 Kart: 🌐 Cok Dilli Trafik (Son 24s)  [span-4]
+  Chart.js DONUT #ana_multilangChart (height 140). Dilim renkleri BAYRAK
+  renkleridir (2344):
+    🇹🇷 Turkce  #E30A17 (227,10,23) - Turkiye kirmizisi
+    🇬🇧 English #1D70B8 (29,112,184) - UK mavis
+    🇩🇪 Deutsch #FFCC00 (255,204,0)  - Almanya alti
+  Legend yazi #eef2f8; borderWidth 0.
+  Altinda 3 bayrak kutusu (.flag-box, zemin rgba(255,255,255,.03), cerceve
+  .06): 20px emoji + 15px bold yüzde (#ana_pctTr/En/De). Bos halde "–".
+  .totals (#ana_trafficTotals) 12px #8492ab: "Toplam: 1.284 istek".
+  Veri: GET /metrics/multilang, 15 sn'de bir (2358) + Socket.IO
+  multilang_update (3857) + backend yoksa tr=72/en=18/de=10, total=1284
+  sabitleri (2329) veya bridge fallback 900/250/130 (3984).
+
+14.4 Kart: 📈 Canli Telemetri Osiloskopu  [span-8]
+  .osc-wrap zemini #05070c, cerceve rgba(232,182,76,.12), radius 10px,
+  padding 22px 44px; kenarlarda 100/75/50/25/0 ve 0s-4s olcek etiketleri.
+  canvas#ana_osiloskopCanvas: 900x120 mantiksal, gercek boyut
+  devicePixelRatio ile carpilir; izgara rgba(232,182,76,.08) (2263); cizgiler
+  2px, secili kanal 3px + ayni renkte 6px shadowBlur (2269-2272).
+  KANALLAR ve RENKLERI (2285, 2293):
+     WhatsApp mesaj/dk   #ff3b3b (255,59,59)
+     CPU %               #35d488 (53,212,136)
+     RAM %               #3b8bff (59,139,255)
+     AI basarim %        #f0d13b (240,209,59)
+  Kanal butonlari (.chan-btn): zemin rgba(255,255,255,.05), cerceve .12,
+  yazi #8492ab, radius 20px, 11.5px; basindaki 8px nokta kanal rengi.
+  AKTIF kanal: cerceve #e8b64c, yazi #eef2f8, zemin rgba(232,182,76,.12).
+  "🔀 Hepsini Karisik Takip Et" butonu KESIKLI (dashed) cercevelidir (.all-btn)
+  ve varsayilan olarak AKTIFTIR (2256).
+  Sag ust "canli" etiketi (#ana_oscLiveValue): zemin rgba(57,255,224,.12),
+  yazi #39ffe0, cerceve rgba(57,255,224,.4), golge 0 0 10px rgba(57,255,224,.35),
+  Consolas 10.5px. Tek kanal secilirse son 20 oralamasi, kok secilirse
+  "<ai> · <cpu> <ram> canli", hic bir sey yoksa "— canli".
+  Adim: bir kanala basin -> kanal kalinlasir, digeri gizlenir, Volkan
+  "Sayin CEO, <kanal> butonuna bastiniz. <o kanal ne iser yariyor>" der
+  (1888-1901 + 2286-2292 aciklamalari).
+
+14.5 Kart: ⚙️ SMDA Hizli Kontrol  [span-4]
+  Durum satiri: #ana_smdaLed (.led) + #ana_smdaLedText ("bekliyor").
+  Butonlar:
+    "SMDA Test (Dry Run)" .btn-warning -> zemin #f0b429, yazi #241b04
+       ana_runSocialAgent(true): POST /panel/social/run
+       payload {dry_run:true, loop:false, max_products:3}
+    "Canlı Dagitim ⚠️" .btn-danger -> zemin #ff4d5e, yazi #fff
+       ana_confirmLiveRun(): yalnizca onay modalini acar (GERCEK ISLEM YAPMAZ).
+  Modal (markup 1058-1067): "⚠️ Canlı Dagitim Onayi" +
+  "5 urun canlı olarak tum platformlara dagitilacak. Emin misiniz?"
+    "Evet, Yayinla" .btn-danger -> ana_runSocialAgent(false)
+       payload {dry_run:false, loop:false, max_products:5}
+    "Vazgec" .btn-secondary -> modal kapatilir.
+  Sonuc akisi:
+    led kehribar "calisiyor" -> progress %10 (2381)
+    basarili: led yesil "tamamlandi"; "Son batch: X/Y basarili";
+      toast "(Canlı dagitim|Dry-run) tamamlandi"; JSON modal; sesli anons
+    basarisiz/backend yok: led kirmizi "backend yok (demo)";
+      "Son batch (demo): 5/5 basarili" ve MODAL BASLIGI "SMDA Sonucu (DEMO)".
+      -> DEMO SONUCU GERCEK SONUC GIBI GOSTERIR; modal basligindaki
+      "(DEMO)" kelimesi tek ayirt edicidir.
+  progress cubugu (CSS 137-139): zemin rgba(255,255,255,.08), dolgu
+  gradyan #8a6a26 -> #e8b64c.
+
+14.6 Kart: 🛠️ Hizli Eylemler  [span-4]
+  "WhatsApp Koprusu Test" .btn-primary (#e8b64c uzerine #241b04):
+     POST /webhook/test {language:"tr"} -> "✅ Baglanti OK (123ms)" veya
+     "⚠️ Yanit yok — demo modu" (#8492ab satir altinda).
+  "🔄 Yenile" .btn-outline (seffaf zemin, rgba(232,182,76,.4) cerceve,
+     yazi #e8b64c): metrikleri cok-cekirdekten yeniler (2405).
+  "📋 Loglari Goruntule" .btn-secondary (rgba(255,255,255,.08)): GET
+     /logs/conversation -> ana_genericModal icinde <pre> olarak JSON dump
+     (beyaz metin #05070c uzerinde, max-height 240px, kaydirilir).
+     Backend yoksa "Loglar (DEMO)" basligi + ["Backend bagli degil."].
+
+14.7 Kart: 💠 Butunlesik Saglik Endeksi  [span-4]
+  SVG gasterge 180x110 (#ana_healthGauge). Yay yoli rgba(255,255,255,.08)
+  14px kalinlik; dolgu yay + ibre + merkez noktasi ESİK RENGLI (2431):
+     >75   #35d488 yesil
+     46-75 #f0b429 kehribar
+     <=45  #ff4d5e kirmizi
+  Sayi #eef2f8 22px bold Georgia.
+  DURUM: hic tiklama olmadan gasterge 4 saniyede bir rand(55,95) ile KENDI
+  KENDINE oynar (2440-2441). Yani gosterdigi skor gercek degildir;
+  gercek skor ancak 🔬 Derin Sistem Teshisi sonucunda hesaplanir.
+  "🔬 Derin Sistem Teshisi" .btn-primary -> ana_derinTeshis (2162-2205):
+     6 kontrol: /health, /metrics/realtime, /metrics/multilang,
+     /logs/conversation, pencere.ult_activeAgents.size > 0, SMDA donngu kutusu.
+     Sonuc kutusunun yazisi calisirken #e8b64c, bitince #eef2f8.
+     Her satir: 🟢/🔰 renk #35d488/#ff4d5e (2193);
+     Ozet satiri: "Saglik Endeksi: %N (x/6)" - %>=75 yesil, >=45 kehribar,
+     degilse kirmizi (2191). Toast: %<75 ise .err.
+
+14.8 Kart: 📡 Canli Mesaj Trafigi & Son Aktiviteler  [span-12]
+  Sol: 38px Georgia #e8b648 sayac (#ana_liveMsgCounter) + 12px #8492ab
+  "bu oturumda mesaj". Sayac backend varsa +1, yoksa rastgele +0/1/2 artar
+  (2311) -> DEMO SAYACI GERCEK MESAJ SAYMAZ.
+  Sag: .timeline (#ana_activityTimeline) - sol cizgi 2px rgba(232,182,76,.25),
+  her madde icin 10px #e8b64c dugum, tarih #8492ab 11px. EN FAZLA 5 MADDE
+  (2450). Acilista 3 SAHTE madde eklenir: "Sistem baslatildi",
+  "AI analizi tamamlandi (ornek)", "SMDA dongu kontrolu yapildi" (2452).
+
+14.9 Panel efsanesi (panel-legend, markup 1077-1089)
+  Her sekmeyi altina "📋 Bu panelde ne var, hangi buton ne ise yarar?"
+  kutusu gelir (zemin rgba(255,255,255,.03), cerceve .08, 12.5px).
+  dt satirlari bold, dd satirlari opacity .85. Okuma metni olarak
+  Volkan'a da okutulamaz (data-announce degil) - sadece gorsel.
+
+--------------------------------------------------------------------------------
+BOLUM 15 - SEKME 3: GELISMIS AI + SMDA
+--------------------------------------------------------------------------------
+
+markup 1092-1199, kod B3 (2468-2719).
+
+15.1 Dil secimi
+  sag ustte <select id=gel_langSelect> #0b0f18 zemin, rgba(232,182,76,.3)
+  cerceve, #eef2f8 yazi: 🇹🇷 Turkcě / 🇬🇧 English / 🇩🇪 Deutsch.
+  gel_changePanelLanguage (2699): SADECE baslik + alt baslik cevrilir
+  (or. en: "🧠 Advanced AI + SMDA Control Panel" / "Global Cooperative World ·
+  Autonomous Panel"). Kartlar/menu/grafigiler TURKCE kalir. Degisiklik
+  SMDA canli log'a da kaydedilir ("Panel dili degistirildi: en").
+
+15.2 Kartlar (3 x span-4 ust satir)
+  🧠 AI Modulu: "🧠 AI Test" .btn-dark (#1b2230 zemin, #eef2f8 yazi, cerceve
+    rgba(232,182,76,.3)). POST /ai/test {prompt:"bugun trend nedir?"} ->
+    "✅ <yanit>" veya "⚠️ Backend yok — demo yanit". Sonuc satiri #8492ab 12px.
+    Altinda PIE grafik gel_intentChart (12 dilim, VERILERI SABIT):
+      Selam #e8b64c, Yardim #ff5fa8, Urun #35d488, Komisyon #3b8bff,
+      Sikayet #ff4d5e, Siparis #f0d13b, Kampanya #9b59b6, Iptal #1abc9c,
+      Bilgi #e67e22, Oneri #95a5a6, Tesekkur #2ecc71, Diger #7f8c8d
+      degerler [14,11,22,9,4,13,8,3,7,5,2,2]; legend sagda, 10px, #eef2f8.
+  🎯 Dil Basina AI Dogruluk: BAR, TR/EN/DE = [94,89,86], bayrak renkleri
+    #E30A17/#1D70B8/#FFCC00; y tick #8492ab, x tick #eef2f8, legend kapali.
+  ⏱️ Konusma Sureasi Dagilimi: BAR 10 kova (0-1..9-10 dk),
+    deger [22,35,28,19,14,9,6,4,2,1], tek renk #e8b64c.
+  => Bu uc grafik hicbir endpoint'ten beslenmez; STATIK DEMO VERISIDIR.
+
+15.3 Kart: 📈 AI + Sosyal Osiloskop (5 Kanal) [span-8]
+  Ayni osiloskop ama 5 kanal ve 130px yukseklik (2536). Renkler (2587):
+    AI niyet dogrulugu      #ff5fa8 (255,95,168)
+    Tarama hizi (urun/sn)   #2d3f8f (45,63,143)
+    Paylasim basari %       #35d488 (53,212,136)
+    Cross-platform gecikme  #f0842a (240,132,42)
+    Hata sayisi             #9aa4b2 (154,164,178)
+  Olcek kaydirma: tarama hizi x10, gecikme x10, hata x15 (2598-2601) ->
+  cizginin ekrana sigmasi icin carpan; yani cubuk degeri "100" gercekte
+  10 urun/sn / 10 sn / 6.6 hata demek olabilir. Yorumlarken dikkat.
+
+15.4 Kart: ⚙️ SMDA Tam Kontrol Paneli [span-4]
+  - ☑ "Dongu Aktif" (#gel_smdaLoopToggle): acikken setInterval ile
+    smdaRun(false) (CANLI!) tetiklenir.
+    !!KRITIK!! interval = dk*60*1000 hesaplanir ama Math.min(interval, 15000)
+    ile KIRPILIR (2649). Yani 30 dk seciseniz bile dagitim HER 15 SANIYEDE bir
+    calisir. Bu kodda yazili bir davranistir; "hizli test" icin mi, hata mi
+    bilinmiyor - gercek yayinda son derece tehlikelidir.
+  - <select #gel_loopInterval>: 30 / 60 (secili) / 180 / 360 dk
+  - "Ozel dk" #gel_customInterval: number, min 1 max 1440; girilirse select
+    temizlenir, select degisirse alan temizlenir (2495-2507). Bos/gecersiz ise
+    varsayilan 60 dk (2518).
+  - "Max Urun" #gel_maxProducts: 0-10, varsayilan 5.
+  - "Max IMECE" #gel_maxImece: 0-10, varsayilan 1.
+  - Butonlar:
+     "Baslat"   .btn-primary (altin)   -> smdaRun(false)  CANLI DAGITIM,
+                                         ONAY PENCERESI YOK
+     "Durdur"   .btn-danger (kirmizi)  -> kutuyu kapatir + toggle kapatilir +
+                                         POST /social/stop-loop + log
+     "Dry-Run"  .btn-dark              -> smdaRun(true)
+  - payload: {dry_run, loop, interval_sec, max_products, max_imece} (2661-2667)
+
+15.5 Kart: 🖥️ SMDA Canli Log [span-8]
+  .console (#010203 zemin, #7CFC90 Consolas 11.5px, height 220px, kaydirilir):
+  [HH:MM:SS] onekli satirlar; en fazla 100 satir (2492).
+  Ornek satirlar: "Panel yuklendi, canli veri bekleniyor…",
+  "Dongu baslatildi (her 60 dk)", "✅ 5/5 basarili", "⚠️ Hata: ...".
+
+15.6 Kart: 📅 SMDA Dongu Takvimi (Son 30 Gun) [span-12]
+  LINE grafik G1..G30, degerler G1'de bir kez rand(60,99) uretilir (2630) ve
+  HIC GUNCELLENMEZ. Cizgi #e8b64c, dolgu rgba(232,182,76,.15), tension .3,
+  nokta yari cap 2. y 0-100.
+
+--------------------------------------------------------------------------------
+BOLUM 16 - SEKME 4: KOMUTA MERKEZI / DRIVE SOSYAL
+--------------------------------------------------------------------------------
+
+markup 1200-1301, kod B4 (2721-3071).
+
+16.1 Alarm bari (#kom_alarmBar, CSS 168-171)
+  display:none -> .show ile gorunur; 45deg #ff4d5e/#c81628 serit,
+  beyaz 800 yazi, .1em harf araligi, blink 1s. Metni:
+  "🚨 ACIL DURUM AKTIF — TUTUN OTONOM SURECLER DURDURULDU 🚨"
+  Acma/kapama 🚨 ACIL DURUM butonu ile TOGGLE mantigindadir (3045):
+  tekrar basarsaniz kaldirilir. Onay sormaz.
+  Etkileri: POST /social/stop-loop + window.globalEmergencyLock(true)
+  (1928-1943): tum ajanlari durdurur, gelismis sekmesindeki dongu kutusunu
+  isaretsiz kapatir, nokta SARI yanar, PANEL_ACTIVE_TASKS=0.
+  !!DIKKAT!! globalEmergencyLock butonlari GERCEKTEN kilitlemez
+  (vt_lockPanel cagrilmaz) - serit varken bile butonlar tiklanabilir.
+  "Durduruldu" iddiasina guenip islem yapmayin.
+
+16.2 Kart: 📡 Ust Duzey Telemetri Osiloskopu (8 Kanal) [span-12]
+  200px yukseklik, izgara w/24 ve h/8 adim, cizgi 1.8px / secili 2.6px,
+  shadowBlur 5. Kanallar (2806-2818):
+    WhatsApp mesaj   #ff3b3b   CPU %          #35d488
+    RAM %            #3b8bff   AI basarim     #f0d13b
+    SMDA basari      #ff5fa8   Cross gecikme  #f0842a
+    Hata sayisi      #9aa4b2   TRM senkron    #9b59b6
+  Gecikme x10, hata x15 carpani ile cizilir (2831).
+
+16.3 Kart: 🌐 Cok Dilli Trafik (Merkezi Gorunum) [span-5]
+  Donut #kom_bigMultilangChart; ayni bayrak renkleri; legend ALTDA.
+  15 sn'de bir + Socket.IO.
+
+16.4 Kart: 🗺️ Cografi Yogunluk (TR / ABD / Almanya) [span-7]
+  SVG 500x220 (#kom_worldMap), zemin #05070c radius 10, sol ustte #8492ab
+  10px not: "basitlestirilmis cografi yogunluk gosterimi".
+  3 SABIT nokta (2857-2861):
+     Almanya x=330 y=70  deger rand(30,90)
+     Turkiye x=355 y=75  deger rand(50,99)
+     ABD     x=120 y=80  deger rand(20,80)
+  Her nokta: buyuk daire r=10+v/5, dolgu rgba(232,182,76, .15+v/200), cerceve
+  var(--gold); cekirdek 3px #e8b64c; altta #eef2f8 11px ulke adi + #8492ab
+  10px "%deger". 6 SANIYEDE BIR yeniden cizilir (2873) -> TAMAMEN RASTGELE,
+  gercek coagrafi veri degildir.
+
+16.5 Kart: 📢 Platform Kontrolu [span-4]
+  platform-grid 4 sutun (mobil 3), .platform-toggle-box kutulari:
+  zemin rgba(255,255,255,.03), cerceve .08; AKTIF iken cerceve #e8b64c +
+  zemin rgba(232,182,76,.08). 7 platform (2875), hepsi varsayilan ACIK:
+  Telegram, WhatsApp, Facebook, Instagram, TikTok, YouTube, Bloglar.
+  Tikle ac/kapa + konsola "Telegram devre birakildi" satiri.
+  "📢 Hepsine Yayinla" .btn-gradient (#e8b64c -> #ff8a3d, yazi #241b04,
+  15px/12px padding, radius 8px): POST /panel/social/run
+  {max_products:1, platforms:[secilenler]} - ONAY SORMAZ. Bos secim ->
+  toast "En az bir platform secmelisiniz" (kirmizi serit).
+
+16.6 Kart: 🎬 Medya Uret (Ses + Gorsel + Video) [span-4]
+  textarea #kom_mediaText (rows=3, placeholder "Paylasilacak metni buraya
+  yazın…"; zemin #0b0f18, cerceve rgba(232,182,76,.3)).
+  "🎬 Medya Uret" .btn-dark -> bos metin kontrolu -> POST /social/media/generate
+  {text} -> basarili: ".media-preview" icinde "✅ Uretildi: <dosya adi>";
+  basarisiz: "⚠️ Uretilmedi: <mesaj>". .media-preview zemini #05070c,
+  #8492ab 12px, min-height 40px. Baslangic metni "Henüz medya uretilmedi."
+  Konsolda "Medya uretim istegi gonderildi (gTTS)" satiri gecer.
+  NOT: baslik ses+gorsel+video vaad eder; backend'e yollanan tek alan
+  metindir ve yalnizca audio_file donusu islenir.
+
+16.7 Kart: 📊 Platform Basari Orani [span-4]
+  YATAY BAR (indexAxis:'y'), deger [92,87,83,79,65,74,81] ve MARKA RENKLERI:
+     Telegram  #26A5E4   WhatsApp  #25D366   Facebook #1877F2
+     Instagram #E1306C   TikTok    #111111   YouTube  #FF0000
+     Bloglar   #8B5CF6
+  y ekseni yazisi #eef2f8 12px bold; x tick #8492ab, sagda 42px bosluk.
+  Ozel plugin "platformPercentLabels": cubugun sagina #ffe9a8 12.5px bold
+  "N%" yazar, rgba(0,0,0,.85) 4px golge ile (3000-3018).
+  hover: cerceve #ffaa55 4px + imlec pointer (2950-2959).
+  TIKLAMA (2961-2998): bar "aktif" yapilir, cerceve #e8b64c 4px; Volkan
+  platformu okur ("WhatsApp" -> "Vatsap" olarak telaffuz edilir) ve
+  degerlendirmesini yapar:
+     >=90 mukemmel / >=80 cok iyi / >=70 iyi / >=60 orta / else
+     "gelistirilmesi gereken"
+  Ikinci tiklama gorevi bitirir, cerceve rgba(0,0,0,0) olur ve
+  "<platform> platformunun gorevi sona ermistir." anonsu edilir.
+  Alt ipucu (#8492ab): "💡 Barlara tiklayin — Volkan degerlendirmesini yapsin."
+  Veriler sabit demo degerleridir; backend'den gelmez.
+
+16.8 Kart: 🗂️ Son 20 Dagitim Batch'i [span-12]
+  Tablo: th #eef2f8 -> aslinda th rengi #e8b64c (CSS 182); td/h satir ayirimi
+  rgba(255,255,255,.06). Sutunlar: Tarih | Basari | Medya | Hata.
+  20 satir JS ile uretilir (3026-3031): her satir 1 saat geri tarih,
+  basari rand(2,6)/(+0-1), medya rand(1,4), hata = total-success.
+  max-height 240px kaydirilir. SAHTE VERI - endpoint baglantisi yok.
+
+16.9 Kart: 🖥️ Canli Konsol [span-12]
+  .console, 220px, 1000 satir limit (2748). consoleLine(msg, cls) cls
+  verilirse satirin rengini degistirir:
+    "🚨 ACIL DURUM TETIKLENDI" -> #ff4d5e   (3049)
+    "Acil durum kaldirildi"    -> #35d488   (3055)
+    diger satirlar -> varsayilan #7CFC90
+
+16.10 Modal: 📺 Canli Medya Onizleme (markup 1281-1289)
+  Baslik #e8b64c; govde kutusu #05070c radius 8px 120px min-height, icerik
+  metni sabit: "media_out/ klasorundeki son medya icin backend baglantisi
+  gerekiyor (demo modda gosterim yok)." - 📺 Canli Medya butonu yalnizca
+  bu yazili pencereyi acar; gorsel/ses oynatmaz.
+
+--------------------------------------------------------------------------------
+BOLUM 17 - SEKME 5: J.A.R.V.I.S. AGENT ECOSYSTEM
+--------------------------------------------------------------------------------
+
+markup 1376-1624, kod B1 (1957-2115) + B8 (4146-4674). Tema: altin + mor.
+
+17.1 Baglanti bandi (#jvConnBanner)
+  Sayfanin en ustunde tam genislik. Baslangic class="online", metin
+  "SISTEM BAGLANTISI KURULUYOR..." + yesil nabiz noktasi.
+  Bolum 7C'de detaylandirildi; JS 4235-4243 ile online/offline gecisi.
+
+17.2 Topbar + Reactor (CSS ~571-620)
+  .jv-reactor 48px daire: cerceve 2px #e8b64c, golge 0 0 20px .55 + ic 0 0 20px
+  .12; jvReactorPulse 2.5s. Ic cekirdek 16px #e8b64c, golge 0 0 20/40px,
+  jvCorePulse 1.5s (scale .85). Dis halka inset -8px, rgba(232,182,76,.3),
+  jvRingExpand 3s (scale 1.4, opacity 0).
+  .jv-title 20px Georgia #e8b64c, .12em aralik + 0 0 20px glow.
+  .jv-subtitle 11px #8492ab, .2em aralik, uppercase:
+     "Otonom Ajan Kontrol Merkezi · v5.0 · localhost:8000"
+  .jv-chip: radius 20px, zemin rgba(232,182,76,.05), cerceve rgba(.25),
+  yazi #e8b64c Consolas 11px, .1em aralik, padding 6px 14px (satir 578-585).
+  UCTA chip vardir (1391-1404) ve soldan sagya:
+     1) CANLI chipi : .jv-pulse noktasi + #jvLiveLabel metni "CANLI"
+     2) Saat chipi  : "⚡" + #jvClock (baslangic "--:--:--", tickJvClock 1s)
+     3) Uclem chipi : "📡" + #jvEndpoint "localhost:8000"
+  .jv-pulse noktasi: 8px daire, zemin var(--ok)=#00ff9d (RGB 0,255,157),
+  golge 0 0 10px #00ff9d, jvPulseDot 1.5s (opacity 1->0.4, scale 1->0.8).
+  ONEMLI: JS tarafi .warn / .err siniflerini (591-592 -> #ffb800 / #ff2d55)
+  HICbir yerde chip noktasina uygulamaz. Yani "CANLI" chipi baglanti kopsa
+  bile yesil kalir; gercek durumu baglantibandindan (17.1) ve KPI'lardan
+  okuyun. Chip rengine aldanmayin.
+  Ayni sekilde #jvEndpoint metni JS tarafinda GUNCELLENMEZ; sabit
+  "localhost:8000" yazar. CONFIG.API_BASE de 8000 oldugu icin yanlis
+  gorunmez, ancak portu degistirirseniz etiket yalanci kalir.
+
+17.4 Modul cubugu (#jvModuleBar, 9 buton)
+  CSS 893-917 + 931-945. Butonlar 12 kolonluk grid; <1100px'de 2 kolon,
+  <640px'de tek kolon.
+  .jv-module-btn: zemin rgba(232,182,76,.03), cerceve rgba(.12), yazi
+  #8492ab (RGB 132,146,171) 12px, radius 10px, padding 12px 16px.
+  :hover  : cerceve rgba(232,182,76,.45), yazi #e8b64c,
+            golge 0 0 18px rgba(232,182,76,.18), translateX(2px).
+  .active : zemin linear-gradient(135deg, rgba(232,182,76,.18),
+            rgba(168,85,247,.12)), cerceve rgba(232,182,76,.6),
+            yazi #e8b64c, golge 0 0 24px rgba(232,182,76,.25).
+  Ic yapi : .mb-icon emoji 20px + .mb-label kalin 600.
+  Moduller (data-module / etiket):
+     overview   📊 Anlik Metrikler      (acilista .active)
+     radar      📡 Radar Taramasi
+     agents     🤖 Aktif Ajan Gorevleri
+     offers     💼 Marka Teklifleri
+     requests   👥 Musteri Talepleri
+     meetings   📅 Takvim & Görüşmeler
+     revenue    📈 Gelir Akisi
+     categories 🧬 Kategori Dagiilimi
+     commands   💻 Komut Akisi
+  TIKLAMA DAVRANISI (jv_switchModule, B1 ~1930-1955):
+     - .active sinifi sadece tiklanana verilir.
+     - data-module-panel kartlari gizlenir/gosterilir.
+     - overview secilirse TUM kartlar gosterilir (kumanda tahtasi gorunumu).
+     - KPI karti HER ZORUNLU gosterilir: hangi modulu dilerseniz dilerseniz
+       ustteki 6 KPI satiri kaybolmaz.
+     - Her secimde Volkan o modulin rehberini sesli okur (Bolum 18.4,
+       JV_MODULE_GUIDES 1957-1967) ve kabarcik 12 sn acik kalir.
+     - Sekme gecisinde jv_startBridge tekrar cagrilir; STATE.started &&
+       jvPollTimer varsa ertelenir (cift polling olusmaz).
+
+17.5 Kart kabugu (.jv-card) ve kose braketleri
+  CSS 614-638. Zemin linear-gradient(155deg, rgba(17,24,39,.85),
+  rgba(10,14,23,.95)) -> koyu lacivert; cerceve rgba(232,182,76,.15),
+  radius 14px, padding 20px, golge 0 8px 32px rgba(0,0,0,.5) +
+  inset 0 1px 0 rgba(232,182,76,.08).
+  :hover -> cerceve rgba(.45), golge 0 12px 40px rgba(0,0,0,.6) +
+  0 0 25px rgba(232,182,76,.12); ust kenarda 2px akici altin cizgi
+  (::before, transparent -> #e8b64c -> transparent, opacity 0->1).
+  .jv-corner: 14x14px #e8b64c, opacity .5; tl/tr/bl/br kose braketleri.
+  KPI + kategori + komut kartlari 4 braketli, digerleri tl+br (2 braket).
+  .jv-card-head: emoji 18px (drop-shadow 0 0 6px rgba(232,182,76,.55)) +
+  Georgia 12.5px uppercase .1em baslik #e8b64c; altinda 1px
+  rgba(232,182,76,.12) ayirici.
+  .jv-grid: 12 kolon, gap 20px, padding 24px 28px 100px 28px (alt bosluk
+  komut cubuguna ayrilmis).
+  #content-jarvis zemininde 40x40px altin izgara (::before,
+  rgba(232,182,76,.03), opacity .5, pointer-events:none) - Bolum 4'teki
+  gradyanlardan farkli olarak burada arka plan DOKUSU kullanilir.
+
+17.6 6 KPI (Anlik Sistem Metrikleri, 1439-1478)
+  Izgara auto-fit min 170px; KPI zemini rgba(232,182,76,.06)->(.01) gradyan,
+  cerceve rgba(.15); :hover translateY(-2px) + 0 0 20px rgba(232,182,76,.12).
+  .jv-kpi-label 10px uppercase .15em #8492ab.
+  .jv-kpi-value Georgia 24px kalin, varsayilan #e8b64c +
+  0 0 15px rgba(232,182,76,.55).
+  Varyantlar (674-676):
+     .gold   -> #e8b64c  (varsayilanla AYNI; gorsel olarak no-op)
+     .purple -> #a855f7 (RGB 168,85,247) + 0 0 15px rgba(168,85,247,.5)
+     .ok     -> #00ff9d + 0 0 15px rgba(0,255,157,.5)
+  .jv-kpi-delta 10px #8492ab; baslangic metni hepsinde "yükleniyor…".
+  KPI alanlari (renderKPIs 4346-4376):
+     #jvKpiActiveAgents          -> active_agents / agents uzunlugu
+     #jvKpiBrandOffers    .gold  -> marka teklifi adedi
+     #jvKpiCustomerRequests .purple -> musteri talebi adedi
+     #jvKpiMeetings       .ok    -> gorusme adedi
+     #jvKpiRevenue        .gold  -> formatMoney -> "$1.234" (en-US)
+     #jvKpiHealth         .ok    -> health; veri yoksa 85 VARSAYILIR
+     #jvKpiHealthBar               -> .jv-progress-fill.ok genislik = health%
+  Iki bicimleyici birlikte calisir: para en-US "$", sayi tr-TR (binlik
+  noktasi). Delta satirlari sunucu alanina gore dolar; alan yoksa
+  "yukleniyor…" kalir.
+
+17.7 Radar (1480-1499)
+  .jv-radar 180x180 daire; cerceve rgba(232,182,76,.3); zemin
+  radial-gradient(circle, rgba(232,182,76,.06) 0%, transparent 70%).
+  ::before inset 25% + ::after inset 50% -> iki ic halka rgba(232,182,76,.15).
+  .jv-radar-sweep: conic-gradient(from 0deg, transparent 0/300deg,
+  rgba(232,182,76,.4) 340deg, rgba(232,182,76,.75) 360deg),
+  jvRadarSweep 3s linear infinite, mask radial (center transparent -> black
+  20%) -> kuyruklu supurge efekti.
+  .jv-blip: 8px #e8b64c nokta, golge 0 0 12px + 0 0 24px, jvBlip 2s
+  (opacity .3->1, scale .7->1.2). 5 blip HTML'ye GOMULU SABIT (1489-1493):
+     (top%30/left%60) (65/35, 0.5s) (45/75, 1s) (70/65, 1.5s) (25/30, 0.8s)
+  Yani blip konumlari veriyle degismez; radar SUSLIDIR. Yalnizca alttaki
+  #jvRadarCount sayisi (#e8b64c) canli veriden gelir:
+  "TARAMA AKTIF · N HEDEF" - N, render fonksiyonlarinin besledigi toplam.
+  Not cizgisi 11px Consolas #8492ab, .1em aralik, 10px ust margin.
+
+17.8 Listeler ve rozetler (.jv-list)
+  .jv-list max-height 320px, overflow-y auto, padding-right 4px.
+  .jv-list-item padding 12px 14px, margin-bottom 8px, zemin
+  rgba(232,182,76,.03), SOL cerceve 3px #e8b64c, radius 8px, 12px yazi.
+  :hover -> zemin rgba(232,182,76,.08) + translateX(4px).
+  .jv-item-title 12.5px var(--text)=#e6edf3; .jv-item-meta 10.5px #8492ab.
+  .jv-empty: 28px 10px ortalanmis #8492ab 12px; icindeki .icon 30px,
+  opacity .4, block. Dort listede de baslangic metni "… yukleniyor…"
+  (1508, 1519, 1530, 1541) - backend yoksa bu metin KALIR, hata mesaji
+  GORUNMEZ (bu, Bolum 28'deki en sik yanlis teshistir).
+  .jv-badge (694-705): 9px uppercase Consolas, radius 12px, 1px cerceve:
+     .ok     #00ff9d / zemin rgba(0,255,157,.15)   / cerceve .3
+     .warn   #ffb800 / zemin rgba(255,184,0,.15)   / cerceve .3
+     .err    #ff2d55 / zemin rgba(255,45,85,.15)   / cerceve .3
+     .neon   #e8b64c / zemin rgba(232,182,76,.15)  / cerceve .3
+     .gold   #e8b64c / zemin rgba(232,182,76,.15)  / cerceve .3 (= neon)
+     .purple #a855f7 / zemin rgba(168,85,247,.15)  / cerceve .3
+  Rozet eslemesi ajanin status/agent_type metnindeki anahtar sozcuklere
+  gore yapilir ("aktif/running/completed/blocked/hata" -> ok/neon/warn/err).
+  Kirpma sinirlari: ajanlar slice(0,20); teklifler, musteri talepleri ve
+  gorusmeler slice(0,15). Ilerleme cubugu ajan satiri icinde satir-ici
+  style="width:N%" ile cizilir -> varsayilan gradyan #e8b64c -> #a855f7.
+  Gorusmeler tarih ARTAN siraya gore dizilir; gecmiste kalanlar soluk.
+  timeAgo ciktilari: "az once" / "N dk once" / "N sa once" / "N gun once".
+
+17.9 Gelir grafigi (#jvRevenueChart, 1545-1554)
+  .jv-chart-box yuksekligi 180px (764-766). Chart.js bar, dikey altin
+  gradyan createLinearGradient: ust 0.35 alpha -> alt 0.01 alpha (#e8b64c).
+  Izgara rgba(232,182,76,.06); eksen yazilari #64748b (RGB 100,116,139).
+  VERI YOKSA FALLBACK (renderRevenueChart):
+     etiketler Pzt, Sal, Car, Per, Cum, Cmt, Paz
+     degerler  [1200, 1900, 1400, 2400, 2100, 2800, 3200]
+  Bu yedi bar SAHTEDIR. Backend calismiyorken gelir akiyormus gibi
+  gorunur; tooltip sabit bireciler uretir. Geliri okumadan once
+  #jvConnBanner rengine degil, /api/revenue yanitinin gelip gelmedigine bakin.
+
+17.10 Kategori dagilimi (1556-1585)
+  Dort kolon (auto-fit min 160px, ortalanmis), degerler Georgia 22px:
+     #jvCatData    varsayilan #e8b64c   "Veri Ajanı"
+     #jvCatSocial  .purple #a855f7      "Sosyal Medya"
+     #jvCatInfra   .gold   #e8b64c      "Altyapı"
+     #jvCatOther   .ok     #00ff9d      "Diğer"
+  Cubuklar .jv-progress-track (zemin rgba(232,182,76,.08), 6px, radius 3px,
+  margin-top 6px) icinde .jv-progress-fill:
+     #jvCatDataBar   varsayilan gradyan #e8b64c -> #a855f7
+     #jvCatSocialBar SATIR-ICI style ile #a855f7 -> #d946ef
+     #jvCatInfraBar  .gold -> #e8b64c -> #ff8a3d
+     #jvCatOtherBar  .ok   -> #00ff9d -> #00d4aa
+  Gecis width 0.6s ease; golge 0 0 8px rgba(232,182,76,.55).
+  Kova-leme mantigi: ajan adi/kategori metninde "veri|data" -> Veri,
+  "sosyal|social" -> Sosyal, "altyapi|infra" -> Altyapi, kalan -> Diger.
+  Yani kategori sunucudan gelen alan degil METIN ESLEMESIDIR; sunucu
+  farkli adlandirma kullanirsa her sey "Diger" cubuguna dise bilir.
+
+17.11 Komut akisi (#jvCommandFlowList, 1587-1597)
+  Bos metni: "Henüz komut yok. Aşağıdaki satırdan yazılı veya sesli komut
+  gönderebilirsiniz." (ikon 💬). Satirlar pushCmdRow ile eklenir,
+  .jv-cmd-row sinifi tasir (CSS 870-891):
+     .user : sol cerceve #a855f7, zemin rgba(168,85,247,.06),
+             etiket zemini rgba(168,85,247,.2), yazi #a855f7, cerceve .4
+     .sys  : sol cerceve #e8b64c (varsayilan), etiket zemini
+             rgba(232,182,76,.15), yazi #e8b64c, cerceve rgba(.3)
+     .err  : sol cerceve #ff2d55, zemin rgba(255,45,85,.04),
+             etiket zemini rgba(255,45,85,.15), yazi #ff2d55, cerceve .3
+  Etiketler "SEN" / "VOLKAN" / "HATA": 9px Consolas uppercase, radius 10px.
+  Meta 10px #8492ab; mesaj var(--text) 12.5px, word-break break-word.
+  Liste en fazla 100 satir tutar (eski satirlar silinir).
+
+17.12 Panelin kendi legendi (1601-1623)
+  .panel-legend (CSS 381-388): zemin var(--panel-b), 1px var(--gold-dim)
+  cerceve, radius 10px; h4 13.5px; dt kalin 600; dd opacity .85.
+  JARVIS legendi 9 maddeyi tek tek anlatir (1604-1621) ve ekranda
+  GORUNUR durur - paneli ilk kez acan biri icin en hizli yon gosteren.
+
+
+================================================================================
+BOLUM 18 - VOLKAN KABARCIGI, KOMUT SATIRI VE MIKROFON
+================================================================================
+Markup 1628-1641, CSS 768-868, kod B1 (volkanSay 1945-1955, komut 1990-2115),
+B8 (jv_startBridge). Bu uc bilesen JARVIS sekmesinin "asesi"dir.
+
+18.1 #volkan-bubble (sabit konumlu asistan karti)
+  Konum: sag-alt, bottom 84px / right 24px, z-index 9998, max-width 380px.
+  Zemin linear-gradient(155deg, rgba(10,14,23,.98), rgba(17,24,39,.98));
+  cerceve 1px #e8b64c; radius 14px; golge 0 12px 42px rgba(0,0,0,.7) +
+  0 0 28px rgba(232,182,76,.35).
+  Gizli durableyken opacity 0, translateY(20px) scale(.95) ve
+  pointer-events:none; .show sinifi ile opacity 1 / translateY(0) scale(1)
+  ve tiklanabilir hale gelir. Gecis .3s (opacity + transform).
+  ::before: ust kenarda 2px altin cizgi (transparent -> #e8b64c ->
+  transparent) - daima var, kabarcik gorunur oldugunda fark edilir.
+  .vb-avatar: 26px daire, radial-gradient(circle, rgba(232,182,76,.25),
+  rgba(232,182,76,.05)), 1.5px #e8b64c cerceve, emoji 🤖 13px,
+  golge 0 0 12px rgba(232,182,76,.55).
+  .vb-name: Consolas 11px, .12em aralik, #e8b64c, 0 0 8px glow.
+     Metin: "VOLKAN 001 · AI AGENT"
+  .vb-close (✕): varsayilan #8492ab, :hover #ff2d55 (kirmizi) - tek renkli
+     geri bildirim budur; onclick sinifi direkt kaldirir, JS fonksiyonu yok.
+  .vb-text: var(--text) #e6edf3 12.5px, satir yuksekligi 1.5;
+     icindeki <b> etiketleri #e8b64c olur (808).
+  varsayilan metin: "Sistem hazır. Bir modül seçin, size rehberlik edeyim."
+  DAVRANIS (volkanSay 1945-1955):
+     - txt.innerHTML = text  -> METIN HTML OLARAK BASILIR. Bu yuzden
+       JV_MODULE_GUIDES icindeki <b> ve &amp; etiketleri calisir; ayni
+       nedenden backend'den gelen metin buraya akarsa injection riski dogar
+       (Bolum 32).
+     - volkanSay(text) -> kabarcik kapilincaya kadar acik kalir.
+     - volkanSay(text, true) -> 12.000 ms sonra kendiliginden kapanir
+       (__volkanBubbleTimer; her cagrida timer sifirlanir).
+     - Kabarcik kapanmasi sesi kesmez; konusan ses ASENKRON devam eder.
+  Kabarcik TUM SEKMELERDE gorunur (body altinda, sekme icerigi disinda),
+  yani Ultimate sekmesinde de uste ciker.
+
+18.2 Ses motoru (VolkanVoice, B1 1720-1817)
+  SpeechSynthesis + SpeechSynthesisUtterance; utter.lang="tr-TR",
+  rate 0.93, pitch 1.02 (1774-1776).
+  supported = 'speechSynthesis' in window; hasTrVoice = voices icinde
+  /tr[-_]TR/i eslesen ses var mi (1725-1735).
+  tr-TR ses YOKSA: panelToast("⚠️ Türkçe ses motoru (tr-TR) bu tarayıcıda
+  bulunamadı. Metin log olarak gösterilecek.", "err") (1736) - metin yine
+  kabarcik/log'a yazilir, ses cikmaz.
+  unlock() ilk kullanici jestiyle cagrilir; "warm" utterance volume=0 ile
+  (1750) tarayici otomatik-okuma engeline karsi ses motorini isi.
+  unlocked=false iken speakExact/announce cagrilarursa:
+  panelToast("Önce 'Volkan 001 AI Ajanı BAŞLAT' butonuna basmalısınız","err")
+  (1797, 1809).
+  announce(text) -> kisa baglam cumlesi; speakExact(fullText) -> tam metni
+  kuyruga vermeden konusturur. Modul rehberlerinde cumle basligina
+  "Sayın CEO, " eklenir (1986).
+
+18.3 Modul rehberleri (JV_MODULE_GUIDES, 1957-1967) - AYNEN:
+  overview   "Şu an <b>Anlık Sistem Metrikleri</b> ekranındasınız. Burada
+             Aktif Ajan, Marka Teklifleri, Müşteri Talepleri,
+             Takvim/Görüşme, Toplam Gelir ve Sistem Sağlığı verilerini tek
+             bakışta göreceksiniz."
+  radar      "…Radar Taraması… aktif olarak izlediği hedefler ve canlı radar
+             tarama animasyonu…"
+  agents     "…Aktif Ajan Görevleri… hangi ajanın hangi görevi yürüttüğü,
+             kategori ve ilerleme yüzdeleri…"
+  offers     "…Marka Teklifleri… gelen marka işbirliği teklifleri,
+             tutarları ve durumları…"
+  requests   "…Müşteri Talepleri… öncelik seviyeleri ve durumlar…"
+  meetings   "…Takvim & Görüşmeler… tarih/saat ve konum bilgileri…"
+  revenue    "…Gelir Akışı (7 Gün)… son 7 günün günlük gelir grafiği…"
+  categories "…Ajan Kategori Dağılımı… Veri Ajanı, Sosyal Medya, Altyapı
+             ve Diğer…"
+  commands   "…Komut Akışı… yazılı/sesli komutlar ve Volkan'ın yanıtları"
+  Her modul tiklamasinda: (1) rehber kabarciga autohide=true ile yazilir,
+  (2) Volkan unlocked ise "Sayın CEO, " + rehber (HTML etiketleri
+  temizlenerek) sesli okunur.
+
+18.4 Komut cubugu (#jvCmdBar, CSS 810-819)
+  position:fixed; bottom:0; sol-sag tam genislik; z-index 9997;
+  varsayilan display:NONE - yalnizca .active sinifi ile flex olur.
+  .active JARVIS sekmesine gecisde eklenir (switchPanel 1660-1661):
+     key === "jarvis" -> gorunur; diger sekmelerde KAYBOLUR.
+  Zemin linear-gradient(180deg, rgba(10,14,23,.85), rgba(2,3,8,.98));
+  ust cerceve 1px rgba(232,182,76,.35); backdrop-filter blur(12px);
+  golge 0 -8px 32px rgba(0,0,0,.6) + 0 -1px 20px rgba(232,182,76,.15).
+  padding 12px 24px; <1100px'de 10px 12px; <640px'de 8px 10px, gap 6px.
+  .jv-cmd-input: zemin rgba(232,182,76,.04), cerceve rgba(.3), radius 30px,
+  Consolas 13px, var(--text) yazi, padding 11px 16px (mobil 9px 12px,
+  12px yazi). placeholder rgba(132,146,171,.7). :focus -> cerceve #e8b64c +
+  0 0 16px rgba(232,182,76,.35) + inset 0 0 8px rgba(.08).
+  .jv-cmd-send (📨 GÖNDER): gradyan 90deg #e8b64c -> #b8933a, UST YAZI
+  #022019 (koyu yesil-siyah; paneldeki tek "altin uzerine koyu yazi"
+  butonu), radius 30px, 800 kalinlik, golge 0 0 12px rgba(.4) ->
+  :hover 0 0 22px rgba(.7), :active scale .97.
+  .jv-cmd-mic (🎤): zemin rgba(255,45,85,.12), cerceve rgba(.4),
+  yazi #ff8a95 (RGB 255,138,149), min-width 48px (mobil 42px),
+  :hover zemin rgba(.22).
+  .listening: zemin rgba(255,45,85,.35), cerceve #ff2d55, yazi BEYAZ #fff,
+  micPulse 1s (golge 12px .5 -> 32px .9) - mikrofON ACHKEN KIRMIZI
+  NABIZ ATAR; bu paneldeki tek "kayit oluyor" gorsel işaretidir.
+  Placeholder metni (AYNEN):
+    "Volkan'a komut yazın (örn: /durum, /ajanlar, /rapor) ve Enter'a
+     basın…"
+  UYARI: /durum, /ajanlar, /rapor gibi SLASH KOMUTLARI KODDA YOK. Girdi
+  oldugu gibi backend'e gonderilir; o komutlari yazarsaniz sunucu ne
+  anlarsa onu yanitlar. Rehber amaçli tek "komut" hissi veren sey modul
+  butonlaridir.
+
+18.5 Yazili komut gonderme (sendCommand, 2012-2046)
+  Adim adim:
+   1) Bos (veya yalnizca bosluklu) metin yok sayilir (text.trim()).
+   2) pushCmdRow("user", cmd) -> mor satir, "SEN" etiketi, aninda listeye
+      eklenir (prepend) ve input temizlenir.
+   3) POST http://localhost:8000/api/command  (CMD_API 1992; SERT KODLU,
+      API_BASE degise bile burasi 8000'de kalir)
+      body: { command: <metin>, source: "jarvis_dashboard", ts: Date.now() }
+      headers: Content-Type: application/json
+      timeout: AbortController 6000 ms
+   4) res.ok && JSON parse edilirse:
+      reply = data.message || data.response || data.reply
+              || JSON.stringify(data).slice(0,300)
+      -> sys satiri (altin, "VOLKAN") olarak listelenir;
+      -> kabarcik: "Komut alındı: <b>{komut}</b><br>Yanıt: {reply}"
+         (autohide 12 sn);
+      -> Volkan unlocked: "Sayın CEO, " + reply sesli.
+   5) res.ok DEGILSE: "Backend yanıt vermedi (HTTP {status}). Komut
+      kaydedildi." -> err satiri (kirmizi) + kabarcik "Komut kaydedildi ama
+      backend yanıtı alınamadı."
+      NOT: "Komut kaydedildi" iddiasinin kodda karsiligi YOK - sunucuya
+      ulasilmamistir, yerel bir kuyruk yazilmaz.
+   6) Exception (timeout/dns/CORS): "Bağlantı hatası: {msg}" err satiri +
+      kabarcik "Backend'e ulaşılamadı. Komut yerel olarak kaydedildi."
+  ENTER tusu ayni fonksiyonu tetikler (keydown, preventDefault); tiklama
+  jvCmdSendBtn ile. Her iki yol da jv_sendCommand olarak window'a acik -
+  konsoldan cagrilabilir.
+  Acilista 1500 ms sonra (2109-2114):
+    - kabarcik: "Hoş geldiniz Sayın CEO. J.A.R.V.I.S. Agent Ekosistemi
+      aktif. Bir modül butonuna tıklayın, size o ekranı açıklayayım."
+    - sys satiri: "Sistem hazır. Bir komut yazın veya mikrofonu kullanın."
+
+18.6 Mikrofon (2061-2107)
+  SpeechRecognition || webkitSpeechRecognition; yoksa buton tiklamada
+  panelToast("Bu tarayıcı ses tanımayı desteklemiyor", "err").
+  Ayarlar: lang tr-TR, continuous false, interimResults false,
+  maxAlternatives 1 -> TEK CUMLELIK, TEK ONERLILIK mod.
+  onstart -> .listening (kirmizi nabiz); onend -> sinif kaldirilir;
+  onerror -> konsol "[JARVIS-SR] hata: {ev.error}" + toast
+  "Ses tanıma hatası: {error}" (err).
+  onresult -> transcript input'a yazilir VE sendCommand(text) cagrilir:
+  yani sesli komut ONAY BEKLEMEDEN dogrudan gonderilir.
+  tiklama-toggle mantigi: dinliyse stop(), dinlemiyorsa start().
+  GIZLILIK: tarayici ses tanima Google servislerini kullanabilir;
+  transcript ayni anda (a) ekranda listelenir, (b) :8000'e POST edilir.
+
+18.7 Komut listesi kotasi
+  while(flowList.children.length > 100) removeChild(lastChild) (2008):
+  en yeni 100 satir; liste prepend ile buyur, yani en ustte her zaman son
+  olay vardir. #jvCommandFlowList ayrica max-height 260px ile kaydirilir
+  (869) - .jv-list'in 320px'inden farklidir.
+
+
+================================================================================
+BOLUM 19 - TOAST, MODAL VE ALARM BARI (GERI BIDIRIM KATMANI)
+================================================================================
+
+19.1 Toast (panelToast, 1699-1708; CSS 150-153)
+  Hedef secimi: aktif sekmenin .toast-wrap'i, yoksa #ult_toastWrap.
+  O yuzden JARVIS sekmesindeki jvToast (4209-4216) mesajlari JARVIS'in
+  kendi toast alanina duser; panelToast tanimli degilse mesaj #jvConnBanner
+  metnini EZER (fallback satiri 4213-4214).
+  .toast-wrap: fixed, bottom 20px, right 20px, dikey flex, gap 10px,
+  z-index 999.
+  .toast: zemin #151b29 (RGB 21,27,41), SOL cerceve 4px var(--gold)
+  #e8b64c; radius 8px; padding 12px 16px; varyantlar:
+     .err -> sol cerceve var(--err) #ff2d55
+     .ok  -> sol cerceve var(--ok)  #00ff9d
+  OMR: 4000 ms sonra el.remove(); ayni anda birden cok toast dizilir.
+  Mobil (<640px): 12px yazi, 10px 14px padding, min-width 200px (492-493).
+  Metin textContent ile yazilir -> toast'larda HTML islenmez (gvenli yol).
+
+19.2 Modaller (CSS 156-159)
+  .modal-bg: fixed inset 0, zemin rgba(0,0,0,.6), display:none;
+  .show -> display:flex, ortalanmis; z-index 1000.
+  .modal-box: zemin var(--panel-a), 1px var(--gold-dim) cerceve, radius
+  12px, padding 22px, width 420px (max-width 90vw; mobil 92vw / 16px).
+  .modal-box h3: var(--gold) #e8b64c, margin-top 0.
+  UC modal vardir:
+   a) #ana_confirmModal (1058-1067) - "⚠️ Canlı Dağıtım Onayı",
+      metni "5 ürün canlı olarak tüm platformlara dağıtılacak. Emin
+      misiniz?", butonlar:
+        .btn-danger  "Evet, Yayınla" -> ana_runSocialAgent(false) + kapat
+        .btn-secondary "Vazgeç"      -> sadece kapat
+      Her iki butonda data-vtask-start/done nitelikleri Volkan'a sesli
+      bildirim gider ("Canlı dağıtım onaylandı." vb.).
+      Bu paneldeki TEK "ikincil onay" noktasi oldugu icin Bolum 14'te
+      vurgulandi; dikkat: bu onay MUSTERI IZNi degil, sadece yanlis tiklama
+      korumasidir.
+   b) #ana_genericModal (1069-1075) - baslik #ana_modalTitle (varsayilan
+      "Sonuç"), govde <pre id="ana_modalBody"> JSON.stringify(obj,null,2)
+      ile doldurulur (2133-2134); "Kapat" butonu var.
+   c) #kom_mediaModal (1281-) - medya uretim sonuclarini gosteren statik
+      icerikli modal (Bolum 16).
+  Modal'i disari tiklamak KAPATMAZ (onclick handler'i yok); yalnizca
+  butonlar kapatir - esc/kapali tiklama beklemeyin.
+
+19.3 Alarm bari (#kom_alarmBar, CSS 168-170; markup 1207)
+  varsayilan display:none; .show -> display:block.
+  Zemin repeating-linear-gradient(45deg, #ff4d5e, #ff4d5e 10px,
+  #c81628 10px, #c81628 20px) -> 45 derecelik KIRMIZI UYARI SERIDI
+  (inşa sahasi/kalkani deseni), yazi beyaz/kalin, ortalanmis.
+  Metin (AYNEN): "🚨 ACİL DURUM AKTİF — TÜM OTONOM SÜREÇLER DURDURULDU 🚨"
+  Acma/kapama (3046-3058): bar .show olur, globalEmergencyLock(true/false)
+  cagrilir. FAKAT globalEmergencyLock (1928-1943) yalnizca:
+     - volkan gorev loglarini sifirlar, PANEL_ACTIVE_TASKS = 0 yapar,
+     - setSysNeon("yellow") ile sistem noktasini SARI cevirir,
+     - gel_smdaStop() fonksiyonunu calistirmaya calisir (gelismis sekme SMDA dongusunu durdurur).
+  BUTONLARI KILITLEMEZ - vt_lockPanel cagrilmaz. "TUM OTONOM SURECLER
+  DURDURULDU" ifadesi gorsel bir iddiadir; Ultimate akis motoru (550 ms tick)
+  Alarm acikken de ajan uretmeye devam eder. Bu, Bolum 30 ve 31'in en
+  kritik maddesidir.
+  setSysNeon("yellow") -> .sys-neon-dot.sinifi .yellow -> var(--warn)
+  #ffb800 (Bolum 7A). Alarm kapatildiginda ses aciksa yesil, degilse
+  kirmiziya doner (1941).
+
+19.4 Geri bildirim katmaninin ozeti (hangi mesaj nerede)
+  - Kisa islem sonucu      : toast (4 sn, sag-alt)
+  - Ayrinti/JSON           : #ana_genericModal <pre>
+  - Ikincil onay           : #ana_confirmModal
+  - Acil durum gorseli     : #kom_alarmBar (ustte tam genislik)
+  - Asistan anlatisi       : #volkan-bubble (12 sn veya elle kapatma)
+  - Komut gecmisi          : #jvCommandFlowList (en yeni 100 satir)
+  - Sesli log              : #ult_voiceLog (en yeni 200 satir, fazlasi
+                             bastan silinir)
+
+KISIM C - IC YAPI, VERI AKISI, TABLOLAR
+================================================================================
+
+================================================================================
+BOLUM 20 - BACKEND UCLERI: HANGI BUTON HANGI URL'YE GIDER
+================================================================================
+
+20.0 Uc cozumleme kurali (en onemli satirlar)
+  B2 Ana (2120), B3 Gelismis (2470), B4 Komuta (2723):
+     const API_BASE = (location.protocol === "http:" || "https:")
+                      ? "" : "http://localhost:5000";
+     -> file:// ile acildiginda tum istekler http://localhost:5000'e gider;
+        http(s) sunucudan acildiginda GORELI yol kullanilir (ayni origin).
+  B6 TRM-Bridge (3610-3612): ayni kural, ama 127.0.0.1:5000 (localhost
+     degil - Socket.IO/SOCKET_URL ise 3614'te "http://localhost:5000").
+  B8 JARVIS (4151): API_BASE = "http://localhost:8000" (SABIT).
+  B1 komut cubugu (1992): CMD_API = "http://localhost:8000/api/command"
+     (SABIT, API_BASE'e bagli degil).
+  SONUC: Panel TEK BACKEND'e degil, IKI farkli porta bakar:
+     :5000 -> Ana/Gelismis/Komuta/Ultimate verileri + Socket.IO
+     :8000 -> JARVIS ekosistemi (7 uc) ve Volkan komutlari
+  Ikisi birden calismadan "tam canli" gorunum elde edilemez.
+  Ayrica file:// + https sunucu karisimi: https altindan calistirirsaniz
+  tarayici http://localhost:8000 isteklerini MIXED CONTENT nedeniyle
+  BLOKLAR (5000 goreli yola duser, 8000 sabit kaldigi iciliri kirilir).
+
+20.1 :5000 tarafindaki uclar (GET)
+  /health                  baglanti noktasi. Kullanim: B2 checkConnection
+                           (2150, derin teshis 2169), B6 poller (3944).
+  /metrics/realtime        cpu, ram, whatsapp_rate, ai_score (B2 2302,
+                           B3 2595, B4 2827; teshis 2172).
+  /metrics/multilang       tr/en/de sayilari (B2 2328, B4 2839, B6 3945,
+                           teshis 2175).
+  /logs/conversation       son konusmalar (B2 2178 ve showLogs 2412).
+
+20.2 :5000 tarafindaki uclar (POST)
+  /webhook/test            body {language:"tr"} - Ana sekmesindeki
+                           "WhatsApp kopru testi" (2364).
+  /panel/social/run        Ana hizli eylem (2383), Gelismis SMDA (2672),
+                           Komuta "Hepsine Yayinla" (2893).
+      body Ana  : {max_products:5, platforms:[...]} (payload 2380 civari)
+      body Gel  : {max_products, interval_ms, ...} (params 2672)
+      body Kom  : {max_products:1, platforms: active} (2894)
+      -> UC AYNI UC, UC FARKLI GOVDE. Panelin "uretan" degeri sunucuda
+         secilir; arayuzde gorunen "5 urun" ibaresi Ana sekmesinin
+         gonderdigi alan.
+  /panel/volkan/speak      B2 2418 (Ana sekmesindeki sesli okuma)
+  /volkan/speak            B3 2692 ve B4 3036 (Gelismis + Komuta)
+      -> IKI FARKLI YOL AYNI IS ICIN. Backend sadece birini tanirsa
+         sekmeler arasinda ses davranisi farkli olur (Bolum 31).
+  /social/stop-loop        Gelismis SMDA dongusu durdurma (2653) ve
+                           Komuta alarm kapama (3050). Govde yok.
+  /ai/test                 body {prompt:"bugün trend nedir?"} (2638) -
+                           Gelismis sekmesindeki "AI test" butonu.
+  /social/media/generate   body {text} (2912) - Komuta medya uretimi.
+  /api/system/start        B1 1834 - "BAŞLAT" butonu; ses kilidini acar.
+  /api/system/stop         B1 1865 - "KAPAT" butonu.
+      -> Bu ikisi .catch(()=>{}) ile sessizce yutulur: backend yoksa
+         buton yine de sesi acar/kapatir. Yani BAŞLAT basariya degil,
+         kullanci jestine baglidir.
+
+20.3 Socket.IO (:5000)
+  Yalnizca DINLEME yapilir; kodun hicbir yerinde socket.emit YOK.
+  io(CONFIG.SOCKET_URL, {transports:["websocket","polling"],
+  reconnection:true, reconnectionDelay:3000, reconnectionAttempts:5})
+  (3889-3894).
+  Olaylar: connect (wsConnected=true, log "TRM Bridge bağlantısı
+  başarılı!"), disconnect, metrics_update ({metrics, multilang}),
+  connect_error (5 deneme asilirsa ENABLE_WEBSOCKET=false -> kalici
+  polling). Socket kütüphanesi yuklenmemisse 3885 "polling modu aktif".
+
+20.4 :8000 tarafindaki uclar (JARVIS, B8 CONFIG 4150-4164)
+  GET /api/dashboard       ozet KPI kaynagi (fallback olarak diger 7'si)
+  GET /api/agents          aktif ajan gorevleri
+  GET /api/brand-offers    marka teklifleri
+  GET /api/customer-requests  musteri talepleri
+  GET /api/meetings        takvim/gorusmeler
+  GET /api/metrics         metrikler
+  GET /api/revenue         gelir akisi
+  7 uç Promise.allSettled ile PARALEL cekilir (fetchAllData 4300 civari);
+  timeout 5000 ms, polling 3000 ms. Herhangi biri olmasa da render
+  calisir (dashboard yedek kaynak).
+  POST /api/command        {command, source:"jarvis_dashboard", ts}
+                           timeout 6000 ms (2020-2024).
+
+20.5 Kimlik dogrulama / token
+  HICBIR istekte Authorization, API key, cookie veya CSRF token YOK.
+  Tum uclar anonim. Bu, Bolum 32'nin ilk maddesidir: paneli internete
+  acmayin.
+
+
+================================================================================
+BOLUM 21 - ZAMANLAYICI (TIMER) ENVANTERI
+================================================================================
+Tam liste (satir numarasi panel dosyasindan). Bir zamanlayiciyi durdurmanin
+tek yolu sayfayi yenilemek - kodda clearInterval cagrisi yalnizca su
+ikisindedir: SMDA dongusu (2649 loopTimer) ve Ultimate tick (ult_tickTimer).
+
+  1000 ms  tickClock (1670)                 kabuk saatini tr-TR yazar
+  1000 ms  tickJvClock (4223)               #jvClock'u tr-TR yazar
+  1000 ms  pullRealtimeMetrics (2324)       Ana osiloskop 4 kanal
+  1000 ms  pullRealtime (2603)              Gelismis osiloskop 5 kanal
+  1000 ms  pullTelemetry (2835)             Komuta osiloskop 8 kanal
+  3000 ms  jvPollTimer (4654)               JARVIS 7 uçlu polling
+  2000 ms  bridge pollTimer (4035)          /health + /metrics/multilang
+  4000 ms  tickGauge (2441)                 saglik gosterge SVG'si
+                                            (rand(55,95) - KENDI kendine)
+  5000 ms  discoverOscilloscopes (4039)     yeni canvas avı
+  6000 ms  drawWorldMap (2873)              haritayi 3 yeni rastgele
+                                            noktayla yeniden cizler
+  10000 ms checkConnection (2455)           baglanti pillani
+  15000 ms loadMultilang (2358)             Ana donut grafigi
+  15000 ms loadBigMultilang (2852)          Komuta donut grafigi
+  550 ms   ult_tick (3454)                  Ultimate akis motoru
+  30 fps   her osiloskopun draw() dongusu (2282/2576/2804) = 33.3 ms
+  degisken smdaRun dongusu (2649)           Math.min(interval, 15000)
+  2750 ms  localStorage kaydi               her 5. tickte bir (550x5)
+  1200 ms  jv_startBridge otomatik baslama  (sekme acilista)
+   800 ms  JARVIS toast gecikmesi           "sistemi aktif" mesaji
+   500 ms  bridge startLiveDataBridge       (iki yerde: 4073/4075 dolay)
+  1500 ms  Volkan hosgeldin                 (2109-2114)
+  12000 ms volkanSay autohide              (1953)
+   4000 ms toast omru                      (1706)
+   6000 ms komut POST abort                (2019)
+   5000 ms bridge fetch abort             (3616)
+   4000 ms JARVIS fetch abort            (4162 -> 5000 ms; 4000 bridge)
+
+Dikkat: 3 osiloskop ayri ayri 30 fps cizer; hepsi birden acikken tarayici
+saniyede ~90 canvas cizimi yapar. Dusuk donanimda (Intel UHD / 8 GB) sekme
+degistirerek calismak daha iyidir.
+
+
+================================================================================
+BOLUM 22 - localStorage KALICI ANAHTARLARI
+================================================================================
+Yalnizca ULTIMATE blogu (B5) localStorage kullanir; diger bloklar yazmaz.
+Anahtar tanimi 3082-3087:
+
+  trm_ult_karaKutu_v1    Array[{agentId, mesaj, seviye, zaman}]
+                         saveKaraKutuToLS 3089-3096 / load 3097-3113 /
+                         clear 3114-3117. Yukelemede ULT_BY_ID'de
+                         bulunmayan agentId atlanir (3105-3106).
+  trm_ult_queue_v1       {snapshot:[agentId...], total, ts}
+                         Kuyruk 1000'i asarsa ILK 500 + SON 500 saklanir
+                         (3120-3122) - ORTASI KAYBEDILIR. Geri yuklerken
+                         snapshot'ta olmayan ajanlar listenin sonuna
+                         eklenir (3136), yani 1200 ajan tamamlanir.
+  trm_ult_activeAgents_v1 Array[{agentId, slot, task, cat, bitis}]
+                         bitis gecmiste kaldıysa yenisi now+3000+rand(0..6000)
+                         ile URETILIR (3160) - sayfa yenilense de aktif
+                         ajanlar "calisiyormus gibi" devam eder.
+  trm_ult_sistemAktif_v1 DEAD KEY: 3471'de "0" yazilir, hicbir yerde
+                         okunmaz (3086'da tanimli). Sistem acik/kapali
+                         durumu KAYDEDILMEZ; sayfa her yenilendiginde
+                         kilitli baslar (Bolum 12).
+
+Kayit ZAMANI: her 5. tickte (~2750 ms) - 3460-3472 civari.
+Silme: Ultimate'daki "SIFIRLA" butonu removeItem(aktif)+removeItem(kuyruk)
+yapar ve kara kutuyu clearKaraKutuLS ile temizler; sistemAktif'e "0" yazar.
+Tarayici verisini silerseniz (gecmizi temizleme) kayitlar gider; gizli
+sekmede localStorage baska bir kopyadadir.
+
+
+================================================================================
+BOLUM 23 - 1200 AJANIN IC YUZU (Ultimate rostersi)
+================================================================================
+Sabitler (3076-3080): TOTAL_AGENTS=1200, MAX_CONCURRENT=24, TICK_MS=550,
+HATA_OLASILIGI=0.07 (yuzde 7), KARAKUTU_MAX_DOM=60.
+
+10 ISIMLI ajan (3176-3185) - AYNEN:
+  Agent-001 Baskomutan / Ana Koordinatör
+            "Sistem geneli stratejik kararlar, önceliklendirme ve
+             orchestrator.py yönlendirmesi."
+  Agent-002 Operasyonel Denetçi
+            "Alt ajanların anlık görev durumlarını ve hata loglarını izleme."
+  Agent-003 Bütçe ve Kaynak Yöneticisi
+            "OpenRouter API maliyetleri, cüzdan takibi ve kaynak
+             optimizasyonu."
+  Agent-004 Yürütme Konseyi Üyesi
+            "Departmanlar arası veri akışını ve senkronizasyonu sağlama."
+  Agent-005 Karar Destek Uzmanı
+            "Çatışan senaryolarda alternatifli rota belirleme."
+  Agent-006 Sistem Entegratörü
+            "Modüler yapıların ana ekosistemle uyumunu denetleme."
+  Agent-007 Performans Ölçüm Sorumlusu
+            "Ajan yanıt süreleri ve verimlilik metriklerini raporlama."
+  Agent-008 Görev Dağılım Uzmanı
+            "İş yükünü boşta kalan ajanlara dinamik olarak paylaştırma."
+  Agent-009 Acil Durum Koordinatörü
+            "Kritik API hata döngülerinde (402/404) devreye girme."
+  Agent-010 Komuta Sekreteryası
+            "Günlük operasyon özetlerini konsolide etme."
+
+KATEGORI atamasi:
+  Isimlilerde ult_kategoriBelirle(role+" "+task) metnini SOSYAL_ANAHTAR
+  regex'iyle test eder (3188-3190):
+    /sosyal|pazarlama|paylaşım|içerik|icerik|smda|reklam|kampanya|takipç|
+     whatsapp|instagram|tiktok|dağıtım/i
+  11-1200 arasi URETILIR (3212-3222):
+     cat = (i % 3 === 0) ? "sosyal" : "veri"  -> tam olarak 400 sosyal,
+     800 veri; kod = "Agent-" + String(i).padStart(4,"0")
+     role = "Sosyal Medya / Pazarlama Ajanı" veya
+            "Veri Toplama / İşleme Ajanı"
+     task = sablon havuzundan i % 6 ile secilen SATIR.
+  VERI_GOREV_SABLONLARI (3193-3200) 6 satir:
+     Trendyol/Hepsiburada ürün fiyat ve stok verisi tarama.
+     Rakip site fiyat karşılaştırma analizi.
+     Google Trends TR üzerinden yükselen aramaları izleme.
+     Kullanıcı davranış/tıklama verisini işleme.
+     Affiliate link tıklama ve dönüşüm oranı hesaplama.
+     Ürün kategorisi bazlı talep tahmini üretme.
+  SOSYAL_GOREV_SABLONLARI (3201-3208) 6 satir:
+     Instagram/TikTok içerik takvimini güncelleme.
+     WhatsApp kanalına otomatik ürün bildirimi gönderme.
+     Sosyal medya etkileşim (beğeni/yorum) metriklerini toplama.
+     İşbirliği fırsatlarını tarama.
+     Kampanya reklam metni A/B testi hazırlama.
+     Takipçi kitlesi demografi analizi.
+  Bu 1190 ajanin gorev metinleri de role metinleri de SABLONDUR;
+  hicbiri gercek bir islem yapmaz (Bolum 30).
+
+Akis motoru (ult_tick 3373-3392): 24 slot; bos slota kuyruktan ajan alinir,
+bitis suresi rastgele atanir, %7 olasilikla hata -> Kara Kutu kaydi.
+Kuyruk 1200 ajanla, "BASLAT" tiklamasinda doluyor; konsol/log mesaji:
+  "🚀 1200 ajan sıraya alındı. Aynı anda en fazla 24 ajan aktif olacak."
+Komut satirindan ajan cagirma: /Agent-0*(\d{1,4})/i eslesmesi (3527);
+eslesmeyen kisim gorev metni olarak alinir (3538), bos ise ajanin kendi
+task'i kullanilir.
+
+
+================================================================================
+BOLUM 24 - OSILOSKOPLARIN CIZIM MATEMATIGI
+================================================================================
+Oscilloscope sinifi UC KEZ tanimlanir (B2 2207-2283, B3 2522-2577,
+B4 sinifi 2745-2804); hepsi ayri IIFE icinde oldugu icin capakmaz. Farklar:
+
+  ozellik          B2 Ana        B3 Gelismis    B4 Komuta
+  canvas id        ana_osiloskop gel_osiloskop  kom_telemetryCanvas
+                   Canvas        Canvas
+  kanal            4             5              8
+  points buffer    200           200            200
+  ic buffer yk.    120*dpr(2233) 130*dpr(2536)  200*dpr(2764)
+  cizim fps        30            30             30
+  kanal renkleri   #ff3b3b       #ff5fa8        #ff3b3b, #35d488,
+                   #35d488       #2d3f8f        #3b8bff, #f0d13b,
+                   #3b8bff       #35d488        #ff5fa8, #f0842a,
+                   #f0d13b       #f0842a        #9aa4b2, #9b59b6
+                                 #9aa4b2
+  kanal etiketleri WhatsApp      AI niyet       (Bolum 16'daki 8
+                   mesaj/dk,     dogrulugu,     kanal: ayni sirayla
+                   CPU %, RAM %, Tarama hizi,    WhatsApp, CPU, RAM,
+                   AI basarim %  Paylasim basari, AI, SMDA, gecikme,
+                                 Cross gecikme,   hata, TRM senkron)
+                                 Hata sayisi
+
+Ortak matematik (2228-2281):
+  _resize(): rect.width || parent.clientWidth || 600;
+     canvas.width = w * devicePixelRatio; canvas.height = SABIT * dpr.
+     CSS yuksekligi .osc-wrap/kanal kurallariyla belirlenir; mobilde
+     canvas.osc 78px'e duser (500) ama ic buffer 120*dpr kalir ->
+     mobilde dikey oransal sikisma VARDIR.
+  Grid: dikey 20 bolge (x += w/20), yatay 6 bolge (y += h/6),
+     stroke rgba(232,182,76,.08), lineWidth 1 -> soluk altin izgara.
+  Deger -> y: y = h - clamp(v,0,100)/100 * h  (0 asagida, 100 yukarida;
+     0-100 DISI DEGERLER KIRPILIR - or. whatsapp_rate 120 gelirse 100'e
+     sabitlenir).
+  x = idx/(points-1) * w  -> 200 nokta genislige yayilir.
+  Cizgi: renk kanal rengi, shadowColor ayni renk, shadowBlur 6,
+     secili kanal lineWidth 3, digerleri 2.
+  Kanal secimi: selectedChannel=null -> TUM kanallar ust uste;
+     secili index -> yalnizca o cizilir.
+  renderButtons (2238-2257): etiketlerden .chan-btn uretir; <i> noktasinin
+     background'u kanal rengi; son olarak "🔀 Hepsini Karışık Takip Et"
+     (data-ch="all") eklenir ve BASLANGICTA .active'dir. Tiklamada
+     .active tek butona tasınır; her butonun data-vchan-speech'i Volkan'a
+     seslendirilecek aciklamayi tasır (2247-2248; Bolum 12'deki kanal
+     duyurularinin kaynagi).
+  pushValue (2235): shift()+push() -> kayar pencere.
+  Kalici kayit: canvas.__oscInstance__ (2220) ve
+     window.__TRM_REGISTER_OSC__ varsa kayit (2221); B6 ayrica her 5 sn
+     canvas.__oscInstance__ ile avlanir (3700-3709).
+  Idle davranisi (2297-2301): PANEL_ACTIVE_TASKS 0 ise Ana osiloskop
+     4 kanala da SABIT 6 gonderir -> duz, dusuk cizgi. Yani "hic sey
+     yapmiyorum" iken gorunen cizgi gercek bir metrik degildir.
+  Kopia deger (2312-2322): secili kanal varsa son 20 degerin ortalamasi
+     alinip "#N canlı" yazilir; kanal secili degilse "— canlı".
+     B6 bunu EZE bilir: 3778-3786 civari
+     "${ai} · ${cpu} · ${ram} canlı" formatini yazar (Bolum 14).
+
+B6'nin kanal eslemesi (3720-3745):
+  ana_osiloskopCanvas : 0 whatsapp_rate, 1 cpu, 2 ram, 3 ai_score
+  gel_osiloskopCanvas : 0 ai_score, 1 whatsapp_rate, 2 smda_success,
+                        3 cross_delay, 4 errors
+  kom_telemetryCanvas : 0 whatsapp_rate, 1 cpu, 2 ram, 3 ai_score,
+                        4 smda_success, 5 cross_delay, 6 errors, 7 trm_sync
+  TANIMLI OLMAYAN canvas: (ai_score + smda_success + trm_sync)/3 skoru
+  TUM kanallara ayni yazilir -> ortusuk cizgiler.
+
+24.4 Kayit (registry) zamanlamasi - gozden kacan bir ayrinti
+  Uc kurucu (constructor) fonksiyonu da ayni satiri dener: if(window.__TRM_REGISTER_OSC__) ...
+  (2221 / 2532 / 2760). FAKAT __TRM_REGISTER_OSC__ fonksiyonu ancak
+  B6'da (3690) tanimlanir ve B2/B3/B4 constructor'lari ONCE calisir.
+  Sonuc: kurucu kaydi HICBIR ZAMAN ISLEMEZ. Osiloskoplar B6'nin
+  5 sn'lik discoverOscilloscopes devriyle canvas.__oscInstance__ uzerinden
+  bulunur (3700-3708) ve window.__TRM_OSC_REGISTRY__'ye (3688) eklenir.
+  Pratik anlam: sayfa acildiktan sonra ilk 5 saniyede B7'nin genel resize
+  fonksiyonu bos registry uzerinde calisir; bu yuzden B7 ayrica
+  document ready + 800 ms gecikmeli resize yapar (4132-4138).
+24.5 B7 - responsive resize blogu (4084-4143)
+  resizeAllOscilloscopeCanvases (4088-4109): registry'deki her instance'a
+  _resize() cagrir; yoksa yedek matematik (w=rect.width||400, hRatio
+  komuta 200 / gelismis 130 / ana 120, hep *dpr).
+  handleResize (4112-4125): 150 ms debounce + ana_multilangChart.resize()
+  + bigChart.resize(). orientationchange -> 300 ms gecikme (4128-4130).
+  Konsol banner'i: "%c[TRM-Responsive] Otomatik canvas resize dinleyicisi
+  aktif." rengi #3ddc71 (RGB 61,220,113) - paneldeki YESIL log renkleri
+  arasinda tek farkli ton budur (digerleri #e8b64c, #ff2d55, #39ffe0).
+  window.__TRM_RESIZE_ALL_OSC__ (4140) atanir ama hicbir yerden
+  cagrilmaz; konsoldan elle cagrip tum canvas'lari yenileyebilirsiniz.
+
+
+================================================================================
+BOLUM 25 - CHART.JS GRAFIKLERI: RENK VE VERI TABLOSU
+================================================================================
+Chart.js 4.4.0 CDN (satir 7). YEDi grafik vardir: dordu SAF STATIK, ikisi
+canli multilang, biri JARVIS geliri (fallback'i var).
+
+BAYRAK RENK KURULU (TR/EN/DE icin her yerde ayni uc lu):
+  #E30A17 = RGB(227,10,23)  Türk bayragi kirmizisi
+  #1D70B8 = RGB(29,112,184) Ingiltere mavisi
+  #FFCC00 = RGB(255,204,0)  Almanya sarisi
+
+  GRAFIK                TUR       VERI                RENKLER
+  ana_multilangChart    doughnut  tr/en/de, 15 sn     #E30A17, #1D70B8,
+                        yenilenir; varsayilan         #FFCC00
+                        72/18/10, total 1284
+                        (2329, 2344)
+  gel_intentChart       pie       [14,11,22,9,4,13,8,3,7,  12 renk:
+                                  5,2,2] SABIT              #e8b64c
+                                  12 etiket: Selam,         #ff5fa8
+                                  Yardım, Ürün,            #35d488
+                                  Komisyon, Şikayet,       #3b8bff
+                                  Sipariş, Kampanya,       #ff4d5e
+                                  Bilgi, Öneri,            #f0d13b
+                                  Teşekkür, Diğer          #9b59b6
+                                                          #1abc9c
+                                                          #e67e22
+                                                          #95a5a6
+                                                          #2ecc71
+                                                          #7f8c8d
+                                       legend sagda, yazi
+                                       #eef2f8, boxWidth 10, 10px
+  gel_langAccuracyChart bar       [94,89,86] SABIT          #E30A17,
+                                                            #1D70B8,
+                                                            #FFCC00
+                                       y ekseni 0-100,
+                                       ticks #8492ab,
+                                       x ticks #eef2f8
+  gel_durationHistogram bar       [22,35,28,19,14,9,6,4,   tek renk
+                                  2,1] SABIT                #e8b64c
+                                       etiketler 0-1..9-10
+  gel_loopCalendarChart line      30 nokta, HER YENILEMEDE
+                                  rand(60,99)              border #e8b64c,
+                                                            dolgu
+                                                            rgba(232,182,
+                                                            76,.15),
+                                                            tension .3,
+                                                            pointRadius 2
+                                       G1..G30 etiket,
+                                       x maxTicksLimit 10
+  kom_bigMultilang      doughnut  tr/en/de (15 sn)         #E30A17,
+                                                            #1D70B8,
+                                                            #FFCC00
+                                       varsayilan degerler
+                                       72/18/10
+  kom_platformSuccess   bar       platform bazli basari    mark renkleri:
+                                                            Telegram
+                                                            #26A5E4,
+                                                            WhatsApp
+                                                            #25D366,
+                                                            Facebook
+                                                            #1877F2,
+                                                            Instagram
+                                                            #E1306C,
+                                                            TikTok
+                                                            #111111,
+                                                            YouTube
+                                                            #FF0000,
+                                                            Bloglar
+                                                            #8B5CF6
+                                       borderColor
+                                       baslangic rgba(0,0,0,0);
+                                       hover #ffaa55,
+                                       aktif tiklama #e8b64c
+                                       (2954, 2987, 2995)
+  jvRevenueChart        line      7 gunluk gelir            border
+                                                            #e8b64c,
+                                                            dolgu dikey
+                                                            altin gradyan
+                                                            .35 -> .01,
+                                                            tooltip
+                                                            zemin
+                                                            rgba(10,14,
+                                                            23,.95),
+                                                            cerceve
+                                                            #e8b64c
+
+SAFLIK NOTU: gel_intentChart, gel_langAccuracyChart ve
+gel_durationHistogram HIC GUNCELLENMEZ - ekrandaki dilim/yuzde oranlari
+tezgahtir. gel_loopCalendarChart ise her grafik yenilemesinde YENI
+rastgele degerler uretir; gecmisi yoktur, bu yuzden "dun 78'di bugün 95"
+karsilastirmasi yapilamaz.
+
+
+================================================================================
+BOLUM 26 - SVG GORSELLER: SAGLIK GOSTERGESI VE DUNYA HARITASI
+================================================================================
+
+26.1 #ana_healthGauge (drawGauge 2425-2441)
+  Geometry: cx=90, cy=100, r=75; aci = PI*(1 - value/100);
+  x = cx + r*cos(aci), y = cy - r*sin(aci).
+  Arka yol: M(cx-r,cy) A r r 0 0 1 (cx+r,cy), stroke
+  rgba(255,255,255,.08), strokeWidth 14 -> gri-beyaz yari daire.
+  On yol: ayni yay, secilen noktaya kadar; stroke = esik rengine gore
+  DEGER > 75 -> #35d488 (yesil)
+  45 < DEGER <= 75 -> #f0b429 (amber; panel token'i #ffb800 DEGIL)
+  DEGER <= 45 -> #ff4d5e (kirmizi)
+  stroke-linecap round, strokeWidth 14; merkezde 4px nokta + 3px ibre
+  cizgisi; uste 22px kalin #eef2f8 sayi (Math.round).
+  KAYNAK: tickGauge rand(55,95) -> gosterge 4 sn'de bir KENDI KENDINE
+  rastgele deger alir; backend'den bagimsizdir (Bolum 30). checkConnection
+  /health geldiginde de drawGauge cagrir; iki kaynak birbiriyle yarismaktadir ve
+  kazanan son yazandir.
+
+26.2 #kom_worldMap (drawWorldMap 2854-2873)
+  viewBox 500x220; zemin rect fill #05070c, rx 10.
+  Sol ustte 10px #8492ab etiket: "basitleştirilmiş coğrafi yoğunluk
+  gösterimi" - yani harita ILERI DUZEY bir coğrafi model degildir.
+  UC SABIT KONUM, RASTGELE DEGER (her 6 sn):
+     Almanya x330 y70   rand(30,90)
+     Türkiye x355 y75   rand(50,99)
+     ABD     x120 y80   rand(20,80)
+  Her nokta icin: dis daire r = 10 + v/5, fill
+  rgba(232,182,76, 0.15 + v/200), cerceve var(--gold) 1px;
+  ic daire r=3 #e8b64c; altta #eef2f8 11px etiket (+30px) ve
+  #8492ab 10px "%N" (+43px).
+  YORUM: Turkiye'nin alt banti yukseltilmis gibi gorunur (rand 50-99 vs
+  30-90/20-80); bu KODDA KATILAN DEGERIDIR, veri degildir.
+
+
+================================================================================
+BOLUM 27 - LISTE, TABLO VE KIRPMA SINIRLARI
+================================================================================
+  yapi                                 limit        satir
+  Ana aktiflik zaman cizelgesi          5 satir     2450
+  Ana/komuta konsol                     100 satir   (Bolum 15/16)
+  JARVIS komut akisi                    100 satir   2008
+  Ultimate ses/log kutusu               200 satir   1716
+  Ultimate Kara Kutu DOM gosterimi      60 girdi    3345 (slice(-60))
+  localStorage kara kutu                tumu        3089
+  localStorage kuyruk                   ilk500+son500 3120-3122
+  JARVIS ajan listesi                   20          renderAgentTasks
+  JARVIS teklif/talep/gorusme           15'er       render*Offers vb.
+  flow-wall slotlari                    24          MAX_CONCURRENT
+  .jv-list kaydirma yuksekligi          320px       681
+  #jvCommandFlowList kaydirma           260px       869
+  Komuta batch tablosu (sahte)           20 satir    Bolum 16
+  Osiloskop buffer                      200 nokta   2219
+  Konsol stil boyamali loglari          DEBUG=true  3618/4163
+
+KISIM D - SORUN GIDERME, GIZLI KUSURLAR, GUENLIK
+================================================================================
+
+================================================================================
+BOLUM 28 - SIK HATALAR VE COZUMLERI
+================================================================================
+
+28.1 "Her sey karanlik/gizli, hicbir sey calismiyor"
+  Neden: Panel KILITLI acilir (Bolum 12). Ilk tiklama Volkan BAŞLAT
+  butonuna olmalidir. Butonlar .vt-locked sinifi ile pasif gorunur ve
+  disabled'dir.
+  Cozum: 1 sekmesine gidip "Volkan 001 AI Ajanı BAŞLAT" tiklayin.
+  Konsolda "Önce 'Volkan 001 AI Ajanı BAŞLAT' butonuna basmalısınız"
+  toast'i goruyorsaniz kilit hala aktif.
+
+28.2 "Baglanti yok / offline yaziyor" ama backend acik
+  Kontrol sirasi:
+   a) Port 5000 dinlemede mi? TRM klasorunde 5000'e bakan COK sayida
+      servis vardir (api_server.py, api_server_2.py, MASTER_CONTROLLER.py,
+      orchestrator_api.py, trm_ana_aktor_motoru.py, trm_api_server.py,
+      web_kontrol.py, whatsapp_agent_bridge.py, guardian_orchestrator.py).
+      Ikisi ayni anda 5000'i alamaz -> ilki kazanir, digeri dusmez.
+      Windows'ta: netstat -ano | findstr :5000
+   b) /health ucu var mi? Tarayicida http://localhost:5000/health adresini
+      elle acin. JSON donmezse panel de canli olamaz.
+   c) Paneli file:// ile mi aciyorsunuz? O zaman istekler
+      http://localhost:5000'e gider; ama CORS izin vermezse tarayici
+      yaniti blocklar. Konsolda "CORS" / "blocked by origin" hatasi
+      gorurseniz backend'e Access-Control-Allow-Origin * ekleyin veya
+      paneli ayni origin uzerinden sunun.
+   d) Paneli http(s) sunucudan actiysaniz API_BASE bosString olur ve
+      istekler panelin sunucusuna gider. VPS tuneli yoksa 5000 bos tur:
+      ssh -L 5000:127.0.0.1:5000 kullanici@sunucu
+   e) https uzerinden file:// karisikligi: hard-coded http://localhost:8000
+      (B1/B8) mixed-content nedeniyle BLOKLANIR. JARVIS sekmesi https'de
+      calismaz.
+
+28.3 "JARVIS hep bos / '... yükleniyor...' duruyor"
+  Neden: :8000 (agent_ecosystem_backend.py, uvicorn) calismiyor.
+  Bu durumda listeler bos kalir, hata mesaji GOSTERILMEZ (17.8).
+  Kontrol: http://localhost:8000/api/dashboard adresini elle acin.
+  #jvConnBanner kirmiziya donerse (4235-4243) backend yok demektir;
+  yesil kalipi "yukleniyor..." suregeliyorsa ya cok yavas ya da 7 uçtan
+  bazilari 5000 ms timeout'a takiiliyor.
+
+28.4 "Ses cikmiyor"
+  sirayla kontrol:
+   - BAŞLAT tiklandi mi (VolkanVoice.unlocked)?
+   - Tarayici ses motorunda tr-TR sesi var mi? Yoksa 1736'daki uyari
+     toast'i cikar ve metin yalnizca log'a yazilir.
+   - Edge/Chrome "Sesli arama izni"/otomatik oynatma engeli: kullanici
+     jesti olmadan speechSynthesis engellenebilir; bu yuzden BAŞLAT icinde
+     volume=0 ile "warm" utterance atilir (1750).
+   - macOS/Safari: konusma sentezi farkli ses listeler; rate 0.93 /
+     pitch 1.02 (1775-1776) baska motorlarda dogal gelmeyebilir.
+   - Mikrofon: Firefox'ta webkitSpeechRecognition YOK -> "Bu tarayıcı ses
+     tanımayı desteklemiyor" toast'i alirsiniz (2098).
+
+28.5 "Sayi kendiliginden degisiyor, ben bir sey yapmadim"
+  Normaldir (Bolum 30): saglik gostergesi 4 sn'de bir rand(55,95); dunya
+  haritasi 6 sn'de bir rand; Ana osiloskop PANEL_ACTIVE_TASKS=0 iken sabit
+  6 degeriyle duz cizgi cizer; JARVIS gelir grafigi 7 sahte bar basar.
+
+28.6 "Ultimate sayaclari 1200 / kuyruk dolu"
+  Akis motoru sayfa acildiginda degil, "BASLAT" ile 1200 ajanlik kuyruk
+  doldurur. Sayaci degerleri localStorage'dan geri yuklenir (Bolum 22);
+  SIFIRLA butonuna basmadan temizlenmez.
+
+28.7 "Paneli yeniden yuklemeden durduramiyorum"
+  Bazi donguler sadece sayfa kapanisinda biter: bridge polling (B6'nin
+  TRMBridge.stop tanimlidir ama panelde hic cagrilmaz - 4055), osiloskop
+  30 fps donguleri, JARVIS 3 sn polling'i. Cozum: F5 (sayfa
+  yenileme) her seyimi keser. Kalici kapatma butonu YOKTUR.
+
+28.8 Konsol okuma kilavuzu (stil boyamali satirlar)
+  #e8b64c altin   : [JARVIS] bilgi / [TRM] genel bilgi
+  #ff2d55 kirmizi : [JARVIS] uyarı
+  #39ffe0 turkuaz : [TRM-Bridge] "Canlı veri köprüsü yüklendi" (4077)
+  #3ddc71 yesil   : [TRM-Responsive] resize dinleyicisi (4142)
+  Ayrica duz [TRM-Bridge] prefixli log satirlari (CONFIG.DEBUG=true).
+  DEBUG=false'a cekmek icin dosyayi duzenlemeniz gerekir; panelde
+  log seviyesini ayarlayan bir arayuz yok.
+
+
+================================================================================
+BOLUM 29 - "DEMO MODU" NE ZAMAN DEVREYE GIRER
+================================================================================
+Panelde demo/sentetik veri ureten DORT bagimsiz mekanizma vardir.
+
+  1) B6 TRM-Bridge fallback (CONFIG.ENABLE_DEMO_FALLBACK=true, 3617)
+     Kosul: /metrics/multilang basarisiz. Deger araliklari (3973-3982):
+        whatsapp_rate 10 + rand*40   (10-50)
+        cpu           20 + rand*50   (20-70)
+        ram           30 + rand*50   (30-80)
+        ai_score      70 + rand*28   (70-98)
+        smda_success  60 + rand*38   (60-98)
+        cross_delay    2 + rand*6    (2-8)
+        errors         1 + rand*4    (1-5)
+        trm_sync      50 + rand*45   (50-95)
+     ve multilang sayilari tr=900 / en=250 / de=130 (3984) - yalnizca
+     tr sayaci 0 ise yazilir.
+     Fatal hata yolunda (3999-4005) daha dar bir set: whatsapp_rate
+     10-50, cpu 20-70, ram 30-80, ai_score 70-98.
+  2) B2/B3/B4 safeFetch basarisiz oldugunda kendi rand() degerlerini
+     basar. Ornek Ana (2305): cpu 20-70, ram 30-80, whatsapp_rate 0-40,
+     ai_score 70-98. Gelismis ve Komuta da benzer sekilde rand kullanir.
+  3) B2 saglik gostergesi ve B4 dunya haritasi - backend'e hic sormaz.
+  4) B5 Ultimate akis motoru - tamami yerel simülasyon.
+  AYRICA: JARVIS gelir grafiginin 7 gunluk sabit dizisi (17.9) ve
+  Gelismis sekmesindeki 3 statik grafik (25) backend'den bagimsizdir.
+
+Nasil ayirt edilir?
+  - Konsolda "API_BASE: (relatif)" veya "health=false" satirlari arayin.
+  - Bridge banner'i ve ana_connText: "ÇEVRIMDIŞI" yazsa bile osiloskop
+    cizgileri hareket etmeye devam edebilir -> o hareket DEMODUR.
+  - Sayilar 2 sn'de bir degisiyorsa (2000 ms polling) bridge'ten,
+    4 sn'de bir degisiyorsa gosterge rastgelesinden gelir.
+  - multilang 900/250/130 ise DEMO; 72/18/10 veya 1284 toplam da
+    istemci varsayilanidir - gercek veri olamaz.
+  - Kesin test: ag sekmesinde (DevTools > Network) /health ve
+    /metrics/multilang'in 200 donup donmedigine bakin.
+
+
+================================================================================
+BOLUM 30 - PANELIN GERCEK OLMAYAN (SIMULASYON) KISIMLARI
+================================================================================
+Asagidakiler ARAYUZ GORSELIDIR; hicbiri arkasinda gercek bir islem
+yapilmadigini bilerek okuyun:
+
+  ULTIMATE
+   - 1200 ajan, 24 slot akis duvari, hata oranı %7, kara kutu kayitlari:
+     hepsi 550 ms'lik yerel dongunun uretigi simülasyon.
+   - "Rastgele Gorev Ata" / "Karistir" butonlari yalnizca yerel diziyi
+     dagitir (Fisher-Yates); sunucuya istek gitmez.
+   - Komut satiri "Agent-00X ..." girdisini parse edip kart basar; ajan
+     gercekte bir sey yapmaz.
+   - Kara Kutu "Hepsini Incele" butonu yalnizca Volkan duyurusu yapar,
+     inceleme islemi yoktur.
+   - 6 sesli aksiyon kartinin 3'u yalnizca konusur, eylem gerceklestirmez.
+   - localStorage'daki "aktif ajan" kayitlari bitis suresi gecmisse
+     kendiliginden YENI bitis suresi URETIR (3160) -> sistem hic
+     bosalmiyormus gibi gorunur.
+  ANA
+   - Saglik gostergesi her 4 sn'de rastgele.
+   - "Canli mesaj sayaci" her tikta +1 veya +rand(0..2) artar (2311).
+   - Aktiflik zaman cizelgesinin ilk 3 kaydi sabit ornek metinlerdir
+     (2452): "Sistem başlatıldı", "AI analizi tamamlandı (örnek)",
+     "SMDA döngü kontrolü yapıldı".
+   - Derin teshis 6 kontrolu yalnizca HTTP ulasilabilirligine bakar;
+     "saglik" orani bu 6 kontrolun basari yuzdesidir, sistemin
+     gercek sagligi degil (2191-2198).
+  GELISMIS
+   - 3 statik grafik (niyet, dil dogrulugu, sure histogrami) hic
+     guncellenmez.
+   - 30 gunluk basari takvimi her cizimde rand(60,99) ile yenilenir.
+   - Dil secimi yalnizca basligi cevirir; icerik cevrilmez.
+   - SMDA "hizli kontrol" sonuclari backend yoksa DEMO etiketiyle doner.
+  KOMUTA
+   - Dunya haritasi 3 sabit nokta + rastgele yuzde.
+   - Batch tablosu 20 sahte satir.
+   - "Hepsine Yayınla" gercekten /panel/social/run POST eder AMA
+     platform toggle'lari yalnizca govdeye isim yazar; sunucunun gercek
+     yayini ayri bir konudur.
+   - Medya uretimi /social/media/generate POST eder; basari gorunumu
+     istemcinin yorumudur.
+   - Platform basari grafigi verisi statik dizidir.
+   - "Canli medya" modalinin icerigi sabit metindir.
+  JARVIS
+   - Radar blip konumlari sabit (17.7); "TARAMA AKTIF" ifadesi gorseldir.
+   - Gelir grafigi fallback'i 7 sahte bar.
+   - KPI'lar backend yoksa "—" ve "yükleniyor…" olarak kalir; sistem
+     sagligi hariç (85 varsayilan).
+   - Slash komut ornegi (/durum, /ajanlar, /rapor) kodda karsiliksiz.
+   - "Komut kaydedildi" mesaji yerel kayit iddiasidir; kayit yok.
+
+GENEL: Alarm bari "TUM OTONOM SURECLER DURDURULDU" der ama butonlari
+kilitlemez (19.3). Ticari karar verirken paneli tek kanit saymayin;
+mutlaka backend loglari / veritabani kayitlari ile dogrulayin.
+
+
+================================================================================
+BOLUM 31 - BILINEN KOD KUSURLARI / TUTARSIZLIKLAR
+================================================================================
+Bunlar panelin davranisini aciklayan, duzeltilmesi gereken detaylardir:
+
+  K1 .led tanimi iki kez (54 -> 9px, 91 -> 11px): CSS ayniligi nedeniyle
+     son kural kazanir; led noktasi 11px'dir.
+  K2 trm_ult_sistemAktif_v1 anahtari "olü": 3471'de yazilir, hic okunmaz.
+     Sistem acik/kapali durumu kaliciligi yoktur.
+  K3 window.TRMBridge.stop (4042-4058) ve window.__TRM_RESIZE_ALL_OSC__
+     (4140) tanimli ama hic cagrilmaz -> panelde "kopruyu durdur" butonu
+     yok; konsoldan cagirmak gerekir.
+  K4 __TRM_REGISTER_OSC__ constructor'lardan SONRA tanimlandigi icin
+     kurucu kaydi islemez (24.4); ilk 5 sn registry bostur.
+  K5 Chart.js hoverBorderWidth/hoverBorderColor secenekleri gecersizdir;
+     kullanildigi yerlerde etkisiz kalir.
+  K6 Gelismis SMDA dongusu Math.min(interval, 15000) ile kirpilir:
+     "15 dk" secilseniz de 15 SANIYE doner (2649) - biRIM HATASI
+     (dakika -> saniye karisimi).
+  K7 Uc yol tutarsizligi: /panel/volkan/speak (B2 2418) vs
+     /volkan/speak (B3 2692, B4 3036). Backend birini tanirsa digeri 404.
+  K8 Ayni yardimci fonksiyonlar (Oscilloscope, toast, safeFetch, API_BASE,
+     CONFIG) her IIFE'de tekrar yazilmis; port/timeout/deger farklari var
+     (5000 vs 8000, 4000 ms vs 5000 ms vs 6000 ms).
+  K9 jvEndpoint ve "v5.0" etiketi sabit metin; JS guncellemez (17.3).
+  K10 CANLI chipi (.jv-pulse) hicbir zaman kirmiziya/sariya gecmez
+     (.warn/.err siniflari kullanilmiyor).
+  K11 globalEmergencyLock buton kilitlemez; alarm yalnizca gorsel +
+      SMDA dongusunu durdurur (19.3).
+  K12 Port cakismasi riski: TRM klasorunde 5000'e bakan ~9 servis var;
+     JARVIS'in 8000'i ayri bir surectir. Panel ikisini de otomatik
+     baslatmaz.
+  K13 https altinda mixed-content: sabit http://localhost:8000 ve
+     SOCKET_URL http://localhost:5000 karisimi kirilir (28.2-e).
+  K14 innerHTML kullanimi: jv listeleri (4401-4515), komut satirlari
+     (2006), volkanSay (1949), addActivity (2448), teshis sonucu (2191).
+     Backend metinleri HTML olarak enjekte edilir - sunucu tehlikeli veri
+     dondururse script calisabilir (Bolum 32).
+  K15 4407'de style niteligine progress degeri yazilir: satir-ici stil
+     enjeksiyonu ihtimali (genislik yuzdesi dogrudan string'den gelir).
+  K16 new Audio(API_BASE + r.data.audio_url) (2420/2694/3038): audio_url
+     dogrulanmaz; mutlak URL gelirse API_BASE yutanilir, yanlis host'a
+     gidebilir.
+  K17 DEBUG=true (3618, 4163) uretimde acik; backend yanitlari konsola
+     duser.
+  K18 Modal disari tiklama/Esc ile kapanmaz (19.2).
+  K19 Export/print/pano (clipboard)/dosya okuma (FileReader) HICYOK:
+     panel verisini kaydedemezsiniz, tek yol ekran goruntusu veya
+     konsoldan JSON kopyalamak.
+  K20 window.confirm/window.alert kullanilmaz; onay yalnizca
+     #ana_confirmModal ile (bir tek yerde).
+  K21 MUSTERI ACIK RIZASI / onay kapisi arayuzde YOKTUR (Bolum 32).
+  K22 .jv-kpi-value.gold ile varsayilan #e8b64c ayni renk; .gold
+     sinifinin gorsel etkisi yoktur (--jv-gold ve --jv-neon ayni hex,
+     satir 14-15).
+  K23 .jv-badge.gold ile .jv-badge.neon da ayni rengi uretir.
+  K24 mobilde osiloskop CSS yuksekligi 78px'e duser ama ic buffer
+     120/130/200*dpr kalir -> dikey sikisma (24. ortak matematik notu).
+  K25 Sekme <700px'de bazi etiketler gizlenir (Bolum 11); dar ekranda
+     "buton kayboldu" degil, etiket gizlenmistir.
+
+
+================================================================================
+BOLUM 32 - GUENLIK VE GUENLILIK-GIZLILIK KONTROL LISTESI
+================================================================================
+
+  DOGRULANAN IYI HABER
+   - Panel dosyasinda HICBIR API anahtarı, parola, token, telefon numarasi
+     veya kisiye ait veri YOKTUR. Tum kimlik bilgileri backend'de
+     (.env / kasa) durmalidir; bu dosya tarayicida acildiginda sirr
+     tasimaz.
+   - Kod icinde sabit e-posta/numara/kimlik de yoktur.
+
+  RISKLER (kontrol listesi - siralamasi onemlidir)
+   1) Kimlik dogramasiz API. HICBIR istekte Authorization/CSRF yok
+      (20.5). :5000 ve :8000 uclari anonimdir. Paneli INTERNETE
+      ASLA acmayin; localhost veya SSH tuneli ile kullanin.
+   2) Varsayilan olarak 0.0.0.0'a bind olan backend (agent_ecosystem_
+      backend.py) ayni agdaki herkese /api/command POST hakkı verir.
+   3) innerHTML ile HTML enjeksiyonu (K14). Guvensiz bir backend yaniti
+      panelde SCRIPT calistirabilir. Kendi backend'iniz disinda bir
+      sunucuya paneli baglamayin.
+   4) Microfon + sesli komut: transcript (a) ekranda listelenir,
+      (b) :8000'e POST edilir, (c) tarayici ses tanima servisleri
+      Google altyapisini kullanabilir. Gizli ticari gorusmeleri bu
+      sekmede sesli komutla gecmeyin.
+   5) Konusma loglari /logs/conversation ile tarayiciya akiyor; ekran
+      paylasiminda/masaustu gorunurlugunde musteri verisi aciga cikar.
+   6) localStorage'da kara kutu/kuyruk/aktif ajan kayitlari duz JSON
+      olarak saklanir (Bolum 22). Ortak bilgisayarda tarayici profilini
+      kullanan diger kisi bu verileri gorebilir.
+   7) DEBUG=true nedeniyle konsolda backend yanitlari birikir; ekran
+      kaydi/egitim videosu alirken F12'yi kapali tutun.
+   8) CDN bagimliligi (Chart.js 4.4.0 + socket.io 4.7.5, satir 7-8):
+      internet kesilirse grafikler ve Socket.IO calismaz; ayrica
+      CDN'e karsi supply-chain riski kabul edilmis olur. Kurumsal
+      ortamda bu iki kutuphaneyi lokal kopyalamak daha guvenlidir.
+   9) /api/system/start & /api/system/stop cagrilarinin sonucu
+      yok sayiliyor (.catch(()=>{})) - buton "basarili" gorunur ama
+      backend'de hicbir sey olmamis olabilir. Sistem durumunu backend
+      log'undan dogrulayin.
+  10) Panelde MUSTERI ACIK RIZA kapisi yoktur. TRM ekosistemindeki
+      izin/consent kapisi backend'dedir (POST /api/izin_ver + panel ONAY
+      akisi); HTML panel bu kapiyi GOSTERMEZ. Panelden tetiklenen
+      paylasim/gonderim butonlarini "musteri izinli" varsaymayin.
+
+  KULLANIM GUVENLIGI ICIN 5 KURAL
+   a) Paneli sadece kendinize ait, fiziksel olarak kontrollu bir
+      bilgisayarda acin.
+   b) Backend'i 127.0.0.1'e baglayin; public IP'ye bind etmeyin.
+   c) SSH tuneli: ssh -L 5000:127.0.0.1:5000 -L 8000:127.0.0.1:8000
+      (JARVIS de gerekiyorsa).
+   d) Panel dosyasina gizli anahtar EKLEMEYIN; anahtarlar backend'in
+      .env / DPAPI kasasinda kalmalidir.
+   e) Ekran paylasimi veya kaydi baslamadan once Ultimate ve
+      Komuta sekmelerindeki sayilari sahte diye dusunun; yanlis bir
+      ticari karar icin tek kanit olarak kullanmayin.
+
+
+================================================================================
+BOLUM 33 - GUNLUK KULLANIM ROTINI (CHECKLIST)
+================================================================================
+
+  0) HAZIRLIK
+     [ ] Backend :5000 calisiyor (http://localhost:5000/health JSON)
+     [ ] JARVIS :8000 gerekiyorsa calisiyor (/api/dashboard)
+     [ ] VPS uzerindeyseniz SSH tuneli acik
+     [ ] Chrome/Edge masaustu, ses motorunda tr-TR sesi mevcut
+
+  1) ACILIS (30 sn)
+     [ ] Dosyayi cift tiklayin -> kilitli ekran
+     [ ] "Volkan 001 AI Ajanı BAŞLAT" -> sesli hosgeldin
+     [ ] 1 (Ultimate) sekmesine gecin; #ana_connText = "Çevrimdışı" mı?
+
+  2) ULTIMATE - operasyon takibi (2 dk)
+     [ ] ust serit: aktif/kuyruk/hata/toplam sayilari
+     [ ] akis duvari 24 slot; hata kartlari 350 ms kirmizi flas
+     [ ] Kara Kutu rozeti (ult_kkBadge) > 0 ise inceleyin
+     [ ] Gereksizse SIFIRLA; rastgele/karistir butonlari gorsel testtir
+
+  3) ANA - canlilik kontrolu (2 dk)
+     [ ] baglanti pillani yesil mi
+     [ ] multilang donut (canli mi, 900/250/130 demo mu)
+     [ ] osiloskop 4 kanal; secili kanal degeri "#N canlı"
+     [ ] Deep teshis -> 6 kontrolun yuzdesi (28.5'i okuyun)
+     [ ] HIZLI KONTROL / SMDA - onay modalini okuyun
+
+  4) GELISMIS - AI/SMDA ayarlari (2 dk)
+     [ ] AI test butonu: "✅" yoksa "⚠️ Backend yok — demo yanıt"
+     [ ] interval/secim: 15 dk secimi 15 sn'ye doner (K6) - DKKAT
+     [ ] SMDA dongusunu kapattiiginizdan emin olun (DURDUR)
+
+  5) KOMUTA - yayin (2 dk)
+     [ ] platform toggle'lari dogru mu
+     [ ] "Hepsine Yayınla" ONAYSIZ gonderir - once backend kuyrugunu
+         kontrol edin
+     [ ] konsolda kirmizi (#ff4d5e) satir var mi, yesil (#35d488) basari
+         satirlari gercek HTTP 200'e mi karsi geliyor
+
+  6) JARVIS - ekosistem (2 dk)
+     [ ] #jvConnBanner rengi
+     [ ] 6 KPI doluluk durumu ("—" = veri yok)
+     [ ] 4 liste doluyor mu; bos "yukleniyor..." => :8000 yok
+     [ ] gelir grafiginde 7 bar 1200/1900/... sabit ise FALLBACK var
+     [ ] komut cubugu ile Volkan'a test komutu (SEN/VOLKAN satirlari)
+
+  7) KAPATIS
+     [ ] Gelismis'te SMDA dongusu DURDURULDU mu
+     [ ] Alarm barik KAPALI mi (aciksa butonlar DEVAM eder - K11)
+     [ ] "Volkan KAPAT" (2 sekmesi / ult_btnKapat) ile ses kapatma
+     [ ] Sayfayi kapatmak tum timer'lari oldurur
+
+
+================================================================================
+BOLUM 34 - HIZLI BASVURU: BUTUN ID'LER (126 adet)
+================================================================================
+Kabuk (8): shellClock, tabBar, content-ultimate, content-ana,
+content-gelismis, content-komuta, content-jarvis, sysNeonDot
+
+ULTIMATE (22): ult_topStrip, ult_btnUnlockVoice, ult_btnKapat,
+ult_sayacAktif, ult_sayacKuyruk, ult_sayacHata, ult_sayacToplam,
+ult_flowContainer, ult_btnAksSifirla, ult_btnRastgele, ult_btnKaristir,
+ult_komutInput, ult_btnGonder, ult_logBox, ult_kkBadge, ult_btnKKIncele,
+ult_btnKKIncelendi, ult_karaKutuGrid, ult_kkBosMesaj, ult_voiceActions,
+ult_voiceLog, ult_toastWrap
+
+ANA (24): ana_connLed, ana_connText, ana_multilangChart, ana_pctTr,
+ana_pctEn, ana_pctDe, ana_trafficTotals, ana_osiloskopCanvas,
+ana_oscLiveValue, ana_oscChanButtons, ana_smdaLed, ana_smdaLedText,
+ana_smdaResult, ana_smdaProgress, ana_quickActionResult, ana_healthGauge,
+ana_teshisSonuc, ana_liveMsgCounter, ana_activityTimeline, ana_toastWrap,
+ana_confirmModal, ana_genericModal, ana_modalTitle, ana_modalBody
+
+GELISMIS (18): gel_pageTitle, gel_pageSub, gel_langSelect,
+gel_aiCardTitle, gel_aiTestResult, gel_intentChart,
+gel_langAccuracyChart, gel_durationHistogram, gel_osiloskopCanvas,
+gel_oscChanButtons, gel_smdaLoopToggle, gel_loopInterval,
+gel_customInterval, gel_maxProducts, gel_maxImece, gel_smdaLiveLog,
+gel_loopCalendarChart, gel_toastWrap
+
+KOMUTA (14): kom_alarmBar, kom_telemetryCanvas, kom_oscChanButtons,
+kom_bigMultilangChart, kom_worldMap, kom_platformGrid, kom_mediaText,
+kom_mediaPreview, kom_platformSuccessChart, kom_batchTableBody,
+kom_liveConsole, kom_toastWrap, kom_mediaModal, kom_liveMediaContent
+
+JARVIS + VOLKAN (40): jvConnBanner, jvConnText, jvLiveDot, jvLiveLabel,
+jvClock, jvEndpoint, jvModuleBar, jvKpiActiveAgents(+Delta),
+jvKpiBrandOffers(+Delta), jvKpiCustomerRequests(+Delta),
+jvKpiMeetings(+Delta), jvKpiRevenue(+Delta), jvKpiHealth, jvKpiHealthBar,
+jvRadarCount, jvAgentTasksList, jvBrandOffersList, jvCustomerRequestsList,
+jvMeetingsList, jvRevenueChart, jvCatData(+Bar), jvCatSocial(+Bar),
+jvCatInfra(+Bar), jvCatOther(+Bar), jvCommandFlowList, volkan-bubble,
+volkanBubbleText, jvCmdBar, jvCmdInput, jvCmdSendBtn, jvCmdMicBtn
+
+Gorsel/HTML sinifi olarak tekrar eden (secerek arayin): .tab-btn,
+.tab-content, .panel, .panel-header, .panel-body, .panel-legend,
+.btn-row, .chan-btn, .flag-box, .traffic-flags, .osc-wrap, canvas.osc,
+.toast/.toast-wrap, .modal-bg/.modal-box, .alarm-bar, .sys-neon-dot,
+.jv-card, .jv-kpi, .jv-list, .jv-badge, .jv-radar, .jv-blip, .jv-chip,
+.jv-cmd-row, .platform-toggle-box, .vt-locked
+
+
+================================================================================
+BOLUM 35 - WHATSAPP RESMI META CLOUD API GONDERICISI (gonderim_whatsapp.py)
+================================================================================
+Bu bolum 2026-11-02'de eklenen modulu anlatir. ONCELIKLE NOT DUSUN: panelin
+"whatsapp_rate" osiloskop kanali, SMDA butonu, test_run akisi ve
+/panel/social/run HALA simulasyondur (Bolum 30 - hic degismedi). Makineden
+disariya cikabilen TEK WhatsApp cipi asagidaki moduldur ve o da KAPALI dogar.
+
+  35.1 DOSYA / HAT HARITASI
+   gonderim_whatsapp.py (581 satir, tek sinif + tek genel fonksiyon)
+     62-64    OPT_IN_YOLU / SABLON_YOLU / KAYIT_YOLU (hepsi data/ altinda)
+     66-67    GRAPH_TABAN = "https://graph.facebook.com", VARSAYILAN_SURUM = "v26.0"
+     69-74    ALAN_TOKEN, ALAN_TELEFON, ALAN_WABA, ALAN_SURUM, ALAN_IZIN,
+              IZIN_DEGERI = "ACIK"  (yalnizca DEGISKEN ADLARI; deger yok)
+     76-77    PARAM_EN_FAZLA = 256, MAX_ISTEK_BEDENI = 64 KB
+     80       _HAM_SAYI_RE = r"\d{9,15}" -> JSONL fail-closed maske devriyesi (35.12 R-A)
+     83-93    class GonderimHatasi -> .kod / .mesaj / .sozluk()
+     96       iz_deger()         -> sha256("trm-wa-optin:" + E.164)
+     101      numara_normalize() -> 0555.. / +90 / 0090 / 5551.. -> 905551112233
+              (10-15 hane disinda numara_gecersiz)
+     119      numara_maskele()   -> "555 *** ** **33" (ulke kodu 90 soyulur)
+     127      _json_oku()        -> bozuk/eksik dosya = bos defter (fail-closed)
+     135      sablon_defteri()   -> {(ad,dil): {durum, degisken_sayisi, ...}}
+     149      opt_in_defteri()   -> {parmak_izi: kayit}; HAM NUMARA SAKLANMAZ
+     159      opt_in_ekle(numara, ad, kaynak) -> deftere parmak izi + maske yazar
+     180      alan_durumu(ad)    -> {alan, durum "dolu"/"bos", uzunluk, sha256[:8]}
+     187      class WhatsAppGonderici
+     207/217/220  eksikler() / hazir_mi() / izin_acik_mi()
+     223      .durum()           -> alan adlarinin durumu + opt-in ve APPROVED
+              sablon sayilari. HICBIR sir degeri donmez.
+     233      .sablon_bilgisi(ad, dil)  -> (ad,dil) anahtari; dil yoksa "tr"ye duser
+     238      .sablon_onayli_mi(ad, dil, canli_denetim)
+     257      .sablon_durumu_canli(ad, dil) -> WABA GET message_templates (limit 250)
+     275      .opt_in_denetimi(rakam)
+     284      .sablon_yuk(...)   -> govde: messaging_product/recipient_type/to/
+              type="template"/template{name, language.code, components[0]=body}
+     313      .gonder(to, template_name, parameters=None, *, dil="tr",
+              dry_run=None, canli_sablon_denetimi=False, etiket="")
+     350      ._post(govde)      -> Bearer basligi; 429'da Retry-After ile TEK tekrar
+     387      ._kaydet(sonuc)    -> data/whatsapp_gonderim_kayitlari.jsonl; fail-closed
+              maskeli PII semasi: mod kuru/gercek disina duser, token/ham sayi izi
+              bulunursa alan maskelenir, kurtarmazsa pii_maske_ihlali satiri yazilir
+     397      send_whatsapp_message(to, template_name, parameters=None, dil="tr",
+              dry_run=None, gonderici=None, **ek)   -> modulun genel sozlesmesi
+     427-455  _SahteOturum / _SahteYanit -> aga CIKMADAN enjeksiyonla test
+     457      kendine_test_kos() -> 8 cevrimdisi kontrol, exit 0 / 7
+     565      main(argv)         -> CLI (asagida 35.6)
+
+   server.py icindeki WhatsApp kancalari
+     19       docstring "NE YAPMAZ": artik tek istisnanin WhatsApp oldugu ve
+              cift anahtar gerektirdigi DURUSTCE yazili
+     49-60    korunmali import (try/except) -> WA_ACTIVE / WA_HATA; modul yoksa
+              uclar 503 doner, sunucunun kalani aynen calismaya devam eder
+     316      _wa_kisi(sonuc)    -> yaniti alan-listesi (allow-list) ile kisiser;
+              yeni bir alan eklenirse disari tasiymaz
+     328      _wa_istek(veri)    -> to|numara, template_name|sablon,
+              parameters|param, dil, denetle_sablon ikili adlarini kabul eder
+     336      GET  /api/whatsapp/status
+     349      POST /api/whatsapp/test    (dry_run ZORUNLU olarak True)
+     369      POST /api/whatsapp/send    (cift anahtarli tek gonderim)
+     528-537  baslangic banner'i WhatsApp durum satirlari (35.7)
+
+   .gitignore (son 6 satir): data/whatsapp_opt_in.json ve
+   data/whatsapp_gonderim_kayitlari.jsonl + **/ karsiliklari depoya GIRMEZ
+   (biri kisi verisi parmak izi + ad, digeri davranis izi). Sablon defteri
+   izlenmeye devam eder; icinde musteri verisi degil yalnizca sablon adi,
+   dil, durum ve degisken sayisi durur.
+
+  35.2 ORTAM DEGISKENLERI (YALNIZCA ADLARI - DEGERLERI HICBIR YERDE YAZMAZ)
+   WHATSAPP_API_TOKEN ............. Meta sistem tokeni. Sadece os.environ'dan
+                                    okunur, sadece Authorization: Bearer basligina
+                                    gider; logda/yanitta/JSONL'de GORUNMEZ.
+   WHATSAPP_PHONE_NUMBER_ID ....... gonderim URL'indeki {phone_number_id} parcasi.
+   WHATSAPP_BUSINESS_ACCOUNT_ID ... yalnizca canli sablon denetimi icin gerekli.
+   TRM_GRAPH_API_VERSION .......... varsayilan "v26.0"; Graph surumunu degistirmenin
+                                    tek yolu (surum baska yerde sabit degil).
+   TRM_WHATSAPP_GONDERIM_IZNI ..... gercek gonderim icin tam deger "ACIK" sart.
+   Eksik token/phone_number_id -> eksik_kurulum: _post HIC cagrilmaz, yani soket
+   acilmadan durulur. requests kurulu degilse eksikler() onu da listeler.
+
+  35.3 KAPILAR - gonder() SIRASI (313-350). Ilk takilan kod doner:
+   1) toplu_yasak      to liste/tuple/set ise. Cagri BASINA TEK alici; toplu
+                       tanitim desteklenmez ve desteklenmeyecek.
+   2) numara_gecersiz / girdi_yok   normalize edilemeyen bos/bozuk girdi.
+   3) opt_in_yok       alici parmak izi data/whatsapp_opt_in.json'da yok.
+   4) sablon_kaydi_yok / sablon_onaysiz / sablon_canli_onaysiz
+                       defterde kayit yoksa, kategori "APPROVED" degilse, ya da
+                       canli_sablon_denetimi=True iken Meta canli durumu
+                       APPROVED donerse reddedilir.
+   5) degisken_sayisi / degisken_bicimi / degisken_uzun / yuk_cok_buyuk
+                       degisken adedi sablon defterindekiyle birebir olmali;
+                       satir atlama yasak; her degisken <= 256 karakter; govde
+                       <= 64 KB. Bozuk veri Meta'ya ULASMADAN yerelde durur.
+   6) kuru mod / cift anahtar
+                       dry_run=None -> KURU (varsayilan guvenli).
+                       dry_run=False ANCAK TRM_WHATSAPP_GONDERIM_IZNI=ACIK ile
+                       gercek; aksi halde sessizce kuru moda duser ve yanitta
+                       zorlanmis_kuru:true + "izin" notu doner. Tek bayrakla
+                       (sadece --gonder veya sadece dry_run=false) disari cikmaz.
+   7) eksik_kurulum    kuru degilse ama token/telefon eksikse agdan once durur.
+   Meta yaniti 200 degilse: ret_kodu = "meta_{Meta hata kodu}", sebep ilk 300
+   karakter, alt_baslik ilk 200 karakter. Ag hatasi -> "ag_hatasi" + istisna adi.
+
+  35.4 API UCLARI VE STATUS KODLARI
+   GET /api/whatsapp/status
+     200 -> {ok, hizmet, modul:"gonderim_whatsapp", sozlesme:{kurallar,
+             cift_anahtar, toplu_gonderim}} + durum() ALANLARI UST SEVIYEYI
+             duz yazilir: hazir, eksik_alanlar, api_surumu,
+             gercek_gonderim_izni, alanlar[4] (ad + dolu/bos + uzunluk +
+             sha[:8]), opt_in_kaydi, onayli_sablon, toplam_sablon_kaydi.
+             SIR DEGERI YOK.
+     503 -> modul import edilemedi (sebep = WA_HATA).
+   POST /api/whatsapp/test
+     dry_run=True SABITTIR; govdeye dry_run=false yazsaniz bile kuru kalir.
+     200 -> {"ok":true, "sonuc":{...maskelenmis onizleme...}}, ret_kodu alani YOK;
+     400 -> takilan kapinin ret_kodu; 503 -> modul yok. Yanit
+     "whatsapp_send_result" Socket.IO olayini de yayar.
+   POST /api/whatsapp/send
+     dry_run anahtari verilmezse yine KURU. Gercek cikis icin govde dry_run=false
+     VE ortam TRM_WHATSAPP_GONDERIM_IZNI=ACIK olmali.
+     200 -> kapinin cevabi aynen doner; disari paket gercekten cikmis olmasinin
+     tek kaniti sonuc.mod:"gercek" + sonuc.ok:true ikilisidir. mod:"kuru" ya da
+     zorlanmis_kuru:true goruyorsaniz HICBIR sey gitmemistir - bu ariza degil,
+     kapinin kendisidir.
+     400 = GonderimHatasi (kapidan dondu); 503 = modul yok;
+     502 = modul ok:false dondurdu: Meta reddi (ret_kodu meta_*) ya da ag_hatasi.
+     Sayaclar: her kapidan gecen deneme DURUM.platformlar["whatsapp"]["toplam"]
+     artirir; "basari" yalnizca mod:"gercek" + ok:true ise artar.
+     /api/whatsapp/test sayaclara HIC dokunmaz; sayaclar sadece /send'de isler.
+   Diger mevcut uclar (/health, /metrics/*, /panel/social/run, /api/system/*)
+   degismedi; /panel/social/run hala saf simulasyondur.
+
+  35.5 DATA DOSYALARI (sema ornekleri olarak bos birakildi)
+   data/whatsapp_sablonlari.json -> _aciklama/_alanlar/_kural/_ornek_kayit
+     anahtarlarinda DEFTERI NASIL DOLDURACAGINIZ yazar; "sablonlar": [] oldugu
+     surece HER sablon sablon_kaydi_yok ile reddedilir (fail-closed). Kayit
+     alani: ad, dil, durum (APPROVED olmali), degisken_sayisi, aciklama.
+   data/whatsapp_opt_in.json -> "kayitlar": [] iken hicbir numara gonderilemez.
+     Doldurma YALNIZCA CLI ile yapilmali (asagida), cunku elle yazilan ham
+     numara defteri bozar: dosyada ham numara DEGIL sha256 parmak izi +
+     "555 *** ** **33" maskesi + ad + onay kaynagi (form/yazili/sozlu) durur.
+   data/whatsapp_gonderim_kayitlari.jsonl -> her gonderim denemesi tek satir.
+     Yazilan alanlar (387): zaman, mod, numara_maske, sablon, dil,
+     sablon_kategori, opt_in_kaynagi, etiket, ok, ret_kodu, sebep, http,
+     mesaj_id, durum, zorlanmis_kuru. HAM NUMARA VE TOKEN YOK. 2026-11-04
+     eklentisi: _kaydet artik fail-closed; alanlarin icine sızan 9-15 hane
+     sayi/token "***"/"[SIR_GIZLENDI]" ile silinir ve maske_uyarisi:true
+     bayragi eklenir, yine sızarsa satır pii_maske_ihlali uyarı satırına
+     çevrilir — maskesiz satir bu dosyaya fiziksel olarak yazılamaz (35.12 R-A).
+
+  35.6 CLI
+   python gonderim_whatsapp.py --test
+        8 cevrimdisi kontrol (485-552 satirlarinda tek tek [OK]/[HATA] basilir):
+         1 numara normalize -> 905551112233
+         2 opt-in olmayan numara reddedildi (opt_in_yok)
+         3 APPROVED olmayan sablon reddedildi (sablon_onaysiz)
+         4 degisken sayisi uyusmazligi reddedildi (degisken_sayisi)
+         5 kuru mod sablon yuku uretti (ag yok)
+         6 izin kapaliyken dry_run=False yine kuru dondu (zorlanmis_kuru)
+         7 resmi uc + Bearer; kayitta sir veya ham numara yok
+         8 maskeli PII semasi: ham sayi/token JSONL'e yazilmadi (maske_uyarisi)
+        Ag YOK: defterler tempfile.mkdtemp("trm_wa_") icinde sahte oturumla
+        okunur, repo data/ dosyalarina dokunulmaz. Exit 0 = 8/8,
+        7 = en az bir kontrol kirildi.
+   python gonderim_whatsapp.py --durum
+        durum sozlugunu JSON basar (sir degeri yerine uzunluk + sha on eki).
+   python gonderim_whatsapp.py --opt-in-ekle 05551112233 --ad "Musteri A"
+                                  --kaynak form
+        deftere parmak izi + maske ekler; GonderimHatasi olursa exit 7.
+   python gonderim_whatsapp.py --to 05551112233 --sablon siparis_onayi \
+                                  --param "TRM-123" --dil tr
+        dry_run=True oldugu icin YERELDE kalir, onizleme maskelenmis govdedir.
+        --param tekrarlanabilir; her biri bir sablon degiskeni.
+   python gonderim_whatsapp.py --to ... --sablon ... --gonder
+        --gonder tek basina yetmez: TRM_WHATSAPP_GONDERIM_IZNI=ACIK olmadan
+        yanitta zorlanmis_kuru:true gorursunuz.
+   python gonderim_whatsapp.py --to ... --sablon ... --denetle-sablon
+        Meta canli sablon durumunu da sorar; WHATSAPP_BUSINESS_ACCOUNT_ID
+        gerektirir, kimlik yoksa canli denetim sessizce atlanir (yanilmayin).
+
+  35.7 BASLANGIC BANNERI (server.py 528-537) - ne okuyacaksiniz
+   "  SMDA dagitimi      : SADECE SIMULASYON - disari tek paket gitmez"
+   "  WhatsApp kanali    : hazir | izin=KAPALI | opt-in=0 | APPROVED sablon=0"
+      veya  "eksik kurulum (WHATSAPP_API_TOKEN,WHATSAPP_PHONE_NUMBER_ID)"
+      veya  "YUKLENEMEDI (<WA_HATA>) - uclar 503 doner"
+   ve alt satirda cift anahtar hatirlatmasi:
+      "cift anahtar olmadan (dry_run=false + TRM_WHATSAPP_GONDERIM_IZNI=ACIK)
+       tek bayrak disari cikmaz"
+   izin=ACIK gorurseniz bu bir uyari degildir ama gercek modda oldugunuzun
+   tek kanitidir; opt-in ve APPROVED sablon ikisi de sifir ise yine cikis yok.
+
+  35.8 DOGRULAMA KANITI (2026-11-02, bu makine)
+   - python gonderim_whatsapp.py --test -> 7/7 yesil, exit 0, ag kaydi yok.
+   - Gecici Flask test_client hasari ile 3 uc + 10 senaryo -> 10/10:
+     status 200 (hicbir sir degeri yok), /test govdeye dry_run=false
+     yazilsa da kuru, /send izinsiz dry_run=false -> zorlanmis_kuru:true,
+     eksik kurulum -> agdan ONCE 400 eksik_kurulum, opt_in_yok / toplu_yasak /
+     sablon_kaydi_yok / degisken_sayisi hepsi 400, JSONL'de ham numara/token yok.
+   - canli curl (port 5061) ayni sonuclari verdi; test_agent.py yeni
+     regresyon gostermadi. Test_agent.py'nin exit 7 "tanimsiz kanal" davranisi
+     (metrics_update govdesindeki 4 ajan alanini kanal sanmasi) bu islanden
+     ONCE de vardi ve WhatsApp ile ilgisizdir; duzeltmesi ayri onay bekliyor.
+   - Test sonrasi iki data dosyasi da ("sablonlar": [] / "kayitlar": [])
+     bos hallerine alindi; gecici test dosyalari (_wa_uc_test.py,
+     _wa_sunucu.log, _rehber_ek.py, _jarvis_probe.js, _js/) silindi.
+
+  35.9 SINIRLAR - BU MODULDE OLMAYANLAR (bilerek)
+   - SERBEST METIN (type:"text") gonderimi ve 24 saatlik musteri hizmetleri
+     penceresi denetimi YOK: modul yalnizca onayli SABLON gonderir.
+   - KATMAN 2 hicbir sekilde yok: sahte insan gecikmesi, kelime tahrifi /
+     synonym makinesi, piksel kaydirma, golge-ban IP/imza dondurme, tarayici
+     taklidi, oturum dondurme, toplu tanitim listesi. 429'da Meta'nin kendi
+     Retry-After degerine birebir ve YALNIZCA BIR kez uyulur (350-365).
+   - Opt-in defteri geri dondurulebilir: numara kaydi silinirse parmak izi de
+     silinir. sha256 tek basina guvenlik katmani degildir (numara alani kucuk);
+     defter PII tasir, bu yuzden .gitignore'dadir ve disariya asla yuklenmez.
+   - Token yoksa /api/whatsapp/status yine 200 doner (hazir:false + eksik
+     alanlar); bu bir hata degil, kurulum durumunun gorunur hali olmasi icin.
+   - Yeni kusurlar (Bolum 31 listesinin devam):
+     K26 eskidi ve KAPADI: whatsapp_agent_bridge.py artik serbest metin
+        gondermiyor; tek cikis yolu gonderim_whatsapp.py kapilari (35.10).
+        Yeni hali ayri bir kusur degil, 35.10'da belgelenen davranistir.
+     K27 data/whatsapp_sablonlari.json bos oldugu surece panel "gonder"
+        dugmesi mantiksen hicbir sey gonderemez (sablon_kaydi_yok). Bu bir
+        ozellik: onayli sablon listesi Business Manager'dan elle kopyalanmali.
+     K28 diger sunucu uclari gibi WhatsApp uclari de kimlik dogramasiz
+        (Bolum 32 risk 1): 127.0.0.1 disina acarsaniz /api/whatsapp/send'e
+        agdaki herkes basabilir. Cift anahtar tek korunma katmanidir; agi acmayin.
+     K29 eskidi ve KAPADI: social_media_distribution_agent.py artik toplu
+        serbest metin gondermiyor (35.11). WHATSAPP_BROADCAST_NUMBERS anahtari
+        kaldirildi; kalan tek WhatsApp yolu tek alici + APPROVED sablon.
+     K30 webhook otomatik yaniti artik YALNIZCA TRM_WHATSAPP_ONAY_SABLONU
+        doluysa ve o sablon APPROVED + alici opt-in'liyse ciker. Bos ise
+        gelen mesaja hicbir sey donmez (AI yaniti log + JSON govdede kalir).
+        Musteri hizmetleri 24 saat penceresinde serbest metin gondermek
+        istenirse bu, kapisi ayrica tasarlanmis yeni bir is olmalidir.
+
+  35.10 whatsapp_agent_bridge.py DONUSUMU (2026-11-02, bu isin ikinci yarisi)
+    Eski davranis: _dispatch_reply, v18.0 URL'ine urllib ile
+    tip:"text" govdesi POST ederdi; basarisiz olursa "MOCK DISPATCH" yazip
+    basariliymis gibi return True donerdi. Opt-in, sablon ve izin denetimi
+    yoktu. Bu mekanizma tamamen kaldirildi.
+
+    Hat haritasi (2026-11-02 surumu, 2.826 satir):
+      64 WEBHOOK_VERIFY_TOKEN (hub.challenge dogramasi 1621-1636'da duruyor).
+      65-72 KALDIRILANLARIN notu: WHATSAPP_API_TOKEN ve WHATSAPP_PHONE_NUMBER_ID
+         artik bu dosyada okunmaz; okuyucu tek yer moduldur.
+      73-86 korumali import: 74 from gonderim_whatsapp import (ALAN_IZIN,
+         IZIN_DEGERI, GonderimHatasi, WhatsAppGonderici, numara_normalize),
+         76 WA_MODUL_AKTIF = True, 83 False + WA_MODUL_HATA logu. Modul
+         yuklenemezse kopru hicbir sey gondermez (fail-closed).
+      88-92 TRM_WHATSAPP_ONAY_SABLONU (bos = webhook hicbir sey gondermez).
+      1693-1706 webhook: gonderildi = _dispatch_reply(..., dry_run=False,
+         etiket="webhook-yanit"); JSON govdesinde "gonderim": SON_GONDERIM +
+         gonderildi bayragi (1706). Yanit GONDERILMEYISE artik basarili gibi
+         gorunmuyor.
+      1714 SON_GONDERIM (modul duzeyi, maskeli sonuc sozlugu).
+      1717-1769 _dispatch_reply: 1731 temizle -> 1732-1735 modul_yok ->
+         1737-1746 sablon_zorunlu (sablonsuz gonderim RED) -> 1749-1751
+         WhatsAppGonderici().gonder(...) -> 1752-1761 GonderimHatasi /
+         beklenmeyen yakalama -> 1764 gitti = ok VE mod=="gercek".
+         text parametresi KORUR ama bilerek sablon degiskenine konmaz.
+      1772-1781 _gizli_numara: 1777 ic importla numara_maskele; hata olursa "***".
+      1783-1798 /webhook/health: 1795 "whatsapp_gonderim" kanali ve ardindan
+         "whatsapp_onay_sablonu" alani (ayarlanmadi / sablon adi).
+      2629-2639 _gonderim_kanali: etiketler modul_yok / kuru_mod (eksik
+         kurulum) / hazir (izin KAPALI: TRM_WHATSAPP_GONDERIM_IZNI != ACIK) /
+         cloud_api (...=ACIK). "mock" etiketi artik bu dosyada yok.
+      2642-2704 _gonder: 2643-2651 dry_run onizleme (kanal yok, "sablon" alani
+         var); 2653-2676 esnaf_id yolu BILEREK DOKUNULMADI (api_server_2.py
+         selenium is emri, farkli kanaldir); 2678 kanal okuma; 2679-2689
+         sablonsuz canli istek = 400 sablon_zorunlu; 2690-2704 tek gonderim
+         kapisi cagrisi, basarida kanal+ozet, basarisizda 502 + ret_kodu +
+         sebep (en fazla 300 karakter) + zorlanmis_kuru.
+      2707-2748 _send_isle: 2718 template_name|sablon, parameters|param
+         (str/bytes -> tek elemanli liste, liste degilse 400), dil; 2734
+         kip = dry_run|live.
+      2751-2765 /api/send sozlesmesi artik {to, template_name, parameters}
+         (serbest "text" yalnizca dry_run onizlemesidir); 2767 /api/test-send.
+
+    Davranis sonuclari (kullanici tarafinda ne degisti):
+      * Gelen mesaja serbest metin yanit artik IMKANSIZ: 24 saat penceresi
+        denetimi bu modullerde yok, sablon-only mimari onu bilerek tasimiyor.
+      * AI yaniti logda ve webhook JSON govdesinde duruyor; Meta'ya giden tek
+        sey APPROVED sablon adi + izinli degiskenler.
+      * Canli paket icin DORT sey birlikte gerekir: sablon defterinde
+        APPROVED kayit, alicinin sha256 opt-in izi, cagri bazinda
+        dry_run=False VE ortamda TRM_WHATSAPP_GONDERIM_IZNI=ACIK.
+      * Kopru artik kendi basina Meta'ya hicbir HTTP istegi gondermiyor:
+        graph.facebook.com bu dosyada HIC gecmiyor; tek disari HTTP cikis
+        2666'daki yerel TRM_SENDER_URL/api/esnaf_tanitim_gonder cagrisidir
+        (api_server_2.py, selenium is emri). Meta'ya giden tek socket kapisi
+        gonderim_whatsapp._post (350-365).
+
+    Kanit (2026-11-02, agdan bagimsiz):
+      - python -m py_compile whatsapp_agent_bridge.py gonderim_whatsapp.py
+        server.py -> hatasiz.
+      - python gonderim_whatsapp.py --test -> 7/7.
+      - Cevrimdisi harness (Flask test_client + sahte Session, defterler
+        tempfile'da): 51/51 kontrol. Onemli olanlar: "graph.facebook.com" ve
+        "MOCK DISPATCH" artik bu dosyada hic gecmiyor, dosyadaki tek urlopen
+        2666'daki yerel TRM_SENDER_URL cagrisi; sablonsuz _dispatch_reply
+        False + sablon_zorunlu ve sifir ag cagrisi; izin kapaliyken
+        zorlanmis_kuru ve sifir ag cagrisi; cift anahtar acikken TEK POST,
+        ucu .../v26.0/{phone_number_id}/messages, govde tip:"template", AI
+        metni govdede YOK, token yalniz Authorization basliginda; denetim
+        JSONL'inde ham numara/token yok ("555 *** ** **33" var); /api/send
+        live sablonsuz 400, kayitsiz sablon 502 sablon_kaydi_yok, degisken
+        uyusmazligi 502 degisken_sayisi, dry_run 200; /webhook/health
+        sizdirma yok. Harness ve tempfile dizinleri silindi; izlenen iki
+        data/*.json dosyasi baslarindaki baytlara geri yuklendi (git status
+        temiz), logs/whatsapp_agent_bridge.log 5.764 satirina alindi.
+      - test_masking.py calisiyor (maskeleme raporu degismedi).
+      - test_agent_bridge_onay_gecmisi.py KIRMIZI ama bu isle ilgisiz:
+        agent_bridge.py (bu dosyada degistirilmedi, git'te temiz) self.veri_dosyasi
+        kullaniyor, test ise var olmayan bridge.onay_dosyasi'ni atayip
+        "ebasarili" bekliyor; ayrica basarisiz dalindaki emoji Windows cp1254
+        konsolunda UnicodeEncodeError veriyor. Otekiden beridir kirmizi.
+
+
+  35.11 social_media_distribution_agent.py DONUSUMU (2026-11-02, ayni gun)
+    Eski davranis (548-577): WHATSAPP_BROADCAST_NUMBERS virgul listesindeki HER
+    numaraya donguyle, "graph.facebook.com/v18.0/PHONE_NUMBER_ID/messages"
+    sabit (bozuk) URL'ine tip:"text" govdesiyle 1500 karakterlik otomatik
+    tanitim metni gonderiliyordu; hatalar "ham_numara:http_kodu" olarak sonuca
+    yaziliyordu. Sabit PHONE_NUMBER_ID yuzunden Meta her zaman 404 dondururdu,
+    yani pratikte hicbir mesaj gitmezdi ama kod yolu acikti. Bu mekanizma
+    TAMAMEN kaldirildi (dosya simdi 950 satir; +123/-35).
+
+    Hat haritasi (2026-11-02 surumu):
+      73-89 korumali import: 74 from gonderim_whatsapp import (ALAN_IZIN,
+         IZIN_DEGERI, GonderimHatasi, WhatsAppGonderici, numara_maskele,
+         numara_normalize); 77 WA_MODUL_AKTIF = True, 85 False. Modul yoksa
+         WhatsApp platformu hicbir sey gondermez (fail-closed).
+      91-99 _wa_maske(raw): log/sonic temsili ureten tek yardimci; maskeleme
+         basarisiz olursa bilincli olarak "***" doner (ham sayiya dusmez).
+      134-146 WhatsApp ayarlari: WHATSAPP_API_TOKEN ve WHATSAPP_PHONE_NUMBER_ID
+         artik burada OKUNMAZ (tek okuyucu modul, 134-136'nin notunda yazar);
+         WHATSAPP_BROADCAST_NUMBERS anahtari kaldirildi. Yeni anahtarlar:
+         TRM_SOCIAL_WHATSAPP_SABLON (140, APPROVED sablon adi),
+         TRM_SOCIAL_WHATSAPP_ALICI (141, TEK alici),
+         TRM_SOCIAL_WHATSAPP_PARAMS (144, operatorun yazdigi sabit degisken
+         listesi; icerik tarayicisindan otomatik uretilmez).
+      178-179 [CONFIG] log satiri: eskiden "WhatsApp: {WHATSAPP_PHONE}" ile ham
+         isletme numarasi gunluklere duserdi; simdi _wa_maske() ile maskeli +
+         modul sebebi.
+      590-658 _post_whatsapp: 613-617 modul_yok -> 618-623 sablon_ve_alici_zorunlu
+         -> 624-628 WhatsAppGonderici().gonder(alici, sablon, PARAMS,
+         dil=item.language, dry_run=False, etiket="sosyal-dagitim") ->
+         629-638 GonderimHatasi / beklenmeyen -> 639-641 gercekten_gitti =
+         ok VE mod=="gercek" -> 642-645 sebep metninde ham numara gecerse
+         maskeyle degistirilir -> 646-658 sonuc sozlugü (success, status,
+         sent_count 0|1, mod, zorlanmis_kuru, numara_maske, sablon, note,
+         post_id, kanit{opt_in_kaynagi, sablon_kategori, item_id}).
+      553-588 _post_telegram ve 660+ _post_facebook/_post_instagram/_post_tiktok
+         BILEREK DOKUNULMADI: bu isin kapsami WhatsApp'tir.
+
+    Sozlesme degisikligi (kullanicinin bilmesi gerektikleri):
+      * OTONOM TOPLU YAYIN ARTIK YOK. dispatch() cagrisi basina en fazla TEK
+        WhatsApp mesajı gider; alici number listesi degil, tek bir opt-in kaydi
+        olmali. Modul toplu listeyi "toplu_yasak" ile reddeder (35.3 kapi 1).
+      * Giden içerik sablondur: PostItem basligi/govdesi/_render_caption ciktisi
+        sablon degiskenine KONMAZ (harness B13 bunu isaretle dogruluyor).
+        0 degiskenli onayli sablon en guvenli kullanmdir.
+      * Eski "sent_count: 5, errors: [numara:404]" semanti gitti; sent_count
+        artik 0 veya 1 ve yalniz gercekten paket cikmissa 1'dir.
+      * Kurulum eksikken (sablon/alici/opt-in/izin) ajan bunu sessiz basari
+        saymaz: skip_missing_credentials ya da error + ret_kodu doner;
+        SocialDistributionAgent.run_once basari yorungesini bu bayraktan okur.
+
+    Kanit (2026-11-02, agdan bagimsiz):
+      - python -m py_compile social_media_distribution_agent.py -> hatasiz.
+      - Harness (gonderim_whatsapp'a enjekte edilmis sahte Session + tempfile
+        defterleri): 33/33. Kapsananlar: modulu kapaliyken gonderim yok;
+        sablon/alici eksikken sifir ag cagrisi; opt-in'siz alici opt_in_yok;
+        PENDING sablon sablon_onaysiz; izin kapaliyken mod=kuru +
+        zorlanmis_kuru=true ve sifir POST; cift anahtar acikken TEK POST,
+        v26.0 ucu, type=template, 0 degiskenli components=[], item metni
+        govdede yok, token yalniz Authorization; degisken sayisi uyusmazligi
+        aga gitmeden reddedilir; dispatch() diger 4 platformu
+        skipped_by_policy birakir; sonuc sozluklerinde, denetim JSONL'inde ve
+        logs_social/*.log gunluklerinde ham test numarasi/token YOK.
+      - python gonderim_whatsapp.py --test -> 7/7 (degisiklikten once de
+        sonrakinde de yesil). test_real_social_publisher.py -> 9/9.
+      - Depo taramasi: Meta messages ucunu kuran tek satir
+        gonderim_whatsapp.py:200'dir; arsiv/WHATSAPP_BILDIRIM.py (olmus
+        api.whatsapp.com sablonu) ve DM_AUTO_REPLY.py (Discord) WhatsApp
+        Cloud API gonderimi yapmiyor.
+      - Harness ve tempfile dizini silindi; repo'da yalniz
+        social_media_distribution_agent.py degisti (git status: M),
+        data/*.json ve logs_social test verisiyle kirlenmedi.
+
+  35.12 RUNBOOK - "ARIZ PED" B2B TANITIM: GUVENLI TEST ve TEK ALICI / TEK
+      CANLI TEST AKISI (2026-11-04 eklentisi; gonderim_whatsapp.py 620 satir,
+      _kaydet 387-415, kendine_test_kos 457-555; harita kaydarsa grep -n
+      "def _kaydet\|def kendine_test_kos" gonderim_whatsapp.py ile dogrula)
+
+  KAPSAM: data/whatsapp_sablonlari.json icindeki "ariz_ped_tanitim" kaydi
+  (tr, MARKETING, 3 degisken, govde_taslak opt-out satirlidir) 2026-11-04
+  itibariyla baslangic durumu PENDING'dir. Bu runbook, o kaydin Meta'da
+  onaylatilip TEK bir test alicisina TEK canli mesaj olarak cikis proseduru-
+  dur. Adim atlanirsa kapilar zaten reddeder; asagidaki siralama kanit
+  uretme sirasidir.
+
+  R-A KOD TARAFI GARANTILERI (fail-closed; hepsi calisan kodda, soz degil):
+   a) sablon_onayli_mi (238-255): defterde kayit yok -> sablon_kaydi_yok;
+      durum != APPROVED -> sablon_onaysiz; istek Meta'ya HIC gitmez. PENDING
+      oldugu surece ariz_ped_tanitim ile canli gonderim fiziksel olarak
+      imkansizdir. Kanit (2026-11-04, bu makine): WhatsAppGonderici().
+      sablon_onayli_mi("ariz_ped_tanitim","tr") -> GonderimHatasi
+      sablon_onaysiz "sablon durumu PENDING".
+   b) Cift anahtar (35.3 kapi 6): dry_run=False + TRM_WHATSAPP_GONDERIM_IZNI
+      =ACIK birlikte olmadan tek bayrak disari cikmaz; yoksa zorlanmis_kuru.
+   c) Tek alici (35.3 kapi 1): to liste/tuple/set ise toplu_yasak. Bu runbook
+      boyunca her cagri 1 kisi = 1 mesajdir; liste/toplu tanitim yasak.
+   d) Maskeli PII semasi (387-415, _kaydet): JSONL satiri yalniz izin listesi-
+      den kurulu 15 alandan olusur; mod alani "kuru"/"gercek" disindaysa
+      "kuru"ya cekilir; alan metinlerine sizmis 9-15 hane sayi "***", token
+      izi "[SIR_GIZLENDI]" ile silinir ve maske_uyarisi:true eklenir; yine
+      sizarsa satir ham haliyle ASLA yazilmaz, pii_maske_ihlali uyarisi-
+      na donusturulur. Kanit: --test kontrol 8 (asagida R-B/1).
+
+  R-B ADIMLAR (Windows PowerShell; repo kokunde):
+   1) Cevrimdisi kanit  ->  python gonderim_whatsapp.py --test
+      Beklenen: 8 satir [OK], "8/8 kontrol geçti", exit 0. Ag kaydi YOK.
+   2) Defter kapisi kaniti (gercek deftere karsi)  ->
+      python -c "from gonderim_whatsapp import WhatsAppGonderici,\n GonderimHatasi;\n a=WhatsAppGonderici()\n try: a.sablon_onayli_mi('ariz_ped_tanitim')\n except GonderimHatasi as h: print('RED:',h.kod)"
+      Beklenen: RED: sablon_onaysiz. Bu RED cikmiyorsa DUR - kapı bozulmustur.
+   3) TEK test alicisini opt-in defterine kaydet  ->
+      python gonderim_whatsapp.py --opt-in-ekle 05551112233 --ad "Test Muhatap" --kaynak yazili
+      Defterde yalniz sha256 iz + "555 *** ** **33" maskesi durur; dosya
+      .gitignore'dadir. Alicinin yazili acik onayi olmadan bu adim ATILIR.
+   4) Kuru kosu (PENDING iken bile gate-4'e kadar yerelde calisir)  ->
+      python gonderim_whatsapp.py --to 05551112233 --sablon ariz_ped_tanitim --param "Test Muhatap" --param "Ariz Ped" --param "https://..." --dil tr
+      PENDING surecinde beklenen: ret_kodu sablon_onaysiz + exit 7 ve AGLA
+      SIFIR istek. Kapiden donen red JSONL'e YAZILMAZ (yazilmamasi ariza
+      degil, sozlesmenin parcasidir).
+   5) META ONAYI: Business Manager'da govde_taslak metniyle sablonu
+      olusturup onaylat (tr, MARKETING, {{1}}{{2}}{{3}}). YEREL DEFTERDE
+      durumu YALNIZ canli APPROVED kaydina karsilik geldiginde degistir:
+      "durum": "APPROVED" + "onay_tarihi": "YYYY-AA-GG". Elle/ozel onay
+      sayisi yok; suphe varsa adim 6'ya guven.
+   6) Canli denetim (WHATSAPP_BUSINESS_ACCOUNT_ID istenir)  ->
+      ayni komut + --denetle-sablon
+      Meta canli durumu APPROVED degilse sablon_canli_onaysiz ile red.
+   7) Onay sonrasi kuru kosu  ->  adim 4'un komutu, beklenen: mod:"kuru",
+      ok:true, onizleme'de alici maskelenmis, zorlanmis_kuru:false
+      (izin henuz ACIK degilse zorlanmis_kuru:true gorursen normaldir).
+   8) TEK CANLI TEST: ortamda WHATSAPP_API_TOKEN + WHATSAPP_PHONE_NUMBER_ID
+      dolu VE $env:TRM_WHATSAPP_GONDERIM_IZNI='ACIK' iken adim 4 komutuna
+      --gonder ekle. Disari cikan tek sey: 1 kisi, 1 onayli sablon. Kanit:
+      yanitta mod:"gercek" + ok:true + mesaj_id. Sayaclar yalniz bu ikilide
+      artar (35.4). Izni test sonrasi kapat: $env:TRM_WHATSAPP_GONDERIM_IZNI
+      kaldirilsa yeterli (env dosyalarina yazma).
+   9) LOG DENETIMI  ->
+      Get-Content data/whatsapp_gonderim_kayitlari.jsonl -Tail 1
+      Beklenen: "mod": "gercek", numara_maske maskeli, mesaj_id dolu.
+      Select-String -Path data/whatsapp_gonderim_kayitlari.jsonl -Pattern '\d{9,15}'
+      Beklenen: BOS. Dolmazsa R-A/d devrede; maske_uyarisi/pii_maske_ihlali
+      satirini inceleyene kadar yeni canli test YAPMA. Dosya .gitignore'da;
+      disari yüklenmez, paylasilmaz.
+  10) DUR / GERI AL: sikayet, yanlis kisi veya politika riski gorulen
+      sablon icin defterde "durum": "PAUSED" yaz -> bir sonraki cagri
+      aninda sablon_onaysiz ile durur, kod degisikligi/yeniden baslatma
+      gerekmez. Toplam kapatma icin TRM_WHATSAPP_GONDERIM_IZNI'ni kaldir;
+      alicinin opt-in kaydini de silinebilir (parmak iziyle birlikte gider).
+
+  R-C YASAKLAR (bu runbook'un disinda olan her sey reddedilir):
+   * PENDING/REJECTED/PAUSED ile canli deneme; onaysiz govde_taslak'i
+     serbest metin olarak gonderme girisimi (modul type:"text" desteklemez).
+   * Liste/toplu alici, ayni aliciya tekrar tekrar tanitim (Meta politikasi +
+     toplu_yasak). MarkETING sablonu yalniz bilgilendirme + opt-out satiri
+     tasir; saglik iddiasi ve tiklama/teklif dili eklenmez.
+   * Ham numarayi/baslik/log satirini belgeye, sohbete, commit'e kopyalamak;
+     JSONL ve opt-in dosyalari depoya GIRMEZ. K28: sunucu portunu
+     127.0.0.1 disina acmadan bu akisi calistir.
+
+  DOGRULAMA KANITI (2026-11-04, bu makine): --test 8/8 exit 0; gercek
+  deftere karsi sablon_onayli_mi("ariz_ped_tanitim") -> sablon_onaysiz;
+  durum(): onayli_sablon=0, toplam_sablon_kaydi=1, gercek_gonderim_izni=
+  False; data/whatsapp_gonderim_kayitlari.jsonl henuz olusturulmamis (temiz).
+
+================================================================================
+SON NOT - BU REHBERIN REFERANS SURUMU
+================================================================================
+Rehber, TRM_EKOSISTEM_TICARI_KURESEL_BESLİ_KONTROL_PANELI.html dosyasinin
+212.721 bayt / 4.676 satir lik surumu icin yazildi ve satir numaralari bu
+suruma gore verildi. Bu surum ayni zamanda TRM klasorunun git HEAD
+kaydindadir (commit 4a95cf37 sonrasi).
+2026-10-22 saat 21:18'de klasordeki dosyanin uzerine FARKLI bir panel
+(DUNYA AI ORDUSU USSU // KOMUTA KARARGAHI v5.1, 110.047 bayt / 1.654 satir)
+kaydedilmistir. O surumda bu rehberde anlatilan JARVIS / Ultimate / Volkan
+bloglari YOKTUR. Satir numaralarini kullanimdan once su komutla
+dogrulayin:
+   git -C "C:\\Users\\Habitat\\Desktop\\trm-ekosistem-ticari-kuresel-
+   otomasyon" show HEAD:"TRM_EKOSISTEM_TICARI_KURESEL_BESLI_
+   KONTROL_PANELI.html" | wc -c
+Beklenen deger: 212721.
+Bolum 35 bu kuraldan muafdir: oradaki satir numaralari panele degil,
+2026-11-02 tarihli gonderim_whatsapp.py (581 satir), server.py (547 satir),
+35.10'daki whatsapp_agent_bridge.py (2.826 satir, 2026-11-02 donusum sonrasi)
+ve 35.11'deki social_media_distribution_agent.py (950 satir, ayni gun)
+dosyalarina aittir. Panel HTML'si bu islande hic degismedi.
+Kopru satir numaralari bu donusumden sonra tekrar kaydigi icin 35.10'daki
+haritayi su komutla dogrulayin:
+   grep -n "^def _dispatch_reply\|^def _gonderim_kanali\|^def _gonder" \
+   whatsapp_agent_bridge.py
+Beklenen degerler: 1717, 2629, 2642.
+Dagitim ajanininda ayni kontrol:
+   grep -n "def _post_whatsapp\|^def _wa_maske" social_media_distribution_agent.py
+Beklenen degerler: 91 ve 591.
+
+================================================================================
+REHBER SONU (35 Bolum / A'dan Z'ye)
+================================================================================

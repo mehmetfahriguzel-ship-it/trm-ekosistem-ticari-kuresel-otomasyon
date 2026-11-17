@@ -18,7 +18,7 @@ from urllib.parse import quote
 
 # WhatsApp API ayarları
 WHATSAPP_SETTINGS = {
-    'phone_number': '+905426235116',  # WhatsApp bildirim numarası
+    'phone_number': os.environ.get('TELEGRAM_PHONE', ''),  # WhatsApp bildirim numarası
     'api_url': 'https://api.whatsapp.com/v1/messages',  # WhatsApp Business API
     'token': 'YOUR_WHATSAPP_TOKEN',  # WhatsApp API token
     'webhook_url': 'http://localhost:9004/whatsapp-webhook',  # Webhook URL

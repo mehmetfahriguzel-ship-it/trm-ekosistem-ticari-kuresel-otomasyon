@@ -1,0 +1,28 @@
+{
+  "_aciklama": "Pilot sosyal medya hesap İZİN LİSTESİ. pilot_sosyal_tanitim.py YALNIZCA buradaki kayıtlara paylaşım yapar; komut satırından veya içerikten yeni hesap/hedef üretilemez. Hesap kimliği ve token DOSYADA DURMAZ: yalnızca ortam değişkeni ADI yazılır, değerler ortamdan okunur.",
+  "_kurallar": [
+    "platform yalnızca instagram veya facebook olabilir (kodda sabit sınır)",
+    "etiket benzersiz olmalı; loglarda hesap kimliği yerine yalnızca etiket görünür",
+    "id_env / token_env ortam değişkenleri tanımsızsa hesap atlanır (fail-closed)",
+    "aktif=false kayıt paylaşım dışıdır",
+    "Buraya yalnızca sahibi tarafından test amaçlı YAZILI İZİN verilmiş hesaplar eklenir"
+  ],
+  "hesaplar": [
+    {
+      "etiket": "pilot_hesap_1",
+      "platform": "instagram",
+      "id_env": "PILOT_HESAP_1_ID",
+      "token_env": "PILOT_HESAP_1_TOKEN",
+      "aktif": true,
+      "izin_notu": "Hesap sahibi yazılı test izni (pilot); izin belgesi operatör dosyasında"
+    },
+    {
+      "etiket": "pilot_hesap_2",
+      "platform": "facebook",
+      "id_env": "PILOT_HESAP_2_ID",
+      "token_env": "PILOT_HESAP_2_TOKEN",
+      "aktif": true,
+      "izin_notu": "Hesap sahibi yazılı test izni (pilot); izin belgesi operatör dosyasında"
+    }
+  ]
+}

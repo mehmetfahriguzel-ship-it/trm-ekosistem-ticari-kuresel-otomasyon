@@ -1,0 +1,185 @@
+{
+  "generated_at": "2026-11-08T21:11:08.985705+00:00",
+  "method": "real_public_web_fetch",
+  "note": "Yalnızca gerçekten inen ve PIL ile doğrulanan görseller 'downloaded' işaretlidir. Görseller üçüncü taraf/üretici kaynaklıdır; özgün değildir. Tıbbi iddia içermez.",
+  "target_dir": "data\\gorseller\\ariz_ped_web",
+  "sources": [
+    {
+      "label": "tiens_de_resmi",
+      "page_url": "https://tiens.de/products/personalcare/airiz-active-oxygen-and-negative-ion-sanitary-napkins/",
+      "images": [
+        {
+          "status": "downloaded",
+          "file": "tiens_de_resmi_01.jpg",
+          "image_url": "https://tiens.de/products/personalcare/airiz-active-oxygen-and-negative-ion-sanitary-napkins/preview.jpg",
+          "hostname": "tiens.de",
+          "bytes": 67688,
+          "width": 1244,
+          "height": 622,
+          "format": "jpeg",
+          "sha256": "24cda46578461bfeb1f064ec23c8f0058852fa831d27f14ec788580d85285bed",
+          "source_page": "https://tiens.de/products/personalcare/airiz-active-oxygen-and-negative-ion-sanitary-napkins/"
+        }
+      ],
+      "page_status": "ok",
+      "candidate_count": 1
+    },
+    {
+      "label": "tiens_mx_resmi",
+      "page_url": "https://mx.tiens.com/products/personalcare/airizactiveoxygenandnegativeionsanitarynapkins/",
+      "images": [
+        {
+          "status": "downloaded",
+          "file": "tiens_mx_resmi_01.jpg",
+          "image_url": "https://mx.tiens.com/products/personalcare/airizactiveoxygenandnegativeionsanitarynapkins/preview.jpg",
+          "hostname": "mx.tiens.com",
+          "bytes": 66804,
+          "width": 1244,
+          "height": 622,
+          "format": "jpeg",
+          "sha256": "aec2c9987edaa7a7c2e1d513b011df3cef25a35d20a54ec4659997026698b5d8",
+          "source_page": "https://mx.tiens.com/products/personalcare/airizactiveoxygenandnegativeionsanitarynapkins/"
+        }
+      ],
+      "page_status": "ok",
+      "candidate_count": 1
+    },
+    {
+      "label": "akakce_perakende",
+      "page_url": "https://www.akakce.com/hijyenik-ped/tiens.html",
+      "images": [
+        {
+          "status": "downloaded",
+          "file": "akakce_perakende_01.jpg",
+          "image_url": "https://cdn.akakce.com/x/tiens/tiens-airiz-60-gunluk-30-gunduz-8-gece-6-li-paket-seti.jpg",
+          "hostname": "cdn.akakce.com",
+          "bytes": 33317,
+          "width": 242,
+          "height": 250,
+          "format": "jpeg",
+          "sha256": "e9d77b58efb28dd3ed0c0db25773ce06219e12881df58cad9e7bb2edcde97d92",
+          "source_page": "https://www.akakce.com/hijyenik-ped/tiens.html"
+        },
+        {
+          "status": "downloaded",
+          "file": "akakce_perakende_02.jpg",
+          "image_url": "https://cdn.akakce.com/x/tiens/tiens-airiz-gunduz-kullanim-10-lu-gunluk-ped.jpg",
+          "hostname": "cdn.akakce.com",
+          "bytes": 18382,
+          "width": 250,
+          "height": 241,
+          "format": "jpeg",
+          "sha256": "6131f1912829633aa4701e20aa2d8ebc0f0cf2aec49656ef6d998d63185f8693",
+          "source_page": "https://www.akakce.com/hijyenik-ped/tiens.html"
+        }
+      ],
+      "page_status": "ok",
+      "candidate_count": 2
+    },
+    {
+      "label": "trendyol_perakende",
+      "page_url": "https://www.trendyol.com/tiens-airiz-ped-y-s6857",
+      "images": [
+        {
+          "status": "downloaded",
+          "file": "trendyol_perakende_01.jpg",
+          "image_url": "https://cdn.dsmcdn.com/mnresize/400/-/ty1531/product/media/images/prod/QC/20240908/23/391e740a-5761-34ce-b821-ec7d3c1a2217/1_org_zoom.jpg",
+          "hostname": "cdn.dsmcdn.com",
+          "bytes": 29666,
+          "width": 401,
+          "height": 601,
+          "format": "jpeg",
+          "sha256": "6fa3f68df275b1625664776afc989d3a26409fdd17db729881a377cf00021fe3",
+          "source_page": "https://www.trendyol.com/tiens-airiz-ped-y-s6857"
+        },
+        {
+          "status": "downloaded",
+          "file": "trendyol_perakende_02.jpg",
+          "image_url": "https://cdn.dsmcdn.com/mnresize/400/-/ty1553/product/media/images/ty1553/prod/QC/20240917/18/d184d1c0-b929-3f5c-b51b-501f38ec7e02/1_org_zoom.jpg",
+          "hostname": "cdn.dsmcdn.com",
+          "bytes": 65454,
+          "width": 401,
+          "height": 601,
+          "format": "jpeg",
+          "sha256": "6201e4b05757a5fd31e3e56cc6d368eef48b1e0f821ace10b6b8d64bfceb23f6",
+          "source_page": "https://www.trendyol.com/tiens-airiz-ped-y-s6857"
+        },
+        {
+          "status": "downloaded",
+          "file": "trendyol_perakende_03.jpg",
+          "image_url": "https://cdn.dsmcdn.com/mnresize/400/-/ty1553/product/media/images/ty1553/prod/QC/20240917/21/de7ffab5-1e63-37bc-bf1d-fb7fb15ff169/1_org_zoom.jpg",
+          "hostname": "cdn.dsmcdn.com",
+          "bytes": 19954,
+          "width": 401,
+          "height": 601,
+          "format": "jpeg",
+          "sha256": "481864612b077a1dbd39ae8cceb7b1e0e7ac800d64847ca1eb13517715d8800d",
+          "source_page": "https://www.trendyol.com/tiens-airiz-ped-y-s6857"
+        },
+        {
+          "status": "downloaded",
+          "file": "trendyol_perakende_04.jpg",
+          "image_url": "https://cdn.dsmcdn.com/mnresize/400/-/ty1588/prod/QC/20241020/00/e6d5b1f3-0575-3cd0-82c8-72b7d68cf0d9/1_org_zoom.jpg",
+          "hostname": "cdn.dsmcdn.com",
+          "bytes": 22392,
+          "width": 401,
+          "height": 601,
+          "format": "jpeg",
+          "sha256": "6973e3370583ed1b1ef9d8c4b42975b2c36f76aef33a1a63417f8b815607e28b",
+          "source_page": "https://www.trendyol.com/tiens-airiz-ped-y-s6857"
+        },
+        {
+          "status": "downloaded",
+          "file": "trendyol_perakende_05.jpg",
+          "image_url": "https://cdn.dsmcdn.com/mnresize/400/-/ty1532/product/media/images/prod/QC/20240908/23/c3c3e46f-275f-3274-8481-91f78b096d98/1_org_zoom.jpg",
+          "hostname": "cdn.dsmcdn.com",
+          "bytes": 12866,
+          "width": 401,
+          "height": 601,
+          "format": "jpeg",
+          "sha256": "a28e11697692f90fa075edd9e573bf18e87dc1346ab0b33b417fcafefd0232b0",
+          "source_page": "https://www.trendyol.com/tiens-airiz-ped-y-s6857"
+        },
+        {
+          "status": "downloaded",
+          "file": "trendyol_perakende_06.jpg",
+          "image_url": "https://cdn.dsmcdn.com/mnresize/400/-/ty1531/product/media/images/prod/QC/20240908/23/c67ce44f-d4c6-3916-9b1b-bc916a48e083/1_org_zoom.jpg",
+          "hostname": "cdn.dsmcdn.com",
+          "bytes": 17079,
+          "width": 401,
+          "height": 601,
+          "format": "jpeg",
+          "sha256": "ce692d38c5c09f39a83faae2e6cc53cb2440cd6ff265c768eb6f0cbc9c501c2f",
+          "source_page": "https://www.trendyol.com/tiens-airiz-ped-y-s6857"
+        },
+        {
+          "status": "downloaded",
+          "file": "trendyol_perakende_07.jpg",
+          "image_url": "https://cdn.dsmcdn.com/mnresize/400/-/ty1531/product/media/images/prod/QC/20240908/23/b2b1ca51-a18e-3295-88d4-be34ca903e8c/1_org_zoom.jpg",
+          "hostname": "cdn.dsmcdn.com",
+          "bytes": 12852,
+          "width": 401,
+          "height": 601,
+          "format": "jpeg",
+          "sha256": "6d13309dce78e38ea3401108135bdbbf2027c24e1d86351b2e27229e0030f8c0",
+          "source_page": "https://www.trendyol.com/tiens-airiz-ped-y-s6857"
+        },
+        {
+          "status": "downloaded",
+          "file": "trendyol_perakende_08.jpg",
+          "image_url": "https://cdn.dsmcdn.com/mnresize/400/-/ty1531/product/media/images/prod/QC/20240908/23/317be48e-0198-30ff-848a-85f0ea7534cf/1_org_zoom.jpg",
+          "hostname": "cdn.dsmcdn.com",
+          "bytes": 14913,
+          "width": 401,
+          "height": 601,
+          "format": "jpeg",
+          "sha256": "6e4d77db554d55bbbe0ae495f9e30506919d0118f4b38e3a39b4a16769945dff",
+          "source_page": "https://www.trendyol.com/tiens-airiz-ped-y-s6857"
+        }
+      ],
+      "page_status": "ok",
+      "candidate_count": 121
+    }
+  ],
+  "downloaded_count": 12
+}

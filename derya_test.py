@@ -1,8 +1,10 @@
+import os
+
 import pywhatkit as pwk
 
 def derya_test_mesaji_gonder():
     # Sizin telefon numaranız tanımlandı
-    test_telefonu = "+905426235116"
+    test_telefonu = os.environ.get("TELEGRAM_PHONE", "")
     
     mesaj = (
         "Merhaba Mehmet Fahri Bey! 👋\n\n"

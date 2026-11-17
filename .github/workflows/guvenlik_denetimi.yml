@@ -1,0 +1,65 @@
+# Sosyali-imece deposunun DENETİM hattı: sır kapısı + sıfır-iz temizlik yoklaması.
+#
+# Bu iş KOD ÇALIŞTIRMAZ, YAYIN YAPMAZ, PUSH ETMEZ, SECRET OKUMAZ.
+# İki şey yapar: (1) depoya girmiş mahrem yol/sır literallerini sayar, (2) temizlik
+# ajanının ne bulacağını KURU KOŞUMDA raporlar.
+#
+# Beklenen ilk durum: KIRMIZI. Depoda şu an izlenen hizmet-hesabı JSON'ları, PEM
+# anahtarlar, `.env/` klasörü ve üye arşivleri var; kapı bunları bilerek düşürüyor.
+# Yeşile dönmesi için o yolların depodan çıkarılması (git rm --cached) ve anahtarların
+# DÖNDÜRÜLMESİ (rotate) gerekir — değerleri silmek sızıntıyı geri almaz.
+#
+# Çıkış kodları (guvenlik_kapisi.py): 0 temiz / 2 mahrem yol / 3 sır literali /
+# 4 ikisi birden / 5 liste alınamadı / 6 beklenmeyen hata.
+# iz_temizleme_ajani.py --ci hiçbir dosyayı silmez; yalnız listeler (0 döner).
+
+name: Guvenlik Denetimi (kapı + iz)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '17 3 * * 1'          # pazartesi 03:17 UTC — haftalık sağlık kontrolü
+  workflow_dispatch:
+    inputs:
+      kati:
+        description: 'Kimlik izleri de turu düşürsün (--kati)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read                  # bu işin yazma yetkisi yok; push da yapmıyor
+
+concurrency:
+  group: guvenlik-denetimi
+  cancel-in-progress: true
+
+jobs:
+  denetle:
+    name: İzlenen yolu ve sır literalini denetle
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Python kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      # Kapı değerleri ASLA yazmaz: alan adı + uzunluk + sha256 ön eki yayınlır.
+      - name: Güvenlik kapısı
+        run: python guvenlik_kapisi.py --ci${{ inputs.kati && ' --kati' || '' }}
+
+      # Kuru koşum: hangi üretilebilir artıkların temizlenebilir olduğunu gösterir.
+      - name: Sıfır-iz temizlik yoklaması (silmez)
+        if: always()
+        run: python iz_temizleme_ajani.py --ci
+
+      - name: Testler (ağa çıkmadan)
+        if: always()
+        run: |
+          python test_guvenlik_kapisi.py
+          python test_iz_temizleme_ajani.py

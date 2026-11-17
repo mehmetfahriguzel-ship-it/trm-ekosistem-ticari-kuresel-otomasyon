@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 import os
 import time
 
@@ -20,8 +21,17 @@ class WindsurfEntegrasyonModulu:
         print(f"\n🔄 Windsurf Köprüsü Devrede: '{self.target}' platformuna bağlanılıyor...")
         time.sleep(0.5)
         print(f"🤖 {self.ajan_sayisi} Otonom AI Ajan ve Video Ajanı sisteme entegre ediliyor...")
+        
+        # KRİTİK EKLEME: Üretim Motorunu Sisteme Dahil Et
+        try:
+            from uretim_motoru import UretimMotoru
+            self.uretim_makinesi = UretimMotoru()
+            print("⚙️ Görsel/Video Üretim Motoru Başarıyla Aktif Edildi!")
+        except Exception as e:
+            print(f"⚠️ Üretim Motoru yüklenemedi: {e}")
+            
         time.sleep(0.5)
-        print("🚀 Başarılı! Panel, TRM Ticari Ekosistem otonom ağına ve TRM motoruna bağlandı.")
+        print("🚀 Başarılı! Panel, TRM Ticari Ekosistem otonom ağına ve TRM motoruna tam bağlandı.")
 
     def calistir(self):
         self.ortam_kontrol()

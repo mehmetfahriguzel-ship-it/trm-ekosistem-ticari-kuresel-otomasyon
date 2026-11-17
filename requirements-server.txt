@@ -1,0 +1,25 @@
+# server.py + test_agent.py icin bağımlılıklar (yerel Socket.IO sunucusu).
+#
+# NEDEN AYRI DOSYA? Depodaki requirements.txt Render/Streamlit dağıtımının
+# manifestosudur (512 MB bellek tavanı var). Socket.IO yığını oraya eklenirse
+# web uygulaması çökerken bu masaüstü sunucusu etkilenmez; ayrıca Render bu
+# dosyayı okumadığı için üretim imajı şişmez.
+#
+# Kurulum:  pip install -r requirements-server.txt
+# Çalıştır: python server.py
+#
+# Sürümler, bu makinede kurulmuş ve server.py ile canlı doğrulanmış değerlerdir.
+
+flask==3.0.3
+flask-socketio==5.3.6
+python-socketio==5.10.0
+python-engineio==4.13.5
+simple-websocket==1.1.0        # threading modunda websocket transport'u için gerekli
+requests==2.31.0
+bidict==0.23.1
+
+# NOT: eventlet 0.33.3 kurulu ama KULLANILMIYOR. server.py async_mode="threading"
+# ile açılıyor; eventlet/gevent monkey-patching'i Windows'ta ve bu ölçekte
+# gereksiz risk. Aşağıdaki satır bilerek yorumlu — eventlet istenirse sunucuyu
+# async_mode="eventlet" ile çalıştırmak gerekir.
+# eventlet==0.33.3

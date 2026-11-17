@@ -1,0 +1,55 @@
+{
+  "general": {
+    "name": "jarvis_local",
+    "version": "1.0.0",
+    "language": "tr",
+    "project_name": "auto",
+    "log_level": "INFO",
+    "history_file": "jarvis_local/logs/komut_gecmisi.jsonl"
+  },
+  "voice": {
+    "enabled": true,
+    "language": "tr-TR",
+    "tts_engine": "pyttsx3",
+    "fallback": "print",
+    "tts_voice": "default",
+    "tts_rate": 175,
+    "tts_volume": 0.9,
+    "wake_word": "jarvis",
+    "speaking_prefix": ""
+  },
+  "personality": {
+    "assistant_name": "jarvis",
+    "address_user_as": "efendim",
+    "greeting_short": "Göreve hazırım.",
+    "unknown_reply": "Bunu tam olarak anlayamadım. 'yardim' yazarak kullanabilecegin komutlari gorebilirsin."
+  },
+  "bridge": {
+    "enabled": true,
+    "max_results": 40,
+    "max_depth": 3,
+    "script_extensions": [".py"],
+    "database_extensions": [".db", ".sqlite", ".sqlite3"],
+    "data_extensions": [".json", ".csv", ".xlsx", ".xls", ".toml", ".yaml", ".yml"],
+    "skip_dirs": [
+      ".git", ".aider.tags.cache.v4", ".deps_v5", ".vendor", ".venv", "__pycache__",
+      "venv", "env", "node_modules", "site-packages", "logs", "arsiv", "archive",
+      ".idea", ".vscode", "build", "dist", "JARVIS-V2", "jarvis_local"
+    ],
+    "deny_name_patterns": [
+      "\\.env", "secret", "credential", "api_?keys?", "drive-key", "service_account",
+      "service-account", "oauth", "password", "parola", "sifre", "\\.(?:pem|key|p12|pfx|kdbx)$",
+      "id_rsa", "token"
+    ],
+    "subprocess_timeout_seconds": 120,
+    "max_output_chars": 4000,
+    "database_row_counts": true,
+    "database_table_limit": 40
+  },
+  "safety": {
+    "dry_run_by_default": true,
+    "require_explicit_execute_flag": true,
+    "allow_system_power_commands": false,
+    "confirm_destructive_names": true
+  }
+}

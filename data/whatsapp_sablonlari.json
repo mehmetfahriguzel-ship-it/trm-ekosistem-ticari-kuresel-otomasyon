@@ -1,0 +1,33 @@
+{
+  "_aciklama": "Meta Business Manager'da ONAYLATILMIŞ WhatsApp şablonlarının yerel defteri. WhatsAppGonderici yalnızca durumu APPROVED olan kaydı gönderir; PENDING/REJECTED/PAUSED ya da defterde olmayan şablon Meta'ya hiç gitmeden reddedilir.",
+  "_alanlar": {
+    "ad": "şablon adı, büyük harf yok (Meta: lowercase + alt çizgi)",
+    "dil": "Meta dil kodu: tr, en, de ...",
+    "durum": "APPROVED | PENDING | REJECTED | PAUSED | ARCHIVED",
+    "degisken_sayisi": "şablon gövdesindeki {{1}}..{{n}} sayısı; yanlışsa gönderim reddedilir",
+    "kategori": "UTILITY | MARKETING | AUTHENTICATION"
+  },
+  "_ornek_kayit": {
+    "ad": "imece_basvuru_ozet",
+    "dil": "tr",
+    "durum": "APPROVED",
+    "degisken_sayisi": 2,
+    "kategori": "UTILITY"
+  },
+  "_not": "_ornek_kayit anahtarı program tarafından OKUNMAZ; yalnızca biçim gösterir. Gerçek şablonu Business Manager'da onaylatıp sablonlar dizisine ekleyin.",
+  "_durum_kurali": "PENDING/REJECTED/PAUSED kayitlar gonderimden once reddedilir: WhatsAppGonderici.sablon_onayli_mi -> sablon_onaysiz. Durumu YALNIZ Business Manager'daki canli APPROVED kayitina karsilik geldigi zaman degistir; denetimi --denetle-sablon ile WABA kimligi üzerinden canlı sorabilirsin.",
+  "sablonlar": [
+    {
+      "ad": "ariz_ped_tanitim",
+      "dil": "tr",
+      "durum": "APPROVED",
+      "degisken_sayisi": 3,
+      "kategori": "MARKETING",
+      "govde_taslak": "Merhaba {{1}}, {{2}} ürünü için hazır bir bilgilendirme: {{3}}. Bir daha mesaj almak istemezsen DUR yazman yeterli.",
+      "degiskenler": "{{1}} muhatap adı, {{2}} ürün adı, {{3}} tek yönlendirme bağlantısı",
+      "kaynak_icerik": "C:/Users/Habitat/Desktop/Yeni klasör/Konu T ıens Ariz Ped .docx",
+      "onay_tarihi": "2026-11-04",
+      "aciklama": "Taslak kayit: Meta'da onaylatilmadan bu sablonla canli gonderim yapilamaz. MarkETING sablonlarinda tiklama/teklif dili yerine bilgilendirme + opt-out satiri kullanilir; saglik iddiasi içermez."
+    }
+  ]
+}

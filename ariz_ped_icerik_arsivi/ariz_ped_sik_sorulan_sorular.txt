@@ -1,0 +1,86 @@
+ARIZ PED — SIK SORULAN SORULAR (SSS)
+Kanal: trendurunlermarket.com ürün sayfası, e-ticaret, müşteri destek
+Dil: Türkçe | Kodlama: UTF-8
+
+NOT: Yanıtlar konfor, kullanım ve genel hijyen bilgisi üzerine kuruludur; tıbbi
+tavsiye veya tedavi iddiası içermez. Köşeli parantezli alanlar ([PAKET_ADEDI],
+[KARGO_SURESI], [IADE_KOSULU] vb.) gerçek işletme verisiyle doldurulmalıdır;
+bu değerler uydurulmamıştır.
+
+----------------------------------------------------------------
+S1. Ariz Ped nedir?
+C: Ariz Ped; yumuşak, nefes alan ve ince tasarımıyla gün boyu ferahlık ve konfor
+hissi sunmayı hedefleyen bir günlük hijyen pedidir. Cilt dostu temas yüzeyi ve
+göze çarpmayan formuyla günlük rutininize eşlik eder.
+
+S2. Hangi malzemelerden üretiliyor?
+C: Malzeme bileşimi ürün etiketinde belirtilir. Güncel ve doğru bilgi için
+[ MALZEME_BILESIMI ] alanını ürün ambalajından/etiketinden paylaşın. Alerjiniz
+varsa içeriği kontrol etmeniz önerilir.
+
+S3. Hassas cilt için uygun mu?
+C: Yumuşak ve cilt dostu bir temas yüzeyiyle tasarlanmıştır. Yine de her cilt
+farklıdır; ilk kullanımda cildinizi gözlemleyin. Kızarıklık, kaşıntı veya tahriş
+olursa kullanımı durdurun ve bir sağlık uzmanına danışın.
+
+S4. Pedi ne sıklıkla değiştirmeliyim?
+C: Konfor ve hijyen için genellikle 4-6 saatte bir; yoğunluğa göre daha sık
+değiştirmeniz önerilir. Düzenli değişim, ferahlık hissinin korunmasına yardımcı olur.
+
+S5. Gün boyu sızdırma yapar mı?
+C: Güvenli sabitleme ve emici yapı günlük kullanım için tasarlanmıştır. Emicilik
+seviyesi ([EMICILIK_SEVIYESI]) ve yoğunluk gününe göre değişebileceğinden, pedi
+yeterli sıklıkta değiştirmek en iyi deneyimi sağlar.
+
+S6. Gece kullanımı için uygun mu?
+C: Günlük konfor için tasarlanmıştır. Gece/yoğun gün için uygun boyut ve emicilik
+seçeneklerini [BOYUTLAR] bilgisinden kontrol edin; geceye özel ürün gerekiyorsa
+ona yönelik seçenekleri değerlendirin.
+
+S7. Parfüm veya koku içeriyor mu?
+C: Koku/parfüm bilgisi ürün etiketine göre değişir. Hassas ciltler için parfümsüz
+seçenekler genellikle daha naziktir. Kesin bilgi için [PARFUM_DURUMU] alanını
+ürün etiketinden doğrulayın.
+
+S8. Kıyafet altında belli olur mu?
+C: İnce ve göze çarpmayan (discreet) tasarımı sayesinde kıyafet altında mümkün
+olduğunca belli olmadan kullanılır.
+
+S9. Nasıl kullanılır ve nasıl atılır?
+C: Pedi iç çamaşırına yapışkan bantla sabitleyin ve düzenli aralıklarla değiştirin.
+Kullanılmış pedi tuvalete atmayın; kağıda sararak çöp kutusuna atın. Hijyen için
+değiştirme öncesi/sonrası ellerinizi yıkayın.
+
+S10. Bu ürün tıbbi bir tedavi sağlar mı?
+C: Hayır. Ariz Ped bir hijyen/konfor ürünüdür; hastalık önleme veya tedavi iddiası
+yoktur. Geçmeyen kaşıntı, alışılmadık akıntı/koku veya ağrı gibi durumlarda bir
+sağlık uzmanına başvurun.
+
+S11. Bir pakette kaç adet var?
+C: Paket adedi: [PAKET_ADEDI]. (Bu değeri gerçek ürün bilgisiyle doldurun.)
+
+S12. Nereden satın alabilirim?
+C: trendurunlermarket.com üzerinden ve [DIGER_KANALLAR] üzerinden sipariş
+verebilirsiniz. Ürün sayfasındaki "Sepete Ekle" adımını izleyin.
+
+S13. Kargo ne kadar sürede ulaşır?
+C: Tahmini teslimat: [KARGO_SURESI]. Sipariş sonrası takip numarası paylaşılır.
+Kesin süre, teslimat adresine ve kargo yoğunluğuna göre değişebilir.
+
+S14. İade ve değişim koşulları nelerdir?
+C: Hijyen ürünü olduğu için iade koşulları ambalaj açılmamış ürünlerle sınırlı
+olabilir. Güncel koşullar: [IADE_KOSULU]. Sorunuz için müşteri desteğimize yazın.
+
+S15. Hamilelik veya doğum sonrası dönemde kullanabilir miyim?
+C: Bu dönemlerde ihtiyaçlar değişebilir. Kullanım uygunluğu için doktorunuza veya
+ebenize danışmanız en doğrusudur; bu yazı tıbbi tavsiye yerine geçmez.
+
+S16. Siparişimde sorun var, kime ulaşmalıyım?
+C: Müşteri destek: [DESTEK_EPOSTA] / [DESTEK_TELEFON]. Sipariş numaranızla birlikte
+yazarsanız daha hızlı yardımcı oluruz.
+
+----------------------------------------------------------------
+DESTEK İÇİN HIZLI YANIT ŞABLONLARI
+- Kargo: "Siparişiniz [KARGO_SURESI] içinde teslim edilir; takip no: [TAKIP_NO]."
+- İade: "Hijyen ürünü iade koşulları: [IADE_KOSULU]. Ambalaj açılmamışsa işlem başlatabiliriz."
+- Cilt hassasiyeti: "Kızarıklık/kaşıntı olursa kullanımı durdurup bir sağlık uzmanına danışın."

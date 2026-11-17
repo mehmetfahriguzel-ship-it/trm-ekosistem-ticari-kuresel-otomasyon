@@ -1,0 +1,10 @@
+WhatsApp GÖNDERİM KİLİDİ — 2026-11-06
+Bu dosya varken ekosistemdeki hiçbir WhatsApp gönderimi yapılamaz:
+  * gonderim_whatsapp.py -> gonder() kapısı 'whatsapp_devre_disi' ile reddeder
+    (whatsapp_agent_bridge, social_media_distribution_agent, server dahil tüm
+    Cloud API çağıranları bu kapıdan geçer).
+  * whatsapp_canli.py -> pywhatkit gönderimi kilit kontrolüyle engellenir.
+Karar: TRM Sosyal Medya Pilot Entegrasyonu kapsamında WhatsApp tamamen devre
+dışı; tanıtım yalnızca izinli pilot sosyal medya hesaplarından yapılır.
+Kilidi kaldırmak için bu dosyayı silmek yetmez: operatör kararı ve yeni bir
+onaylı test protokolü gerekir.

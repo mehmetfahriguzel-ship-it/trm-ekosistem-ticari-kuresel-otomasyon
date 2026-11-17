@@ -1,0 +1,9 @@
+{
+  "id": "043",
+  "gorev": "Görev: trm-ekosistem-ticari-kuresel-otomasyon projesi kapsamında, kullanıcının sahip olduğu 6 adet sosyal medya hesabının (Instagram, Facebook ve diğer platformlar) Metricool entegrasyonu otomatize edilecek ve bağlantı durumları doğrulanacaktır.\n\nGereksinimler:\n\nMetricool resmi API anahtarları (API_KEY) ve kullanıcı kimlik bilgileri çevre değişkenleri (environment variables) veya güvenli yapılandırma dosyaları üzerinden sisteme tanıtılacaktır.\n\n6 sosyal medya hesabının Metricool paneli üzerindeki bağlantı ID'leri ve yetkilendirme (token) durumları bir kontrol betiği (metricool_hesap_kontrol.py) ile sorgulanacak ve konsola raporlanacaktır.\n\nBağlantısı kopmuş veya yetkisi düşmüş hesaplar için otomatik yeniden yetkilendirme (re-auth) tetikleyicisi veya yönlendirme protokolü hazırlanacaktır.\n\nİşlem sonunda data/metricool_hesap_durumlari.json dosyasına 6 hesabın da anlık senkronizasyon ve \"connected\" durumu kaydedilecektir.",
+  "model": "DeepSeek V3",
+  "tags": [],
+  "note": "",
+  "durum": "işleniyor",
+  "tarih": "2026-11-07T13:21:10.123Z"
+}

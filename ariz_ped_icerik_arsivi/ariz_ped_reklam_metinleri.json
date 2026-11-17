@@ -1,0 +1,94 @@
+{
+  "urun": "Ariz Ped",
+  "kanallar": ["Instagram", "Facebook"],
+  "dil": "tr",
+  "uyum_notu": "Metinler konfor, yumuşaklık, nefes alabilirlik ve ferahlık hissi üzerine kuruludur; kanıtlanmamış tıbbi/sağlık iddiası içermez. Köşeli parantezli alanları gerçek ürün verisiyle doldurun.",
+  "hedef_kitleler": {
+    "dogal_yasam_sevenler": {
+      "etiket": "Doğal yaşam sevenler",
+      "icgoru": "Sadelik, doğallık ve cilde nazik yaklaşım arayanlar.",
+      "varyasyonlar": [
+        {
+          "birincil_metin": "🌿 Doğallıktan ilham alan konfor: Ariz Ped, yumuşak ve cilt dostu yüzeyiyle gün boyu ferahlık hissi sunar. Kendinize nazik davranın.",
+          "baslik": "Doğallıktan İlham Alan Konfor",
+          "aciklama": "Yumuşak, nefes alan, cilt dostu tasarım.",
+          "cta": "Şimdi Keşfet",
+          "hashtags": ["#ArizPed", "#DoğalYaşam", "#CiltDostu", "#Ferahlık"]
+        },
+        {
+          "birincil_metin": "🌸 Sade ve nazik bir dokunuş. Ariz Ped'in nefes alan yapısıyla günün her anında kendinizi iyi hissedin.",
+          "baslik": "Cildinize Nazik, Gününüze Ferah",
+          "aciklama": "Gün boyu konfor ve ferahlık hissi.",
+          "cta": "Alışverişe Başla",
+          "hashtags": ["#ArizPed", "#DoğalBakım", "#GünBoyuFerahlık"]
+        },
+        {
+          "birincil_metin": "✨ Doğallığı sevenler için tasarlandı: ince, yumuşak ve göze çarpmayan Ariz Ped ile konforu sadeleştirin. 🌿",
+          "baslik": "Sade Konfor, Doğal His",
+          "aciklama": "İnce ve discreet tasarım.",
+          "cta": "Detaylı Bilgi",
+          "hashtags": ["#ArizPed", "#SadeYaşam", "#CiltDostuKonfor"]
+        }
+      ]
+    },
+    "konfor_arayanlar": {
+      "etiket": "Konfor arayanlar",
+      "icgoru": "Gün boyu rahatlık, kuruluk ve yumuşaklık isteyenler.",
+      "varyasyonlar": [
+        {
+          "birincil_metin": "✨ Gün boyu konfor bir lüks değil. Ariz Ped'in yumuşak yüzeyi ve nefes alan yapısıyla her an rahat hissedin. 🌸",
+          "baslik": "Gün Boyu Yumuşak Konfor",
+          "aciklama": "Nefes alan, ferahlık hissi veren yapı.",
+          "cta": "Şimdi Dene",
+          "hashtags": ["#ArizPed", "#GünBoyuKonfor", "#Ferahlık"]
+        },
+        {
+          "birincil_metin": "🌸 Hassas cildiniz için nazik bir seçim: Ariz Ped yumuşak temas yüzeyiyle tahriş hissini azaltmaya yardımcı olur.",
+          "baslik": "Hassas Cilde Nazik Dokunuş",
+          "aciklama": "Yumuşak, cilt dostu yüzey.",
+          "cta": "Keşfet",
+          "hashtags": ["#ArizPed", "#CiltDostu", "#Konfor"]
+        },
+        {
+          "birincil_metin": "💫 İnce ama güvenilir. Ariz Ped gün boyu yerinde kalır, hareket özgürlüğünüzü kısıtlamaz. Konforu hissedin. ✨",
+          "baslik": "İnce Tasarım, Güvenli Sabitleme",
+          "aciklama": "Kayma hissini azaltan yapışkan bant.",
+          "cta": "Alışverişe Başla",
+          "hashtags": ["#ArizPed", "#İnceTasarım", "#GünlükKonfor"]
+        }
+      ]
+    },
+    "genc_profesyoneller": {
+      "etiket": "Genç profesyoneller",
+      "icgoru": "Yoğun tempoda pratik, discreet ve güvenilir çözüm arayanlar.",
+      "varyasyonlar": [
+        {
+          "birincil_metin": "✨ Toplantıdan spora, günün temposuna ayak uydurun. Ariz Ped ince ve göze çarpmayan tasarımıyla işinizi kolaylaştırır. 🌿",
+          "baslik": "Yoğun Tempoya Uyumlu Konfor",
+          "aciklama": "Discreet, ince ve pratik.",
+          "cta": "Şimdi Keşfet",
+          "hashtags": ["#ArizPed", "#GençProfesyonel", "#GünlükKonfor"]
+        },
+        {
+          "birincil_metin": "🌿 Çantanıza atın, gün boyu rahat edin. Tekli paketlenen Ariz Ped hijyenik ve taşınabilir — her anınızda yanınızda.",
+          "baslik": "Pratik, Hijyenik, Taşınabilir",
+          "aciklama": "Tekli paketleme ile kolay taşıma.",
+          "cta": "Detaylı Bilgi",
+          "hashtags": ["#ArizPed", "#PratikBakım", "#Ferahlık"]
+        },
+        {
+          "birincil_metin": "💫 Kendinize ayırdığınız küçük konforler büyük fark yaratır. Ariz Ped ile gününüzü güvenle planlayın. ✨",
+          "baslik": "Gününüzü Güvenle Planlayın",
+          "aciklama": "Gün boyu ferahlık ve konfor hissi.",
+          "cta": "Alışverişe Başla",
+          "hashtags": ["#ArizPed", "#KendineİyiBak", "#Konfor"]
+        }
+      ]
+    }
+  },
+  "test_onerileri": {
+    "ab_test": "Her hedef kitle için birincil_metin ve baslik kombinasyonlarını A/B test edin.",
+    "gorsel_eslesme": "ariz_ped_gorsel_gercek.png (kare) ve ariz_ped_video_gercek.mp4 (Reels/Story) ile eşleştirin.",
+    "cta_notu": "CTA'yı kampanya hedefine göre (trafik/dönüşüm) seçin."
+  }
+}

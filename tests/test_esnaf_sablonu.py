@@ -6,7 +6,13 @@ from pathlib import Path
 os.environ.setdefault("WHATSAPP_OTOMATIK_BASLAT", "0")
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from esnaf_sablonu import SABLON, SablonHatasi, esnaf_tanitim_metni
+from esnaf_sablonu import (
+    SABLON,
+    SAHA_SABLON,
+    SablonHatasi,
+    esnaf_tanitim_metni,
+    saha_mesaji,
+)
 
 BEKLENEN = (
     "Sayın Ahmet Yılmaz Hanım veya bey\n"
@@ -24,6 +30,19 @@ BEKLENEN = (
     "Uygun olduğunuzda dükkanınıza bir çayınızı içmeye gelelim mi?\n"
     "Bu mesajları almak istemiyorsanız yanıt olarak 'DUR' yazmanız yeterli: "
     "numaranız kalıcı olarak listemizden çıkar ve bir daha yazmayız."
+)
+
+
+BEKLENEN_SAHA = (
+    "Merhabalar Zeytin Cafe, iyi günler dilerim! 👋\n\n"
+    "Ben Derya. Kuşadası'ndaki potansiyel müşteri kitlesini doğrudan "
+    "işletmenize yönlendiren TRM Akıllı Refah sisteminden yazıyorum.\n\n"
+    "Sistemdeki kaydınız tamamlandı ve size özel Akıllı Onay Kodunuz "
+    "oluşturuldu: *TRM-4412*\n"
+    "Üstelik ilk 5 müşteride sizden %0 komisyon alıyoruz, sistemi tamamen "
+    "ücretsiz test edebilirsiniz.\n\n"
+    "Merak ettiğiniz bir detay olursa her zaman buradan yazabilirsiniz, "
+    "bol kazançlar dilerim! 😊"
 )
 
 
@@ -77,6 +96,44 @@ class EsnafSablonuTestleri(unittest.TestCase):
 
     def test_yer_tutucu_kalintisi_yok(self):
         self.assertNotIn("[", esnaf_tanitim_metni("X", "Y", "Z"))
+
+
+class SahaSablonuTestleri(unittest.TestCase):
+    """Onaylı Derya saha metni: kodu olmayan esnafa mesaj üretilmez."""
+
+    def test_saha_metni_birebir_onayli_kalip(self):
+        self.assertEqual(saha_mesaji("Zeytin Cafe", "TRM-4412"), BEKLENEN_SAHA)
+
+    def test_kalip_onayli_metnin_aynisi(self):
+        # Şablon satır sayısı ve emojileriyle onaylı hâlini korumalı.
+        self.assertEqual(len(SAHA_SABLON.splitlines()), len(BEKLENEN_SAHA.splitlines()))
+        for sembol in ("👋", "😊"):
+            self.assertIn(sembol, saha_mesaji("X", "TRM-1"))
+
+    def test_kod_bos_ise_metin_hic_uretilmez(self):
+        for kod in ("", None, "   "):
+            with self.subTest(kod=kod):
+                with self.assertRaises(SablonHatasi) as hata:
+                    saha_mesaji("Zeytin Cafe", kod)
+                self.assertIn("kod", hata.exception.eksikler)
+
+    def test_isletme_adi_bos_ise_metin_hic_uretilmez(self):
+        for isletme in ("", None, " \n "):
+            with self.subTest(isletme=isletme):
+                with self.assertRaises(SablonHatasi) as hata:
+                    saha_mesaji(isletme, "TRM-4412")
+                self.assertIn("isletme", hata.exception.eksikler)
+
+    def test_bosluklar_toparlanir_kod_yildizla_gorunur(self):
+        metin = saha_mesaji("  Süper   Market  ", " TRM-9 ")
+        self.assertIn("Merhabalar Süper Market, iyi günler", metin)
+        self.assertIn("*TRM-9*", metin)
+
+    def test_yer_tutucu_kalintisi_yok(self):
+        metin = saha_mesaji("X", "TRM-1")
+        self.assertNotIn("{", metin)
+        self.assertNotIn("}", metin)
+        self.assertEqual(metin.count("{kod}"), 0)
 
 
 class HedefSohbetKapisiTestleri(unittest.TestCase):
@@ -192,11 +249,16 @@ class TeslimatKaydiTestleri(unittest.TestCase):
         conn = sqlite3.connect(self.yol)
         conn.execute(
             "CREATE TABLE esnaflar (id INTEGER PRIMARY KEY, isletme TEXT,"
-            " telefon TEXT, adres TEXT, yetkili TEXT)"
+            " telefon TEXT, adres TEXT, yetkili TEXT, kod TEXT, kaynak TEXT)"
         )
         conn.execute(
             "INSERT INTO esnaflar VALUES (7, 'Zeytin Cafe', '905370000000',"
-            " 'Kuşadası', 'Ayşe')"
+            " 'Kuşadası', 'Ayşe', 'TRM-4412', 'liste:esnaf.csv#3')"
+        )
+        # Kodu olmayan kayıt: saha kolu bunu göndermemeli.
+        conn.execute(
+            "INSERT INTO esnaflar VALUES (8, 'Kodsuz Cafe', '905370000008',"
+            " 'Kuşadası', 'Fatma', '', NULL)"
         )
         conn.commit()
         conn.close()
@@ -235,6 +297,21 @@ class TeslimatKaydiTestleri(unittest.TestCase):
         self.assertEqual((kod, govde["status"]), (200, "basarili"))
         self.assertEqual(self._kayitlar(), [("DERYA", govde["metin"])])
 
+    def test_saha_kolu_onayli_metni_gonderir(self):
+        self.gonderim_mock.return_value = True
+        govde, kod = self.servis._esnaf_tanitimi_gonder(7, sablon="saha")
+        self.assertEqual((kod, govde["status"]), (200, "basarili"))
+        self.assertEqual(govde["metin"], BEKLENEN_SAHA)
+        self.assertEqual(self._kayitlar(), [("DERYA", BEKLENEN_SAHA)])
+
+    def test_saha_kolu_kodu_olmayan_kaydi_hic_gondermez(self):
+        self.gonderim_mock.return_value = True
+        govde, kod = self.servis._esnaf_tanitimi_gonder(8, sablon="saha")
+        self.assertEqual((kod, govde["status"]), (400, "hata"))
+        self.assertIn("kod", govde["eksikler"])
+        self.gonderim_mock.assert_not_called()
+        self.assertEqual(self._kayitlar(), [])
+
     def _serbest_yanit(self, teslim):
         from unittest import mock
         self.gonderim_mock.return_value = teslim
@@ -268,6 +345,11 @@ class GonderimYoluSablonTestleri(unittest.TestCase):
         import api_server_2 as servis
         self.servis = servis
         self.kaynak = Path(servis.__file__).read_text(encoding="utf-8")
+
+    def test_motor_koprusu_onayli_saha_metnini_kullanir(self):
+        # Otonom motor ikinci bir metin üretmez: mevcut gönderim hattının
+        # saha koluna bağlanır (kod + işletme boşsa şablon kilidi patlar).
+        self.assertIn('_esnaf_tanitimi_gonder(esnaf_id, sablon="saha")', self.kaynak)
 
     def test_keys_chord_yok(self):
         # Selenium 4.47'de Keys.chord yok: AttributeError gönderimi sessizce bozar.

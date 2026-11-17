@@ -1,0 +1,125 @@
+TRM EKOSİSTEMİ İŞLETME VE TÜKETİCİ OTOMASYONU:
+İşletmelere Otomatik Müşteri Akışı Sağlama ve Oto-Kontrol Sistem Rehberi
+
+--------------------------------------------------------------------------------
+1. SISTEMIN AMACI VE TEMEL MİSYONU
+--------------------------------------------------------------------------------
+TRM (Aydın İli) Ticari Küresel Otomasyon Ekosistemi, bölgesel ölçekteki işletmelerin (esnaf, KOBİ, yerel markalar ve hizmet sağlayıcıları) dijital alanda görünürlüğünü artırmak ve doğrudan tüketici kitleye ulaşmalarını sağlamak amacıyla geliştirilmiş otonom bir yayın ve pazarlama altyapısıdır.
+
+Sistemin ana amacı, manuel (insan eliyle) yapılan sosyal medya yönetimi, kampanya duyurusu ve müşteri takibi süreçlerini ortadan kaldırarak; doğru teklifi, doğru zamanda, doğru tüketici kitlesine otomatik olarak ulaştırmaktır.
+
+--------------------------------------------------------------------------------
+2. İŞLETMELERE OTOMATİK MÜŞTERİ (TÜKETİCİ) AKIŞI NASIL SAĞLANIR?
+--------------------------------------------------------------------------------
+Sistem, işletmelerin kapısından içeri gerçek müşteri sokmak ve e-ticaret/hizmet satışlarını artırmak için 4 kademeli otonom bir huni (funnel) mekanizmasıyla çalışır:
+
+A. Bölgesel Fırsat ve Trend İçeriklerinin Oluşturulması:
+   - Sistem, Aydın ili ve çevresindeki tüketicilerin anlık arama, talep ve ilgi odağı olduğu konuları analiz eder.
+   - İşletmenin sunduğu ürün, hizmet veya indirim kampanyalarını tüketicinin dikkatini çekecek çekici duyuru formatlarına dönüştürür.
+
+B. Çoklu Kanal Yayılımı (Multi-Channel Distribution):
+   - Hazırlanan içerikler eş zamanlı olarak Telegram kanalları, WhatsApp topluluk hatları ve entegre sosyal medya mecralarına otomatik pompalanır.
+   - Bölgesel etiketleme ve hedef kitle odaklı dağıtım sayesinde doğrudan hedef bölgedeki tüketicilere ulaşılır.
+
+C. Eyleme Çağrı (Call-to-Action) ve Müşteri Yönlendirmesi:
+   - Paylaşılan her mesaj ve içerik içerisinde tüketiciyi doğrudan işletmenin fiziksel adresine, telefon hattına veya dijital mağaza sayfasına yönlendiren özel bağlantılar ve kupon kodları yer alır.
+   - Tüketici sadece içeriği görmekle kalmaz, doğrudan işletmeyle iletişime geçmeye teşvik edilir.
+
+--------------------------------------------------------------------------------
+3. WHATSAPP VE TELEGRAM ÜZERİNDEN MÜŞTERİ ETKİLEŞİMİ
+--------------------------------------------------------------------------------
+- Telegram Hattı:
+  Anlık kampanya, günlük fırsat ve toplu duyuruların geniş tüketici kitlelerine saniyeler içinde ulaştırıldığı ana yayın kanalıdır. Bot altyapısı üzerinden yüksek erişim oranları sağlanır.
+
+- WhatsApp Akışı ve Ajan Köprüsü:
+  Müşterinin en aktif olduğu kişisel mesajlaşma ortamında varlık gösterir. İşletmenin sunduğu teklifler, WhatsApp toplulukları ve özel mesajlaşma ajanı (whatsapp_agent_bridge) aracılığıyla tüketicinin ekranına düşer. Tüketicinin hızlı yanıt vermesi ve işletmeye doğrudan dönüş yapması kolaylaştırılır.
+
+--------------------------------------------------------------------------------
+4. OTO-KONTROL SİSTEMİ VE YÖNETİMİ
+--------------------------------------------------------------------------------
+Sistemin yönetimi ve denetimi karmaşık teknik süreçler gerektirmez. Sistem kendi kendini kontrol eden üç temel güvenlik ve yönetim katmanına sahiptir:
+
+A. Tek Komutla Durum Denetimi:
+   Sistemin aktiflik durumu, kayıtlı kimlik doğrulamaları ve hangi modda çalıştığı terminal üzerinden tek bir sorgu ile anında raporlanır:
+   Komut: python trm_live_config.py
+
+B. Fail-Closed (Güvenli Kapanma) Koruması:
+   Herhangi bir bağlantı kopukluğunda, hatalı veri girişinde veya API aksaklığında sistem otomatik olarak kendini "simulate" (güvenli simülasyon) moduna çeker. Bu sayede hatalı veya spama düşecek mesajların dışarı gitmesi engellenir.
+
+C. Canlı Yayın Anahtarlama:
+   Sistemin tamamen canlıya geçip müşterilere mesaj pompalaması için kontrol anahtarı kullanıcıdadır. 
+   Canlı Gönderim Komutu: python real_social_publisher.py --dogrulama-gonderi --live
+
+--------------------------------------------------------------------------------
+5. SİSTEMİN ÇALIŞMASI SONUCUNDA NET OLARAK NE BEKLENMEKTEDİR? (SONUÇLAR)
+--------------------------------------------------------------------------------
+Bu sistem tam kapasite ve canlı modda çalıştığında işletme ve ekosistem bazında şu somut sonuçlar elde edilir:
+
+1. Sürekli ve Düzenli Müşteri Trafiği:
+   İşletmelerin duyuruları ve fırsatları insan müdahalesi olmadan düzenli aralıklarla tüketiciye ulaştığı için işletmelere sürekli bir müşteri dönüşü sağlanır.
+
+2. Sıfır Operasyonel Zaman Kaybı:
+   Sosyal medya paylaşımı, içerik hazırlama ve mesaj dağıtımı otomatize edildiği için işletme sahipleri ve yöneticiler zamanlarını operasyona değil, gelen müşteriye hizmet vermeye ayırır.
+
+3. Yüksek Dönüşüm ve Satış Artışı:
+   Doğrudan bölgedeki tüketiciye ve ilgi alanına göre hedefli mesaj atıldığı için geleneksel reklamlara kıyasla çok daha yüksek oranlı bir satış dönüşümü elde edilir.
+
+4. Ölçülebilir ve Denetlenebilir İşletim:
+   Kullanıcı, hangi mesajın ne zaman gittiğini, sistemin aktiflik durumunu ve kaç kişiye ulaşıldığını sistem logları ve kontrol komutları ile %100 şeffaflıkla takip edebilir.
+
+
+
+
+TRM EKOSİSTEMİ TAM OTONOM MÜŞTERİ VE FİRMA KAÇAK TAKİP VE KONTROL SİSTEMİ
+
+1. Sistemin Tanımı ve Amacı
+TRM Ekosistemi Kaçak Takip ve Kontrol Sistemi; platforma giren tüketicilerin (müşterilerin) ve sisteme dahil edilen firmaların (esnaf/işletmelerin) sistem dışına kaçmasını, kayıt dışı alışveriş yapmasını, pasifleşmesini ve platform kurallarını ihlal etmesini 7/24 esasıyla takip eden, tespit eden ve otomatik olarak önleyen otonom denetim kalkanıdır.
+
+Sistemin ana amacı; ekosistem içerisinde oluşan ticari hacmin, müşteri sadakatinin ve komisyon/imece payı akışının %100 sistem içerisinde kalmasını sağlamaktır.
+
+2. Müşteri (Tüketici) Kaçak Takip ve Kontrol Mekanizması
+A. Müşteri Kaçak Davranışları
+Tek Seferlik Alışveriş ve Terk (Churn): İlk indirim/fırsatı kullanıp platformdan ayrılma.
+
+Platform Dışı Ticaret Eğilimi: Firma ile doğrudan (sistem dışı) iletişime geçip komisyonsuz indirim talep etme.
+
+Sessizleşme / Pasifleşme: WhatsApp veya Telegram bildirimlerini okumama, etkileşimi kesme.
+
+B. Otonom Önleme ve Etkileşim Motoru
+Dinamik Kupon Kilitlenmesi: Tüketicinin kazandığı puanlar, indirimler ve imece payları yalnızca TRM altyapısıyla yapılan doğruluk kodlu alışverişlerde geçerli kılınır.
+
+Otomatik Anket ve Doğrulama Ajanı: İşletmeye yönlendirilen müşteriye otomatik olarak "İşletmeden hizmet/ürün aldınız mı?" doğrulama mesajı iletilir. Olumsuz yanıtlarda çapraz kontrol yapılır.
+
+Yapay Zeka Re-Activation (Yeniden Canlandırma): 14 gün boyunca etkileşime girmeyen müşteriye ilgilendiği ürün grubuna göre kişiselleştirilmiş "Size Özel İmece Fırsatı" teklifi otonom iletilir.
+
+3. Firma (İşletme/Esnaf) Kaçak Takip ve Kontrol Mekanizması
+A. Firma Kaçak Davranışları
+Müşteriyi Sistem Dışına Yönlendirme: TRM üzerinden gelen müşteriye "Bir dahakine nakit öde, komisyon ödeme" teklifinde bulunma.
+
+Kayıt Dışı İşlem Hacmi: Yönlendirilen müşteri sayısına kıyasla sıfır veya uyumsuz satış bildirimi yapma.
+
+Pasifleşme ve İlgi Azalması: Yönlendirilen taleplere yanıt vermeme, stoku/fiyatı güncellememe.
+
+B. Otonom Denetim ve Müdahale Protokolü
+Çapraz Trafik-Satış Analitiği: İşletmeye gönderilen müşteri sayısı (tıklama, yol tarifi, karekod tarama) ile işletmenin bildirdiği satış verisi oranlanır. Sapma %30'un üzerine çıktığında otonom uyarı bayrağı kalkar.
+
+Gizli Müşteri & Doğrulama Ajanı (Audit Bot): Sistem belirli periyotlarla işletmeye otonom sanal müşteri sorguları göndererek işletmenin platform kurallarına sadakatini denetler.
+
+Kademeli Otonom Yaptırım:
+
+Level 1 (Sarı Kart): Düşük satış bildirimi tespiti -> Otonom uyarı mesajı gönderilir.
+
+Level 2 (Turuncu Kart): Tekrarlanan ihlal -> İşletmenin sistemdeki görünürlüğü %50 düşürülür, fırsat akışı yavaşlatılır.
+
+Level 3 (Kırmızı Kart): Kanıtlanmış kaçak işlem -> İşletme askıya alınır, yönlendirilen müşteri akışı rakiplere kaydırılır.
+
+4. Oto-Kontrol ve Güvenlik Katmanı (Fail-Closed)
+Veri Mahremiyeti ve Güvenlik: Tüm denetim kayıtları ve müşteri-firma eşleşme kayıtları yerel DPAPI kasanızda şifreli olarak saklanır.
+
+İnsan Müdahalesine Gerek Olmayan Süreç: Sistem tespiti yapar, analizi çıkarır, uyarıyı iletir ve derecelendirmeyi yapar. Sizin her gün manuel olarak veritabanı incelemenize gerek kalmaz.
+
+Anlık Raporlama: Sistemde ciddi bir kaçak veya kural ihlali oluştuğunda Telegram botu üzerinden yöneticiye anlık özet raporu düşer.
+
+5. Sonuç ve İşletim Özeti
+Bu otonom denetim yapısı sayesinde TRM Ekosistemi, hem tüketicinin hem de işletmenin sistem içerisinde kalarak kazan-kazan prensibiyle ticaret yapmasını garanti altına alır. Kaçak veya kural dışı hareketler sistemin yapay zeka ajanları tarafından anında izole edilir.
+

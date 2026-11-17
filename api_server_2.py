@@ -47,7 +47,7 @@ from aday_havuzu import (
     ozet_oka,
 )
 from derya_cevaplayici import derya_otonom_yanitla
-from esnaf_sablonu import SablonHatasi, esnaf_tanitim_metni
+from esnaf_sablonu import SablonHatasi, esnaf_tanitim_metni, saha_mesaji
 from otonom_motor import (
     Motor,
     Yapilandirma,
@@ -143,6 +143,34 @@ DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "trm_veritaba
 
 app = Flask(__name__)
 CORS(app)
+
+
+def govde_ayristir():
+    """request.json, Content-Type eksik/yanlışken 415/400 HTML sayfası fırlatıp
+    istemcide JSONDecodeError üretiyordu. Artık eksik/bozuk gövde {} döner ve
+    her uç kendi temiz JSON hatasını verir."""
+    data = request.get_json(silent=True)
+    if data is None and request.form:
+        data = request.form.to_dict()
+    return data if isinstance(data, dict) else {}
+
+
+@app.errorhandler(400)
+@app.errorhandler(401)
+@app.errorhandler(404)
+@app.errorhandler(405)
+@app.errorhandler(415)
+@app.errorhandler(500)
+def _json_error(hata):
+    kod = getattr(hata, "code", 500)
+    if request.path.startswith("/api/"):
+        return jsonify({
+            "status": "error",
+            "message": getattr(hata, "description", "") or str(hata),
+            "code": kod,
+            "yol": request.path,
+        }), kod
+    return hata
 
 
 def veritabani_baglan():
@@ -1619,7 +1647,7 @@ def kara_liste_kaldir():
     opt_out/`gonderim_durumu` kilitlerinden birlikte temizlenir; aksi halde
     silme işe yaramazdı.
     """
-    data = request.json or {}
+    data = govde_ayristir()
     kanonik = telefon_kanonik(data.get("telefon"))
     if not kanonik:
         return jsonify({"status": "hata", "mesaj": "telefon zorunlu"}), 400
@@ -1907,6 +1935,10 @@ def _esnaf_kayiti(conn, esnaf_id):
         "telefon": alan("telefon"),
         "adres": alan("adres"),
         "yetkili": alan("yetkili"),
+        # Saha mesajı onay kodunu gösterir; kod ve rıza kaynağı motorun uçuş
+        # öncesi kapısının da baktığı iki alan olduğu için burada taşınır.
+        "kod": alan("kod"),
+        "kaynak": alan("kaynak"),
     }
 
 
@@ -1929,20 +1961,29 @@ def _mesaj_kaydet(conn, esnaf_id, gonderen, metin):
     conn.commit()
 
 
-def _esnaf_tanitimi_gonder(esnaf_id, adres=None, yetkili=None, isletme_adi=None):
-    """Kilitli tanıtım metnini üretir, WhatsApp'tan gönderir ve yalnızca teslim
-    edildiğinde panel geçmişine yazar."""
+def _esnaf_tanitimi_gonder(esnaf_id, adres=None, yetkili=None, isletme_adi=None,
+                           sablon="tanitim"):
+    """Kilitli metni üretir, WhatsApp'tan gönderir ve yalnızca teslim
+    edildiğinde panel geçmişine yazar.
+
+    sablon="saha" -> onaylı Derya saha metni (`esnaf_sablonu.saha_mesaji`):
+    işletme adı veya onay kodu boşsa metin hiç üretilmez, gönderim 400 döner.
+    Motorun uçuş öncesi kapıdan geçmiş kayıtları bu kolu kullanır.
+    """
     conn = veritabani_baglan()
     try:
         kayit = _esnaf_kayiti(conn, esnaf_id)
         if not kayit:
             return {"status": "hata", "mesaj": f"Esnaf kaydı bulunamadı: {esnaf_id}"}, 404
         try:
-            metin = esnaf_tanitim_metni(
-                isletme_adi or kayit["isletme"],
-                kayit["adres"] if adres is None else adres,
-                kayit["yetkili"] if yetkili is None else yetkili,
-            )
+            if sablon == "saha":
+                metin = saha_mesaji(isletme_adi or kayit["isletme"], kayit["kod"])
+            else:
+                metin = esnaf_tanitim_metni(
+                    isletme_adi or kayit["isletme"],
+                    kayit["adres"] if adres is None else adres,
+                    kayit["yetkili"] if yetkili is None else yetkili,
+                )
         except SablonHatasi as hata:
             _log(f"🚫 Tanıtım metni üretilmedi (esnaf {esnaf_id}): {hata}")
             return {"status": "hata", "mesaj": str(hata), "eksikler": hata.eksikler}, 400
@@ -1976,7 +2017,7 @@ def _esnaf_tanitimi_gonder(esnaf_id, adres=None, yetkili=None, isletme_adi=None)
 
 @app.route("/api/esnaf_tanitim_gonder", methods=["POST"])
 def esnaf_tanitim_gonder():
-    data = request.json or {}
+    data = govde_ayristir()
     esnaf_id = data.get("esnaf_id")
     if not esnaf_id:
         return jsonify({"status": "hata", "mesaj": "esnaf_id zorunlu"}), 400
@@ -1991,7 +2032,7 @@ def esnaf_tanitim_gonder():
 
 @app.route("/api/mesaj_gonder", methods=["POST"])
 def mesaj_gonder():
-    data = request.json or {}
+    data = govde_ayristir()
     esnaf_id = data.get("esnaf_id")
     esnaf_mesaj = data.get("mesaj")
 
@@ -2221,9 +2262,10 @@ def _motorla_tanitimi_gonder(esnaf_id):
 
     _esnaf_tanitimi_gonder (govde, kod) döndürür; motor govde.status='basarili'
     arayacağından sadece govde'yi veririz. HTTP tarafıyla aynı kilitli fonksiyon
-    kullanılır, yani panel'den elle yapılan gönderimle çakışamaz.
+    kullanılır, yani panel'den elle yapılan gönderimle çakışamaz. Motor yalnız
+    onaylı SAHA metnini gönderir (kod + işletme boşsa şablon kilidi patlar).
     """
-    govde, _kod = _esnaf_tanitimi_gonder(esnaf_id)
+    govde, _kod = _esnaf_tanitimi_gonder(esnaf_id, sablon="saha")
     return govde
 
 
@@ -2540,7 +2582,7 @@ def izin_ver_ucu():
     zaman gönderim sırasına dönüşmez. API kimlik doğrulamasız ve yalnız SSH
     tünelinden erişilebilir olduğundan karar log'a yazılır (numara değil, id).
     """
-    data = request.json or {}
+    data = govde_ayristir()
     try:
         esnaf_id = int(data.get("id"))
     except (TypeError, ValueError):

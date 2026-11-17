@@ -1,0 +1,115 @@
+ARIZ PED — SEO UYUMLU ÜRÜN AÇIKLAMALARI VE FAYDA ANALİZİ
+Hedef kanallar: trendurunlermarket.com, Trendyol, Hepsiburada, N11, kendi e-ticaret siteniz
+Dil: Türkçe | Kodlama: UTF-8
+
+================================================================
+UYUM / DOĞRULUK NOTU (YAYIN ÖNCESİ OKUYUN)
+================================================================
+- Bu metinler konfor, yumuşaklık, nefes alabilirlik ve cilt dostu tasarım gibi
+  doğrulanabilir kozmetik/konfor faydaları üzerine kuruludur.
+- Kanıtlanmamış tıbbi/sağlık iddiası (ör. "hastalık önler", "antibakteriyel tedavi",
+  "negatif iyon iyileştirir", "detoks") BİLİNÇLİ olarak kullanılmamıştır.
+- Aşağıdaki köşeli parantezli alanlar gerçek ürün verisiyle doldurulmalıdır:
+  [PAKET_ADEDI], [BOYUTLAR], [EMICILIK_SEVIYESI], [MALZEME_BILESIMI],
+  [SERTIFIKA/LABEL], [FIYAT], [MARKA_SAHIPLIGI]. Bu değerler uydurulmamıştır.
+- Sağlık iddiası veya "negatif iyon/anion" gibi ifadeler eklemek isterseniz,
+  önce ilgili mevzuata (kozmetik/ürün güvenliği, reklam kurulu) uygunluğu
+  hukuki olarak doğrulayın.
+
+================================================================
+1) SEO BAŞLIK ÖNERİLERİ (H1 / ürün başlığı)
+================================================================
+- Ariz Ped Günlük Hijyen Pedi — Yumuşak, Nefes Alan, Cilt Dostu [PAKET_ADEDI]
+- Ariz Ped Gün Boyu Ferahlık Pedi — İnce ve Konforlu Tasarım [PAKET_ADEDI]
+- Ariz Ped Cilt Dostu Günlük Ped — Doğallıktan İlham Alan Konfor [PAKET_ADEDI]
+
+Anahtar kelime kümesi: ariz ped, günlük ped, hijyenik ped, cilt dostu ped,
+nefes alan ped, ince ped, gün boyu ferahlık, yumuşak ped, konforlu ped,
+kadın hijyen ürünü, günlük koruma pedi.
+
+================================================================
+2) META AÇIKLAMA (150-160 karakter)
+================================================================
+"Ariz Ped ile gün boyu ferahlık ve yumuşak konfor bir arada. Nefes alan, cilt
+dostu tasarımıyla her anınızda yanınızda. Hemen keşfedin."
+
+================================================================
+3) KISA AÇIKLAMA (liste/kart görünümü, ~2-3 cümle)
+================================================================
+Ariz Ped; yumuşak yüzeyi, nefes alan yapısı ve ince tasarımıyla gün boyu
+konfor ve ferahlık hissi için tasarlandı. Cilt dostu yüzeyi ve discreet
+(göze çarpmayan) formuyla günlük rutininize güvenle eşlik eder.
+
+================================================================
+4) ORTA AÇIKLAMA (ürün sayfası giriş paragrafı)
+================================================================
+Günün temposuna ayak uydururken konforunuzdan ödün vermeyin. Ariz Ped,
+yumuşak ve cilt dostu yüzeyi, nefes alabilir yapısı ve ince, göze çarpmayan
+tasarımıyla gün boyu ferahlık hissi sunar. Kolay uygulanan yapışkan bandı
+sayesinde gün boyunca yerinde kalır; hareket özgürlüğünüzü kısıtlamaz.
+İster işte, ister sporda, ister günlük koşturmacada — Ariz Ped her anınızda
+yanınızda.
+
+================================================================
+5) UZUN / İKNA EDİCİ AÇIKLAMA (trendurunlermarket.com ürün detayı)
+================================================================
+NEDEN ARIZ PED?
+Gün boyu kendinizi iyi, kuru ve rahat hissetmek lüks değil, ihtiyaçtır.
+Ariz Ped; yumuşaklığı, nefes alabilirliği ve ince tasarımıyla bu ihtiyacı
+karşılamak için geliştirildi. Doğallıktan ilham alan konfor anlayışıyla,
+cildinize nazik davranan bir yüzey ve günün her saatinde ferahlık hissi
+sunmayı hedefler.
+
+ÖNE ÇIKAN ÖZELLİKLER
+- Yumuşak, cilt dostu yüzey: Hassas ciltte tahriş hissini azaltmaya yardımcı
+  olan nazik bir temas yüzeyi.
+- Nefes alan yapı: Hava sirkülasyonunu destekleyen tasarım, gün boyu
+  ferahlık hissine katkı sağlar.
+- İnce ve göze çarpmayan form: Kıyafet altında belli olmayan discreet tasarım.
+- Güvenli sabitleme: Kolay uygulanan yapışkan bant ile gün boyu yerinde kalır.
+- Pratik kullanım: Tek tek paketlenmiş seçeneklerle hijyenik ve taşınabilir.
+  (Paketleme biçimini [PAKET_ADEDI] / gerçek ürünle doğrulayın.)
+
+KİMLER İÇİN UYGUN?
+- Gün boyu konfor ve ferahlık arayanlar.
+- Hassas cildi için yumuşak, nazik bir yüzey tercih edenler.
+- Hareketli yaşam temposunda ince ve belli olmayan bir çözüm isteyenler.
+
+KULLANIM ÖNERİSİ
+Konfor ve hijyen için pedi düzenli aralıklarla (genellikle 4-6 saatte bir,
+yoğunluğa göre daha sık) değiştirin. Tahriş, koku veya alışılmadık bir durumda
+bir sağlık uzmanına danışın. Bu ürün tıbbi bir tedavi ürünü değildir.
+
+================================================================
+6) FAYDA ANALİZİ (özellik -> fayda eşlemesi)
+================================================================
+| Özellik                | Kullanıcı Faydası                         | Kanıt Türü        |
+|------------------------|-------------------------------------------|-------------------|
+| Yumuşak yüzey          | Daha az tahriş hissi, nazik temas         | Konfor/kozmetik   |
+| Nefes alan yapı        | Gün boyu ferahlık hissi                   | Konfor            |
+| İnce tasarım           | Kıyafet altında discreet görünüm          | Tasarım           |
+| Yapışkan sabitleme     | Hareket özgürlüğü, kayma hissinin azalması| Kullanım          |
+| Tekli paketleme        | Hijyenik taşıma, pratiklik                | Kullanım          |
+
+NOT: Yukarıdaki faydalar konfor ve kullanım deneyimine ilişkindir; tıbbi
+etkinlik iddiası içermez. "[MALZEME_BILESIMI]" ve "[EMICILIK_SEVIYESI]" gibi
+teknik değerleri gerçek ürün etiketinden doğrulayarak ekleyin.
+
+================================================================
+7) PAZARYERİ MADDE İŞARETLİ ÖZET (Trendyol/Hepsiburada "özellikler")
+================================================================
+- Yumuşak ve cilt dostu temas yüzeyi
+- Nefes alan, ferahlık hissi veren yapı
+- İnce, göze çarpmayan tasarım
+- Gün boyu yerinde kalan yapışkan bant
+- Günlük kullanım için pratik ve hijyenik
+- Paket adedi: [PAKET_ADEDI] | Boyut: [BOYUTLAR]
+
+================================================================
+8) SEO İÇİN EK ALANLAR
+================================================================
+- Odak anahtar kelime: "cilt dostu günlük ped"
+- İkincil anahtar kelimeler: "nefes alan ped", "ince hijyenik ped", "gün boyu ferahlık"
+- URL slug önerisi: /ariz-ped-gunluk-hijyen-pedi
+- Görsel alt metni: "Ariz Ped yumuşak cilt dostu günlük hijyen pedi [PAKET_ADEDI]"
+- Dahili bağlantı önerisi: blog "Doğal Hijyenin Önemi ve Cilt Sağlığı" yazısına link verin.

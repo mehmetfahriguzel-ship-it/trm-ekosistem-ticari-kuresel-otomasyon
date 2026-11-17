@@ -2,16 +2,18 @@
     "system_name": "SOSYAL İMECE",
     "version": "3.0.0",
     "max_agents": 165,
-    
     "social_media": {
         "default_video": "content/videos/default_video.mp4",
         "default_language": "tr",
-        "platforms": ["YouTube_Shorts", "TikTok", "Instagram_Reels"],
+        "platforms": [
+            "YouTube_Shorts",
+            "TikTok",
+            "Instagram_Reels"
+        ],
         "upload_interval": 300,
         "max_retries": 3,
         "auto_upload": true
     },
-    
     "api_keys": {
         "youtube_api_key": "",
         "tiktok_api_key": "",
@@ -20,17 +22,14 @@
         "twitter_api_secret": "",
         "gemini_api_key": ""
     },
-    
     "logging": {
         "level": "INFO",
         "file": "logs/system.log"
-    }
+    },
+    "kar_marji": 0.3,
+    "finans": {
+        "kar_marji": 0.3,
+        "affiliate_komisyon_orani": 0.15
+    },
+    "affiliate_komisyon_orani": 0.15
 }
-```[cite: 2]
-
-Bu dosyayı (`global_config.json` adıyla) tamamen boşaltılmış anahtar alanı ile kaydettikten sonra terminalde sırasıyla şu komutları çalıştır:
-
-```bash
-git add global_config.json
-git commit --amend --no-edit
-git push -u origin main --force

@@ -395,3 +395,60 @@ Sorularınız için:
 ---
 
 **Sosyal İmece Ajan Ekosistemi © 2026**
+
+---
+
+## 🔐 Güvenlik katmanı: sır kapısı + sıfır-iz temizlik (2026-10-27 eklendi)
+
+Kökteki iki yeni betik **ad değiştirmez, ağa çıkmaz, yayın yapmaz, hiçbir bağlantıyı
+kesmez**. Yapabildikleri tek şey: neyin dışarı sızdığını saymak ve neyin silinebilir
+olduğunuraporlamak.
+
+| Betik | Ne yapar | Ne YAPMAZ |
+|---|---|---|
+| `guvenlik_kapisi.py` | `git ls-files` listesindeki mahrem yolları sayar; izlenen metin dosyalarında sır literali (PEM, AIza…, sk-…, ghp_…, JWT, `ANAHTAR = "…"`) ve kimlik izi (e-posta, telefon, TC, kurum adı) arar. | Değerin kendisini hiçbir yere yazmaz: yalnız alan adı + uzunluk + sha256 ön eki. Ad değiştirmez, dosya silmez. |
+| `iz_temizleme_ajani.py` | Yalnızca üretilebilir artıkları bulur (`__pycache__`, `.pyc`, `.tmp/.bak/.cache`, `htmlcov`, Windows/macOS dosya nakışları). `--uygula` ile `_imha_kuyrugu/<zaman>/` altına **taşır**, `--kaynakli-sil` ile yalnız serbest kategorileri siler. Her işlem `_guvenlik_izleri/temizlik_*.md` içinde `yol + bayt + sha256 ön eki` olarak kayıtlıdır. | `git ls-files`daki hiçbir dosyaya dokunmaz (depodan çıkarma kararı `git rm --cached` senindir). `.env*`, `.venv/`, kasa, anahtar/hesap JSON ve PEM, üye/müşteri arşivi ve `.log` dosyalarına **hiç** dokunmaz. |
+
+### Çalıştırma
+
+```
+python guvenlik_kapisi.py                     # tam rapor
+python guvenlik_kapisi.py --ci                # iş hattı özeti (ilk 10 bulgu)
+python guvenlik_kapisi.py --mahrem-okuma-yok  # .env benzeri yolların içeriğini hiç okuma
+python guvenlik_kapisi.py --kati              # kimlik izi de turu düşürsün
+python iz_temizleme_ajani.py                  # kuru koşum: yalnız listeler, silmez
+python iz_temizleme_ajani.py --uygula         # karantinaya taşı
+python iz_temizleme_ajani.py --uygula --kaynakli-sil
+```
+
+Çıkış kodları — kapı: `0` temiz / `2` mahrem yol / `3` sır literali / `4` ikisi birden /
+`5` liste alınamadı / `6` beklenmeyen hata. Ajan: `0` tamam / `2` izin hatası /
+`5` git listesi alınamadı (bu durumda **hiçbir şey uygulanmaz**) / `6` beklenmeyen hata.
+
+### Testler (ağa ve depoya dokunmaz)
+
+```
+python test_guvenlik_kapisi.py        # 13 test
+python test_iz_temizleme_ajani.py     #  9 test
+```
+
+### Bu depoda ölçülen gerçek durum (2026-10-27)
+
+Kapı **kırmızı** veriyor; bu bir işlev hatası değil, bulgunun kendisi:
+- 32 kritik mahrem yol **izleniyor**: üye arşivi 31 (gerçek kişisel veri) ve
+  `api_keys.json` 1. Bu klasörde `.env/` izlenmiyor (sosyal_imece kopyasından farklı).
+- İzlenen metin dosyalarında **7 gerçek sır literali** (+3 test sablonu), **658 kimlik izi**.
+- Gürültü: `.venv/` + `.vendor/` 7088 yol, `data_cluster/` gibi çalışma kuyrukları 28 yol;
+  toplam izlenen 9141 dosya.
+- Bu klasörün `origin`i de aynı paylaşılan TRM organizasyonu deposunu gösteriyor; buradan
+  yapılacak her commit/push kararı ayrıca `sosyal_imece` kopyasıyla çakışabilir — önce hangi
+  klasörün kaynak olduğunu netleştir.
+
+**Yapılacak iki iş, sırayla:**
+1. `git rm --cached api_keys.json` ve üye arşivini depodan çıkar (diskte kalırlar),
+   sonra `git ls-files | grep -iE "uteykder|api_keys"` ile doğrula.
+2. **Anahtarları döndür:** dosyayı silmek sızıntıyı geri almaz; tarihçedeki kopya kalır.
+
+Denetimi her push'ta ve haftada bir otomatik koşan iş:
+`.github/workflows/guvenlik_denetimi.yml` — yalnız `contents: read` yetkisi, secret yok,
+push yok. **İlk koşuda kırmızı olması beklenendir.**

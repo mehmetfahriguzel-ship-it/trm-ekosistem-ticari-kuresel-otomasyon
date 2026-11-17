@@ -14,6 +14,14 @@ Güvenlik varsayımları (hepsi fail-closed):
     verisi zorunlu; listede izin yoksa motor o kaydı asla seçmez.
   * adres boşsa şablon kilidi (esnaf_sablonu) zaten patlar; motor o kaydı
     denemeden önce eler ki boşuna hat/açıktan sohbet üretmesin.
+  * UÇUŞ ÖNCESİ KAPI: `kod` boş/null, `kaynak` yok ya da `opt_out = 1` ise kayıt
+    gönderilemez sayılır ve 'reddedildi' işaretini alır. Kodu olmayan esnafa
+    mesaj gitmez - şablonda var olmayan bir onay kodu gösterilmiş olurdu.
+  * Telefon hükmü: 05xx / 5xx / +905xx normalize edilir; sabit hat, kısa numara
+    veya bozuk girdi GEÇERSİZ_NUMARA olarak işaretlenir ve sıraya girmez.
+  * Mahremiyet: operasyonel sonuçlar system_logs tablosuna yazılır ve mesaj
+    alanında YALNIZCA "RowID: <id> - <SONUÇ>" bulunur. Dışarıda .txt log
+    tutulmaz; telefona/işletme adına logda yer yoktur.
 """
 
 import os
@@ -22,6 +30,8 @@ import sqlite3
 import unicodedata
 from datetime import datetime, timedelta
 
+from esnaf_sablonu import SablonHatasi, saha_mesaji
+
 try:
     from zoneinfo import ZoneInfo
 except ImportError:  # pragma: no cover - Python 3.8
@@ -29,13 +39,37 @@ except ImportError:  # pragma: no cover - Python 3.8
 
 GONDERIM_KAPALI_METNI = "KAPALI (OTONOM_GONDERIM=0)"
 
-# esnaflar.gonderim_durumu değer kümesi (YENI alan; eski `durum` alanının
-# 'onayli'/'GÖNDERİLDİ' anlamlarına dokunulmaz).
+# esnaflar.gonderim_durumu değer kümesi (`durum` alanının 'onayli' değerine
+# dokunulmaz; yalnız iki doğrulanmış kararda yazılır: teslim edilen mesajda
+# 'GÖNDERİLDİ', geçersiz numarada 'GEÇERSİZ_NUMARA').
 HAZIR = "gonderime_hazir"
 ISLENMEKTE = "gonderiliyor"
 GONDERILDI = "gonderildi"
 HATA = "hata"
 OPT_CIKTI = "opt_out"
+RED = "reddedildi"
+
+DURUM_GONDERILDI = "GÖNDERİLDİ"
+DURUM_GECEERSIZ = "GEÇERSİZ_NUMARA"
+
+# system_logs.message alanına yazılan TEK serbest biçimli parça: RowID + bu
+# sabitlerden biri. Kişisel veri taşıyabilecek hiçbir metin buradan geçmez.
+SONUC_GONDERILDI = "GÖNDERİLDİ"
+SONUC_HATA = "GÖNDERİLEMEDİ"
+SONUC_IZIN = "İZİN_YOK_RED"
+SONUC_KOD = "KOD_BOS_RED"
+SONUC_KAYNAK = "KAYNAK_YOK_RED"
+SONUC_OPT = "OPT_OUT_RED"
+SONUC_KARA = "KARA_LISTE_RED"
+SONUC_NUMARA = DURUM_GECEERSIZ
+SONUC_SABLON = "ŞABLON_RED"
+SONUC_TEKRAR = "BASKA_ISLEYICI"
+SONUC_DONUS = "SIRAYA_DONDU"
+SONUC_RED = "RED"
+
+# RowID + sabit sözlük biçimi; uymayan metin RED'e dönüştürülür (yazılmazsa
+# operatör hiçbir kayıt göremez, bu yüzden fail-closed değil fail-tasnif edilir).
+_LOG_DESEN = re.compile(r"^RowID: \d{1,12} - [A-ZÇĞİÖŞÜ][A-ZÇĞİÖŞÜ_]{0,31}$")
 
 _GOC_KOLONLARI = (
     ("izin", "INTEGER DEFAULT 0"),
@@ -151,6 +185,14 @@ def sema_goc_uygula(conn):
         "esnaf_id INTEGER NOT NULL, izin INTEGER NOT NULL, kaynak TEXT, "
         "zaman DATETIME NOT NULL)"
     )
+    # Operasyonel logların TEK adresi: dışarıda .txt yok. Kolon adları
+    # database_manager.py / run_live_worker.py ile aynı (level, message,
+    # timestamp), yoksa panel okuyucu bu tabloyu bulamaz.
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS system_logs ("
+        "id INTEGER PRIMARY KEY AUTOINCREMENT, level TEXT, message TEXT, "
+        "timestamp DATETIME DEFAULT CURRENT_TIMESTAMP)"
+    )
     conn.commit()
     return eklenen
 
@@ -167,6 +209,29 @@ def _durum_yazisi(conn, anahtar, deger):
         (anahtar, str(deger)),
     )
     conn.commit()
+
+
+# ---------------------------------------------------------------------------
+# MAHREMİYET ODAKLI LOG (system_logs)
+# ---------------------------------------------------------------------------
+def temiz_log_yaz(conn, esnaf_id, sonuc, seviye="INFO", simdi=None):
+    """system_logs'a 'RowID: <id> - <SONUÇ>' yazar.
+
+    Telefon ve işletme adı bu satıra GİREMEZ: satır yalnızca bir satır numarası
+    ve yukarıdaki sabit sözlükten bir kod taşıyacak şekilde kurulur. Yine de
+    biçime uymayan bir şey sızarsa yazılmaz, RED'e indirgenir (sessiz kayıp
+    yerine tasnif edilemeyen kayıt).
+    """
+    mesaj = "RowID: {} - {}".format(int(esnaf_id), str(sonuc).strip().upper())
+    if not _LOG_DESEN.match(mesaj):
+        mesaj = "RowID: {} - {}".format(int(esnaf_id), SONUC_RED)
+    conn.execute(
+        "INSERT INTO system_logs (level, message, timestamp) VALUES (?, ?, ?)",
+        (str(seviye)[:10], mesaj,
+         (simdi or datetime.now()).strftime("%Y-%m-%d %H:%M:%S")),
+    )
+    conn.commit()
+    return mesaj
 
 
 # ---------------------------------------------------------------------------
@@ -255,15 +320,21 @@ def bayat_kiralama_temizle(conn, simdi, yas_dk):
 
 
 def uygun_esnaflar(conn, yapi, simdi, limit):
-    """Sıraya girebilecek kayıtlar. Tüm elemeler fail-closed."""
+    """Sıraya girebilecek kayıtlar. Tüm elemeler fail-closed.
+
+    Kod ve kaynak şartı buradadır: `kod` boşsa şablonda var olmayan bir onay
+    kodu gösterilmiş, `kaynak` boşsa rızanın nereden geldiği bilinmeden mesaj
+    gitmiş olurdu. İkisi de null/boş/yalnız-boşluk ise kayıt sıraya girmez.
+    """
     cooldown_siniri = (simdi - timedelta(hours=yapi.basina_cooldown_saat)).strftime("%Y-%m-%d %H:%M:%S")
     # red_edilmis(): telefon ALANINDAKİ her numarayı ayrı ayrı kara listeyle
     # karşılaştırır; 'sabit;cep' biçimli tarama kayıtlarında cepten gelen red
-    # de satırı engellesin.
-    kara_liste_fonksiyonu_kaydet(conn)
+    # de satırı engellesin. gecerli_cep(): 05xx/5xx/+905xx -> cep, sabit hat ve
+    # bozuk girdi -> 0 (WhatsApp sabit hattı açmaz).
+    motor_fonksiyonlari_kaydet(conn)
     rows = conn.execute(
         """
-        SELECT id, isletme, telefon, adres, durum, gonderim_durumu,
+        SELECT id, isletme, telefon, kod, kaynak, adres, durum, gonderim_durumu,
                son_gonderim_tarihi, deneme_sayisi, opt_out, izin
         FROM esnaflar
         WHERE izin = 1
@@ -271,6 +342,9 @@ def uygun_esnaflar(conn, yapi, simdi, limit):
           AND COALESCE(TRIM(telefon), '') <> ''
           AND COALESCE(TRIM(adres), '') <> ''
           AND COALESCE(TRIM(isletme), '') <> ''
+          AND COALESCE(TRIM(kod), '') <> ''
+          AND COALESCE(TRIM(kaynak), '') <> ''
+          AND gecerli_cep(COALESCE(telefon, '')) = 1
           AND red_edilmis(COALESCE(telefon, '')) = 0
           AND COALESCE(deneme_sayisi, 0) < ?
           AND (
@@ -288,7 +362,7 @@ def uygun_esnaflar(conn, yapi, simdi, limit):
 
 def engelli_kayitlar(conn, yapi, limit=10):
     """Sırada olmak isteyip de politik/veri nedeniyle elenenler - teşhis için."""
-    kara_liste_fonksiyonu_kaydet(conn)
+    motor_fonksiyonlari_kaydet(conn)
     rows = conn.execute(
         """
         SELECT id, isletme,
@@ -297,8 +371,12 @@ def engelli_kayitlar(conn, yapi, limit=10):
                  WHEN red_edilmis(COALESCE(telefon, '')) = 1
                       THEN 'kara-liste'
                  WHEN COALESCE(izin, 0) = 0 THEN 'izin-yok'
-                 WHEN COALESCE(TRIM(adres), '') = '' THEN 'adres-bos( sablon-kilitler)'
                  WHEN COALESCE(TRIM(telefon), '') = '' THEN 'telefon-bos'
+                 WHEN gecerli_cep(COALESCE(telefon, '')) = 0
+                      THEN 'gecersiz-numara(sabit/kisa)'
+                 WHEN COALESCE(TRIM(adres), '') = '' THEN 'adres-bos( sablon-kilitler)'
+                 WHEN COALESCE(TRIM(kod), '') = '' THEN 'kod-bos'
+                 WHEN COALESCE(TRIM(kaynak), '') = '' THEN 'kaynak-yok'
                  WHEN COALESCE(deneme_sayisi, 0) >= ? THEN 'deneme-asildi'
                  ELSE 'cooldown'
                END AS gerekce
@@ -308,6 +386,9 @@ def engelli_kayitlar(conn, yapi, limit=10):
                OR COALESCE(izin, 0) = 0
                OR COALESCE(TRIM(adres), '') = ''
                OR COALESCE(TRIM(telefon), '') = ''
+               OR gecerli_cep(COALESCE(telefon, '')) = 0
+               OR COALESCE(TRIM(kod), '') = ''
+               OR COALESCE(TRIM(kaynak), '') = ''
                OR COALESCE(deneme_sayisi, 0) >= ?
                OR COALESCE(opt_out, 0) = 1)
         ORDER BY id LIMIT ?
@@ -315,6 +396,111 @@ def engelli_kayitlar(conn, yapi, limit=10):
         (yapi.az_deneme, yapi.az_deneme, limit),
     ).fetchall()
     return [{"id": r["id"], "isletme": r["isletme"], "gerekce": r["gerekce"]} for r in rows]
+
+
+# ---------------------------------------------------------------------------
+# UÇUŞ ÖNCESİ KAPI (kod + kaynak + opt_out + numara hükmü + şablon)
+# ---------------------------------------------------------------------------
+def numara_hukmu(telefon):
+    """(kanonik_cep, None) ya da (None, GEÇERSİZ_NUMARA).
+
+    05xx / 5xx / +905xx 905XXXXXXXXX olur; sabit hat (90 256...), kısa numara ve
+    bozuk girdi hükümsüzdür. 'sabit;cep' gibi çok numaralı tarama alanlarında
+    cep parçası bulunur, sabit parça atılır.
+    """
+    cep = mobil_numara(telefon)
+    return (cep, None) if cep else (None, SONUC_NUMARA)
+
+
+def on_inceleme(conn, kayit):
+    """Kapının tek hakemi: (gonderilebilir_mi, SONUC_KODU).
+
+    `uygun_esnaflar` aynı kuralları SQL'de uygular; bu ikinci katman, sıra
+    alındıktan sonra gönderime kadar veri değişmişse (panel kodu silmiş, başka
+    bir işleyici kara listeye yazmış olabilir) mesajın yine de gitmemesi için.
+    Şablon denetimi buradadır: {isletme} veya {kod} boşsa saha metni hiç
+    üretilmez.
+    """
+    satir = dict(kayit)
+    telefon = str(satir.get("telefon") or "")
+    if int(satir.get("opt_out") or 0) == 1:
+        return False, SONUC_OPT
+    if kara_listede_mi(conn, telefon):
+        return False, SONUC_KARA
+    if int(satir.get("izin") or 0) != 1:
+        return False, SONUC_IZIN
+    if not telefon.strip():
+        return False, SONUC_NUMARA
+    cep, sonuc = numara_hukmu(telefon)
+    if not cep:
+        return False, sonuc
+    if not str(satir.get("kod") or "").strip():
+        return False, SONUC_KOD
+    if not str(satir.get("kaynak") or "").strip():
+        return False, SONUC_KAYNAK
+    try:
+        saha_mesaji(satir.get("isletme"), satir.get("kod"))
+    except SablonHatasi:
+        return False, SONUC_SABLON
+    return True, SONUC_GONDERILDI
+
+
+def reddedilen_isaretle(conn, esnaf_id, sonuc, simdi=None):
+    """Kapıdan geçmeyeni 'reddedildi' yapar ve RowID + sonuç loglar.
+
+    Numara hükmü ek olarak `durum` alanına GEÇERSİZ_NUMARA yazar ki paneldeki
+    satır "bekleyen" değil "numara geçersiz" görünsün. Deneme sayacına
+    dokunulmaz: bu bir gönderim denemesi değil, veri eksiğidir.
+    """
+    durum = DURUM_GECEERSIZ if sonuc == SONUC_NUMARA else None
+    conn.execute(
+        "UPDATE esnaflar SET gonderim_durumu = ?, son_hata = ?, "
+        "kiralama_zamani = NULL, durum = COALESCE(?, durum) WHERE id = ?",
+        (RED, str(sonuc)[:120], durum, int(esnaf_id)),
+    )
+    conn.commit()
+    return temiz_log_yaz(conn, esnaf_id, sonuc, "WARN", simdi)
+
+
+def kapi_denetimi(conn, simdi, azami=200):
+    """Kapının toplu ayağı: onaylı ama gönderilemeyecek kayıtları 'reddedildi'ye
+    çeker, veri eksikleri giderilmiş olanı sıraya geri alır.
+
+    Yalnızca izin=1 satırlara dokunur (izin=0 zaten ONAY BEKLEYEN). Zaten
+    'opt_out' durumunda işaretli satıra dokunmaz: o işaret DUR yanıtından gelir
+    ve kara listeyi de doldurmuştur, RED ile ezilmemeli. Elle opt_out=1 yapılmış
+    bir satır ise burada OPT_OUT_RED olarak görünür. Aynı gerekçe tekrar tekrar
+    loglanmaz: son_hata ile birebir aynı RED satırı atlanır, yoksa her yoklamada
+    system_logs şişer.
+    """
+    motor_fonksiyonlari_kaydet(conn)
+    rows = conn.execute(
+        "SELECT id, isletme, telefon, kod, kaynak, adres, durum, gonderim_durumu, "
+        "opt_out, izin, son_hata FROM esnaflar "
+        "WHERE COALESCE(izin, 0) = 1 AND COALESCE(gonderim_durumu, '') <> ? "
+        "ORDER BY id LIMIT ?",
+        (OPT_CIKTI, azami),
+    ).fetchall()
+    red = donen = 0
+    for kayit in rows:
+        satir = dict(kayit)
+        ok, sonuc = on_inceleme(conn, satir)
+        onceki = str(satir.get("gonderim_durumu") or "")
+        if ok:
+            if onceki == RED:
+                conn.execute(
+                    "UPDATE esnaflar SET gonderim_durumu = ?, son_hata = NULL "
+                    "WHERE id = ?", (HAZIR, satir["id"]),
+                )
+                conn.commit()
+                temiz_log_yaz(conn, satir["id"], SONUC_DONUS, "INFO", simdi)
+                donen += 1
+            continue
+        if onceki == RED and str(satir.get("son_hata") or "") == sonuc:
+            continue
+        reddedilen_isaretle(conn, satir["id"], sonuc, simdi)
+        red += 1
+    return {"red": red, "donen": donen}
 
 
 # ---------------------------------------------------------------------------
@@ -446,10 +632,18 @@ def kara_listede_mi(conn, telefon):
     return False
 
 
-def kara_liste_fonksiyonu_kaydet(conn):
-    """SQL'e red_edilmis(telefon) fonksiyonunu ekler; sorgular bunu çağırır."""
+def motor_fonksiyonlari_kaydet(conn):
+    """SQL'e kapı yardımcılarını ekler: red_edilmis(telefon), gecerli_cep(telefon).
+
+    Kara liste denetimi alanın İÇİNDEKİ her numaraya bakmalı, cep hükmü de
+    aynı parçalara: ikisi de Python'daki `kara_listede_mi` / `mobil_numara`
+    ile aynı kodu kullanır ki SQL süzgeci ile hakem ayrı karar vermesin.
+    """
     conn.create_function(
         "red_edilmis", 1, lambda deger: 1 if kara_listede_mi(conn, deger) else 0
+    )
+    conn.create_function(
+        "gecerli_cep", 1, lambda deger: 1 if mobil_numara(deger) else 0
     )
 
 
@@ -464,8 +658,8 @@ def izin_ver(conn, esnaf_id, izin, simdi=None, kaynak="panel"):
     halde "DUR" demiş bir kişi, operatörün bir tıkıyla yeniden mesaj alırdı.
     """
     satir = conn.execute(
-        "SELECT id, telefon, adres, opt_out, COALESCE(izin, 0) AS izin FROM esnaflar "
-        "WHERE id = ?", (int(esnaf_id),)
+        "SELECT id, isletme, telefon, adres, opt_out, kod, kaynak, gonderim_durumu, "
+        "COALESCE(izin, 0) AS izin FROM esnaflar WHERE id = ?", (int(esnaf_id),)
     ).fetchone()
     if satir is None:
         return {"ok": False, "sebep": "kayit-yok", "esnaf_id": esnaf_id}
@@ -502,10 +696,23 @@ def izin_ver(conn, esnaf_id, izin, simdi=None, kaynak="panel"):
 
     conn.execute("UPDATE esnaflar SET izin = 1 WHERE id = ?", (int(esnaf_id),))
     _logla(1, kaynak)
+    # ONAY, KAPIYI AÇMAZ: kod/kaynak hâlâ eksikse satır yine sıraya girmez.
+    # 'reddedildi' işaretini yalnızca veri tamamsa geri alıyoruz, yoksa panelde
+    # "onayladım, neden gitmedi" belirsizliği kalır.
+    yeniden_sirada = False
+    # satir ONCEKİ izni taşıyor; kapı bu andan sonraki durumu (izin=1) görmeli.
+    if str(satir["gonderim_durumu"] or "") == RED:
+        aday = dict(satir)
+        aday["izin"] = 1
+        if on_inceleme(conn, aday)[0]:
+            conn.execute("UPDATE esnaflar SET gonderim_durumu = ?, son_hata = NULL "
+                         "WHERE id = ?", (HAZIR, int(esnaf_id)))
+            yeniden_sirada = True
     conn.commit()
     sonuc = {"ok": True, "esnaf_id": int(esnaf_id), "izin": 1,
              "onceki": int(satir["izin"]),
-             "mobil": mobil_numara(satir["telefon"])}
+             "mobil": mobil_numara(satir["telefon"]),
+             "yeniden_sirada": yeniden_sirada}
     uyarilar = []
     if not str(satir["adres"] or "").strip():
         # Motor adresi boş kaydı sıraya almaz (şablon kilidi); onay tek başına
@@ -513,6 +720,10 @@ def izin_ver(conn, esnaf_id, izin, simdi=None, kaynak="panel"):
         uyarilar.append("adres-bos: motor bu kaydı sıraya almaz")
     if not sonuc["mobil"]:
         uyarilar.append("mobil-degil: WhatsApp sabit hattı açmaz, slot harcar")
+    if not str(satir["kod"] or "").strip():
+        uyarilar.append("kod-bos: onay kodu üretilmeden gönderim engellenir")
+    if not str(satir["kaynak"] or "").strip():
+        uyarilar.append("kaynak-yok: rıza kaynaklı değilse gönderim engellenir")
     if uyarilar:
         sonuc["uyari"] = " · ".join(uyarilar)
     return sonuc
@@ -588,16 +799,17 @@ class Motor:
     # -- durum güncellemeleri ----------------------------------------------
     def _gonderildi_isaretle(self, conn, esnaf_id, simdi):
         conn.execute(
-            "UPDATE esnaflar SET gonderim_durumu = ?, son_gonderim_tarihi = ?, "
+            "UPDATE esnaflar SET gonderim_durumu = ?, durum = ?, son_gonderim_tarihi = ?, "
             "gonderim_sayisi = COALESCE(gonderim_sayisi, 0) + 1, deneme_sayisi = 0, "
             "son_hata = NULL, kiralama_zamani = NULL WHERE id = ?",
-            (GONDERILDI, simdi.strftime("%Y-%m-%d %H:%M:%S"), esnaf_id),
+            (GONDERILDI, DURUM_GONDERILDI, simdi.strftime("%Y-%m-%d %H:%M:%S"), esnaf_id),
         )
         conn.commit()
+        temiz_log_yaz(conn, esnaf_id, SONUC_GONDERILDI, "INFO", simdi)
         if not _durum_okusu(conn, "ilk_gonderim_gunu"):
             _durum_yazisi(conn, "ilk_gonderim_gunu", simdi.strftime("%Y-%m-%d"))
 
-    def _hata_isaretle(self, conn, esnaf_id, gerekce):
+    def _hata_isaretle(self, conn, esnaf_id, gerekce, simdi=None):
         # Teslim edilmeyen gönderim mesajlar tablosuna YAZILMAZ (mevcut sözleşme).
         conn.execute(
             "UPDATE esnaflar SET gonderim_durumu = ?, deneme_sayisi = "
@@ -606,6 +818,9 @@ class Motor:
             (HATA, str(gerekce)[:400], esnaf_id),
         )
         conn.commit()
+        # Gerekçe metni kişisel veri taşıyabilir (alıcı adı, sohbet başlığı):
+        # system_logs'a yalnızca sonuç kodu gider, ayrıntı son_hata'da kalır.
+        temiz_log_yaz(conn, esnaf_id, SONUC_HATA, "ERROR", simdi)
 
     def _kiralama(self, conn, esnaf_id, simdi):
         """Satırı atomik olarak 'gonderiliyor'a çevirir; eşzamanlı çift gönderimi
@@ -647,6 +862,18 @@ class Motor:
                 self.log("[OTONOM] Oturum hazir degil, bu atlandi (hicbir sey gonderilmedi).")
                 return {"mod": "acik", "aday": len(adaylar), "gonderilen": 0, "sebep": "oturum"}
 
+            # Uçuş öncesi kapı (açık modda): eksik verili kayıtlar 'reddedildi'
+            # olur, giderilmiş olan sıraya döner. Kapalı modda bu satıra hiç
+            # gelinmez - o mod hiçbir şey yazmaz.
+            kapidan = kapi_denetimi(conn, simdi)
+            if kapidan["red"] or kapidan["donen"]:
+                self.log(
+                    f"[OTONOM] Kapi: {kapidan['red']} kayit reddedildi, "
+                    f"{kapidan['donen']} kayit siraya dondu (ayrinti system_logs)."
+                )
+            adaylar = uygun_esnaflar(conn, yapi, simdi, yapi.toplu_sayi)
+            engelliler = engelli_kayitlar(conn, yapi)
+
             pencere, kaynak = pencere_ici_mi(yapi, simdi)
             if not pencere:
                 self.log(f"[OTONOM] Is saatleri disinda ({kaynak}), gonderim yok.")
@@ -666,24 +893,29 @@ class Motor:
             adaylar = uygun_esnaflar(conn, yapi, simdi, yapi.toplu_sayi)
             adaylar = adaylar[:kalan]
             for sira, aday in enumerate(adaylar):
-                if not self._kiralama(conn, aday["id"], simdi):
-                    self.log(f"[OTONOM] #{aday['id']} baska bir isleyicide, atlandi.")
+                # Kapı ikinci kez: sıra alındıktan sonra veri değişmiş olabilir.
+                gecmeli, sonuc = on_inceleme(conn, aday)
+                if not gecmeli:
+                    reddedilen_isaretle(conn, aday["id"], sonuc, simdi)
+                    self.log(f"[OTONOM] RowID #{aday['id']} RED: {sonuc}")
                     continue
-                self.log(
-                    f"[OTONOM] Gonderiliyor #{aday['id']} "
-                    f"{(aday['isletme'] or '')[:40]} | durum=ACIK"
-                )
+                if not self._kiralama(conn, aday["id"], simdi):
+                    self.log(f"[OTONOM] RowID #{aday['id']} baska bir isleyicide, atlandi.")
+                    temiz_log_yaz(conn, aday["id"], SONUC_TEKRAR, "INFO", simdi)
+                    continue
+                # Loglarda isim/telefon YOK: yalnızca satır numarası.
+                self.log(f"[OTONOM] RowID #{aday['id']} gonderiliyor | durum=ACIK")
                 govde = self.gonder(aday["id"]) or {}
                 basarili = govde.get("status") == "basarili"
                 if basarili:
                     self._gonderildi_isaretle(conn, aday["id"], simdi)
                     yapilmis += 1
                     dondurulecek.append(aday["id"])
-                    self.log(f"[OTONOM] #{aday['id']} teslim edildi ve kayda gecti.")
+                    self.log(f"[OTONOM] RowID #{aday['id']} teslim edildi ve kayda gecti.")
                 else:
                     gerekce = govde.get("mesaj") or govde.get("status") or "teslim onayi yok"
-                    self._hata_isaretle(conn, aday["id"], gerekce)
-                    self.log(f"[OTONOM] #{aday['id']} GONDERILEMEDI: {gerekce}")
+                    self._hata_isaretle(conn, aday["id"], gerekce, simdi)
+                    self.log(f"[OTONOM] RowID #{aday['id']} GONDERILEMEDI")
                 if sira < len(adaylar) - 1:
                     bekleme = self.rastgele_ara()
                     self.log(f"[OTONOM] {bekleme} sn ara (spam korumasi).")

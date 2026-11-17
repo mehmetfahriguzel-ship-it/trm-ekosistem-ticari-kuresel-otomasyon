@@ -1,0 +1,105 @@
+{
+  "urun": "Ariz Ped",
+  "surum": "1.0",
+  "uretim_tarihi": "2026-11-08",
+  "dayanak": "ariz_ped_pazar_arastirmasi_ve_kaynaklar.md (gerçek, herkese açık web araştırması)",
+  "kanallar": ["Instagram", "Facebook"],
+  "dil": "tr",
+  "uyum_notu": "Metinler gerçek tüketici trendlerine (cilt önce, şeffaflık, konfor, eğitim) dayanır. Kanıtlanmamış tıbbi/sağlık, anion/negatif-iyon, 'WHO %63' ve kanıtsız 'biodegradable/chemical-free' iddiası İÇERMEZ. Köşeli parantezli alanları gerçek ürün etiketiyle doldurun.",
+  "trend_bazli_varyasyonlar": [
+    {
+      "id": "T01",
+      "trend": "Cilt önce (skin-first) / malzeme şeffaflığı",
+      "kaynak_icgoru": "Pamuk yüzey, ciltle uyum ve hassas bölgede konfor yerel pazarda ilk tercih (Marketing Türkiye, Kasım 2025).",
+      "hedef_kitle": "Hassas cilt / bilinçli tüketici",
+      "birincil_metin": "🌸 Cildiniz en nazik bakımı hak eder. Ariz Ped'in yumuşak temas yüzeyi, hassas bölgede konfor hissi için tasarlandı. İçeriği şeffaf, hissi yumuşak.",
+      "baslik": "Cildinize Nazik, Şeffaf Bakım",
+      "aciklama": "Yumuşak temas yüzeyi ve konfor hissi.",
+      "cta": "İçeriği Keşfet",
+      "hashtags": ["#ArizPed", "#CiltDostu", "#Şeffafİçerik", "#NazikBakım"]
+    },
+    {
+      "id": "T02",
+      "trend": "Nefes alabilirlik / gün boyu ferahlık",
+      "kaynak_icgoru": "Nefes alabilirlik ve ferahlık, konfor odaklı tüketicinin temel beklentisi (nicedayglobal; Marketing Türkiye).",
+      "hedef_kitle": "Konfor arayanlar",
+      "birincil_metin": "✨ Gün boyu ferahlık hissi bir lüks değil, ihtiyaç. Ariz Ped'in nefes alan yapısıyla hareket halindeyken bile kendinizi rahat hissedin. 🌿",
+      "baslik": "Nefes Alan Yapı, Gün Boyu Ferahlık",
+      "aciklama": "Ferahlık hissi veren nefes alabilir tasarım.",
+      "cta": "Şimdi Dene",
+      "hashtags": ["#ArizPed", "#NefesAlan", "#GünBoyuFerahlık", "#Konfor"]
+    },
+    {
+      "id": "T03",
+      "trend": "İnce & discreet tasarım / hareket özgürlüğü",
+      "kaynak_icgoru": "Yoğun tempoda pratik, göze çarpmayan çözüm talebi; genç profesyoneller için taşınabilirlik.",
+      "hedef_kitle": "Genç profesyoneller",
+      "birincil_metin": "🌿 İnce, göze çarpmayan ve güvenilir. Ariz Ped ile toplantıdan spora günün temposuna ayak uydurun; konforunuz sizi yarı yolda bırakmasın. ✨",
+      "baslik": "İnce Tasarım, Özgür Hareket",
+      "aciklama": "Discreet, ince ve pratik günlük çözüm.",
+      "cta": "Detaylı Bilgi",
+      "hashtags": ["#ArizPed", "#İnceTasarım", "#HareketÖzgürlüğü", "#GünlükKonfor"]
+    },
+    {
+      "id": "T04",
+      "trend": "Eğitim & tabu kırma / açık konuşma",
+      "kaynak_icgoru": "Tabuların kırılmasıyla kategori açık konuşulur ve büyür hale geliyor (Marketing Türkiye, Kasım 2025).",
+      "hedef_kitle": "Genel / bilinçli tüketici",
+      "birincil_metin": "🌸 Hijyen hakkında açıkça konuşalım. Doğru ürün seçimi ve düzenli bakım, gün boyu konforun temelidir. Ariz Ped ile kendinize nazik davranmayı öğrenin.",
+      "baslik": "Açık Konuşalım: Doğal Hijyen",
+      "aciklama": "Yargılamayan, doğru hijyen eğitimi.",
+      "cta": "Rehberi Oku",
+      "hashtags": ["#ArizPed", "#DoğalHijyen", "#AçıkKonuşalım", "#KendineİyiBak"]
+    },
+    {
+      "id": "T05",
+      "trend": "Şeffaflık & güven / içerik bilinci",
+      "kaynak_icgoru": "İçerik şeffaflığı yerel rakiplerde (ör. Sleepy Natural) güçlü bir konumlandırma; tüketici malzeme bilgisine önem veriyor.",
+      "hedef_kitle": "Doğal yaşam sevenler",
+      "birincil_metin": "✨ Ne sürdüğünüzü bilmek hakkınız. Ariz Ped, cilde nazik yaklaşımı ve şeffaf içerik anlayışıyla tasarlandı. Sadelik, güvenin ilk adımıdır. 🌿",
+      "baslik": "Şeffaf İçerik, Güvenilir Konfor",
+      "aciklama": "Sade ve anlaşılır malzeme yaklaşımı.",
+      "cta": "İçeriği İncele",
+      "hashtags": ["#ArizPed", "#Şeffaflık", "#DoğalYaşam", "#Güven"]
+    },
+    {
+      "id": "T06",
+      "trend": "Pratiklik / taşınabilir hijyen",
+      "kaynak_icgoru": "Yoğun tempoda kolay, taşınabilir ve güvenilir çözüm arayışı.",
+      "hedef_kitle": "Genç profesyoneller / hareket halindeki kullanıcı",
+      "birincil_metin": "🌿 Çantanıza atın, gün boyu rahat edin. Ariz Ped pratik ve hijyenik tasarımıyla her anınızda yanınızda — konforu yanınızda taşıyın. 🌸",
+      "baslik": "Pratik, Hijyenik, Her An Yanınızda",
+      "aciklama": "Taşınabilir, kolay günlük bakım.",
+      "cta": "Alışverişe Başla",
+      "hashtags": ["#ArizPed", "#PratikBakım", "#Taşınabilir", "#Ferahlık"]
+    },
+    {
+      "id": "T07",
+      "trend": "Sürdürülebilirlik merakı (iddiasız eğitim)",
+      "kaynak_icgoru": "Plastik atığı endişesi ve alternatiflere ilgi büyüyor (Persistence; Business Research Insights). Ürünün parçalanabilirliği DOĞRULANMADIĞI için çevre iddiası yapılmaz; eğitim sunulur.",
+      "hedef_kitle": "Sürdürülebilirlik meraklıları",
+      "birincil_metin": "✨ Bilinçli tüketim, doğru bilgiyle başlar. Menstrüel ürün seçeneklerini ve atık etkisini birlikte inceleyelim; size en uygun konforu bilinçle seçin. 🌿",
+      "baslik": "Bilinçli Seçim, Doğru Bilgi",
+      "aciklama": "Çevre iddiası değil, eğitici ve şeffaf yaklaşım.",
+      "cta": "Rehberi Oku",
+      "hashtags": ["#ArizPed", "#BilinçliTüketim", "#DoğalHijyen", "#Şeffaflık"],
+      "uyari": "Bu varyasyon çevre/parçalanabilirlik İDDİASI içermez; ürün etiketi/sertifikası doğrulanmadan 'biodegradable/çevre dostu' ifadesi EKLEMEYİN."
+    }
+  ],
+  "ab_test_onerileri": {
+    "kombinasyon": "Her trend varyasyonu için birincil_metin × baslik × CTA kombinasyonlarını test edin.",
+    "gorsel_eslesme": "Kare: ariz_ped_gorsel_gercek.png (Feed); Reels/Story: ariz_ped_video_gercek.mp4.",
+    "kazanan_olcegi": "Etkileşim (kaydetme/paylaşma) ve tıklama oranına göre kazananı ölçekleyin.",
+    "onceelik": "Cilt önce (T01) ve şeffaflık (T05) en güçlü doğrulanabilir sinyallerdir; önce bunları test edin."
+  },
+  "guardrails": {
+    "kacinilan_iddialar": [
+      "Anion / negatif iyon / aktif oksijen sağlık iddiası",
+      "'WHO jinekolojik sorunların %63'ü' istatistiği",
+      "Bakteri inhibisyonu / tedavi / iyileştirme iddiası",
+      "Kanıtsız '%100 kimyasalsız' veya 'biyolojik parçalanabilir' mutlak ifadesi"
+    ],
+    "placeholder": "Köşeli parantezli alanlar gerçek ürün etiketiyle doldurulmadan yayınlanmaz.",
+    "gercek_paylasim": "Metricool kimlik bilgileri (DPAPI vault) + herkese açık medya URL'leri + açık onay gerekir; şu an yalnızca simülasyon."
+  }
+}

@@ -1,6 +1,7 @@
 import os
 import re
 import json
+import hmac
 import logging
 import hashlib
 import platform
@@ -53,8 +54,42 @@ logging.basicConfig(
 )
 logger = logging.getLogger("WhatsAppAgentBridge")
 
-WEBHOOK_VERIFY_TOKEN = os.environ.get("WHATSAPP_WEBHOOK_VERIFY_TOKEN", "TRM_NIRVANA_VERIFY_2026")
-WHATSAPP_API_TOKEN = os.environ.get("WHATSAPP_API_TOKEN", "")
+# Ayarlar once Windows DPAPI kasasindan yuklenir; kodda tek sir default'u kalmaz.
+try:
+    from trm_live_config import load_trm_environment
+    load_trm_environment()
+except Exception as _kasa_hata:
+    logger.warning("DPAPI kasa okunamadi, yalniz ortam degiskenleri kullanilacak: %s", _kasa_hata)
+
+WEBHOOK_VERIFY_TOKEN = os.environ.get("WHATSAPP_WEBHOOK_VERIFY_TOKEN", "")
+# Eski v18.0 serbest metin gonderimi bu dosyadan KALDIRILDI. Tek cikis yolu
+# gonderim_whatsapp.py: APPROVED sablon + sha256 opt-in defteri + cift anahtar
+# (dry_run=False VE TRM_WHATSAPP_GONDERIM_IZNI=ACIK). Modul yuklenemezse köprü
+# hicbir sey gondermez (fail-closed); eski urllib yoluna geri donus yoktur.
+# WHATSAPP_API_TOKEN ve WHATSAPP_PHONE_NUMBER_ID artık burada okunmaz; okuyucu
+# tek yer moduldur (degerler hicbir zaman loga ya da yanita yazilmaz).
+# Eski hatira: URL'de sabit "PHONE_NUMBER_ID" birakilmisti, Meta 404 donduruyor
+# ve köprü sessizce mock'a dusuyordu. Mock yolu da kaldirildi.
+try:
+    from gonderim_whatsapp import (ALAN_IZIN, IZIN_DEGERI, GonderimHatasi,
+                                   WhatsAppGonderici, numara_normalize)
+    WA_MODUL_AKTIF = True
+    WA_MODUL_HATA = ""
+except Exception as _wa_hata:
+    ALAN_IZIN, IZIN_DEGERI = "TRM_WHATSAPP_GONDERIM_IZNI", "ACIK"
+    GonderimHatasi = None
+    WhatsAppGonderici = None
+    numara_normalize = None
+    WA_MODUL_AKTIF = False
+    WA_MODUL_HATA = "%s: %s" % (type(_wa_hata).__name__, _wa_hata)
+    logger.warning("gonderim_whatsapp yuklenemedi; gonderim kapali (fail-closed): %s",
+                   WA_MODUL_HATA)
+
+# Webhook yanitlarinin gidecegi APPROVED sablon. Bos birakilirsa köprü gelen
+# mesaja HICBIR sey gondermez; AI yaniti yalnizca loga ve JSON yanitina yazilir.
+# AI metni bilerek sablon degiskenine doldurulmaz: onayli metin degisken
+# mekanizmasiyla atlatilamaz.
+TRM_WHATSAPP_ONAY_SABLONU = os.environ.get("TRM_WHATSAPP_ONAY_SABLONU", "").strip()
 AFFILIATE_BASE_URL = "https://trendurunlermarket.com/aff"
 
 SUPPORTED_LANGUAGES = ["tr", "en", "de"]
@@ -1490,13 +1525,17 @@ def _sanitize_number(raw: str) -> str:
 def dashboard():
     """Ana kontrol paneli - 161 ajan durumu görüntüleme"""
     try:
-        panel_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "DASHBOARD.html")
-        if os.path.exists(panel_path):
+        kok = os.path.dirname(os.path.abspath(__file__))
+        # Panel kökte değil "HTML Paneli Dosyası" altındaydı: "/" daima 404
+        # dönüyordu. İki konum da aranır.
+        adaylar = [os.path.join(kok, "DASHBOARD.html"),
+                   os.path.join(kok, "HTML Paneli Dosyası", "DASHBOARD.html")]
+        panel_path = next((p for p in adaylar if os.path.exists(p)), None)
+        if panel_path:
             from flask import send_from_directory
-            return send_from_directory(os.path.dirname(os.path.abspath(__file__)), "DASHBOARD.html")
-        else:
-            logger.error("DASHBOARD.html dosyası bulunamadı")
-            return jsonify({"status": "error", "message": "Dashboard dosyası bulunamadı"}), 404
+            return send_from_directory(os.path.dirname(panel_path), os.path.basename(panel_path))
+        logger.error("DASHBOARD.html dosyası bulunamadı: %s", adaylar)
+        return jsonify({"status": "error", "message": "Dashboard dosyası bulunamadı"}), 404
     except Exception as e:
         logger.error(f"Dashboard yüklenirken hata: {e}")
         return jsonify({"status": "error", "message": str(e)}), 500
@@ -1585,9 +1624,11 @@ def whatsapp_webhook_verify():
     token = request.args.get("hub.verify_token")
     challenge = request.args.get("hub.challenge")
 
-    logger.info(f"Webhook dogrulama istegi: mode={mode}, token=***, challenge={challenge}")
+    # token loglanmaz: dogrulama anahtarinin ilk hali gunluklere dusurulmez
+    logger.info("Webhook dogrulama istegi: mode=%s, token_iz=%s",
+                mode, hashlib.sha256((token or "").encode("utf-8")).hexdigest()[:10])
 
-    if mode == "subscribe" and token == WEBHOOK_VERIFY_TOKEN:
+    if WEBHOOK_VERIFY_TOKEN and hmac.compare_digest(token or "", WEBHOOK_VERIFY_TOKEN) and mode == "subscribe":
         logger.info("✅ Webhook basariyla dogrulandi.")
         return challenge, 200
     else:
@@ -1649,12 +1690,20 @@ def whatsapp_webhook():
         "reply_preview": ai_response[:200],
     })
 
-    _dispatch_reply(sanitized_from, ai_response)
+    gonderildi = _dispatch_reply(sanitized_from, ai_response, dry_run=False,
+                                 etiket="webhook-yanit")
 
-    logger.info(f"✅ Yanit hazir ve gonderildi (niyet={analysis['niyet']}, dil={detected_lang})")
+    if gonderildi:
+        logger.info(f"✅ Yanit gönderildi (niyet={analysis['niyet']}, dil={detected_lang})")
+    else:
+        logger.warning("⚠️ Yanıt gönderilmedi; ret sebebi SON_GONDERIM içinde. "
+                       "Yanıt yine de logda ve JSON gövdesinde (Meta webhook "
+                       "yanıt gövdesini okumaz). (niyet=%s, dil=%s)",
+                       analysis["niyet"], detected_lang)
     return jsonify({
         "status": "success",
         "reply": ai_response,
+        "gonderim": dict(SON_GONDERIM, gonderildi=gonderildi),
         "analysis": analysis,
         "from": sanitized_from,
         "detected_language": detected_lang,
@@ -1662,39 +1711,73 @@ def whatsapp_webhook():
     })
 
 
-def _dispatch_reply(to_number: str, text: str) -> bool:
-    try:
-        if WHATSAPP_API_TOKEN:
-            import urllib.request
-            payload = json.dumps({
-                "messaging_product": "whatsapp",
-                "to": to_number,
-                "text": {"body": text}
-            }).encode("utf-8")
-            req = urllib.request.Request(
-                "https://graph.facebook.com/v18.0/PHONE_NUMBER_ID/messages",
-                data=payload,
-                headers={
-                    "Authorization": f"Bearer {WHATSAPP_API_TOKEN}",
-                    "Content-Type": "application/json"
-                },
-                method="POST",
-            )
-            try:
-                with urllib.request.urlopen(req, timeout=10) as resp:
-                    logger.info(f"Graph API cevabi: {resp.status} {resp.read()[:200]}")
-                    return resp.status == 200
-            except Exception as api_err:
-                logger.warning(f"Graph API cagrisi basarisiz (mock kullaniliyor): {api_err}")
+SON_GONDERIM = {}
 
-        logger.info(
-            f"[MOCK DISPATCH] -> {to_number}\n"
-            f"---- YANIT ----\n{text[:400]}{'...' if len(text) > 400 else ''}\n----------------"
-        )
-        return True
-    except Exception as e:
-        logger.error(f"Yanit gonderim hatasi: {e}")
+
+def _dispatch_reply(to_number: str, text: str, *, sablon=None, paramlar=None,
+                    dil=None, dry_run=None, etiket="webhook-yanit") -> bool:
+    """Tek çıkış kapısı: gonderim_whatsapp.WhatsAppGonderici.gonder().
+
+    Eski davranış (v18.0 URL'ine serbest metin POST + başarısızsa sessiz mock)
+    kaldırıldı. Artık:
+      * sablon adı yoksa gönderim REDDEDİLİR - serbest metin ilk mesaj olamaz.
+      * `text` (AI yanıtı) sablon değişkeni olarak Meta'ya iletilmez; onaylı
+        şablon metninin yerine geçmez.
+      * opt-in, APPROVED durumu, değişken denetimi ve çift anahtar kapılarının
+        hepsi modülün içindedir; burada atlanamaz.
+      * modül yoksa ya da kapılardan dönerse False döner; caller başarı
+        iddia edemez. Sonuç SON_GONDERIM'e maskeli olarak yazılır.
+    """
+    SON_GONDERIM.clear()
+    if not WA_MODUL_AKTIF:
+        SON_GONDERIM.update({"ok": False, "ret_kodu": "modul_yok", "sebep": WA_MODUL_HATA})
+        logger.error("Gönderim yapılmadı: gonderim_whatsapp modülü yok (%s).", WA_MODUL_HATA)
         return False
+
+    sablon_adi = (sablon or TRM_WHATSAPP_ONAY_SABLONU or "").strip()
+    if not sablon_adi:
+        SON_GONDERIM.update({"ok": False, "ret_kodu": "sablon_zorunlu",
+                             "sebep": "APPROVED şablon adı verilmedi; serbest metin "
+                                      "gönderimi bu köprüden kaldırıldı"})
+        logger.warning("Yanıt GONDERILMEDI (%s): sablon yok. Hazır metin uzunlugu=%d; "
+                       "AI yaniti sablon degiskeni olarak gonderilmez. "
+                       "TRM_WHATSAPP_ONAY_SABLONU ayarlayin veya sablon adli cagri yapin.",
+                       _gizli_numara(to_number), len(text or ""))
+        return False
+
+    try:
+        sonuc = WhatsAppGonderici().gonder(
+            to_number, sablon_adi, list(paramlar or []),
+            dil=(dil or DEFAULT_LANGUAGE), dry_run=dry_run, etiket=etiket)
+    except GonderimHatasi as hata:
+        SON_GONDERIM.update(hata.sozluk())
+        logger.warning("Yanıt kapıdan döndü: %s (%s)", hata.kod,
+                       _gizli_numara(to_number))
+        return False
+    except Exception as hata:
+        SON_GONDERIM.update({"ok": False, "ret_kodu": "beklenmeyen",
+                             "sebep": type(hata).__name__})
+        logger.error("Yanit gonderim hatasi: %s", type(hata).__name__)
+        return False
+
+    SON_GONDERIM.update(sonuc)
+    gitti = bool(sonuc.get("ok")) and sonuc.get("mod") == "gercek"
+    logger.info("WhatsApp %s: %s / %s%s", sonuc.get("mod"),
+                sonuc.get("numara_maske", _gizli_numara(to_number)), sablon_adi,
+                "" if not sonuc.get("zorlanmis_kuru") else
+                " (izin kapalı: paket çıkmadı, kuru modda kaldı)")
+    return gitti
+
+
+def _gizli_numara(raw) -> str:
+    """Loglara yazılacak maske; ham numara hiçbir log satırına gitmez."""
+    if not WA_MODUL_AKTIF or numara_normalize is None:
+        return "***"
+    try:
+        from gonderim_whatsapp import numara_maskele
+        return numara_maskele(numara_normalize(str(raw or "")))
+    except Exception:
+        return "***"
 
 
 @app.route("/webhook/health", methods=["GET"])
@@ -1709,6 +1792,8 @@ def health_check():
             "persistence": "active",
             "trend_products_count": len(analyzer._trend_products),
             "affiliate_partners_count": len(response_gen._affiliate_partners),
+            "whatsapp_gonderim": _gonderim_kanali(),
+            "whatsapp_onay_sablonu": TRM_WHATSAPP_ONAY_SABLONU or "ayarlanmadi",
         }
     })
 
@@ -1797,8 +1882,7 @@ def health_all():
     except Exception:
         pass
     try:
-        trm_token = os.environ.get("TRM_API_KEY", "TRM_SECURE_TOKEN_2026")
-        checks["trm"] = len(trm_token) > 8
+        checks["trm"] = len(os.environ.get("TRM_API_KEY", "")) > 8
     except Exception:
         pass
     try:
@@ -2069,15 +2153,86 @@ def yedeklerim_panel():
 
 
 # API Key Middleware - CEO_API_KEY ile kesin doğrulama
-CEO_API_KEY = os.environ.get("CEO_API_KEY", "trm-secure-ceo-key-2026")
+CEO_API_KEY = os.environ.get("CEO_API_KEY", "")
+# Gerçek gönderici: Chrome/WhatsApp Web sürücüsünün tek sahibi api_server_2.py
+# (port 5000). Köprü o sürücüyü asla kendisi açmaz, yoksa iki süreç aynı
+# numaraya iki kez mesaj basar.
+TRM_SENDER_URL = os.environ.get("TRM_SENDER_URL", "http://127.0.0.1:5000").rstrip("/")
+TRM_DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "trm_veritabani.db")
+# Yerel testi kolaylaştırma: 127.0.0.1'den gelen çağrılarda anahtar aranmaz.
+# Dışarıdan gelen HER istek CEO_API_KEY ile doğrulanmak zorundadır (fail-closed).
+LOCAL_TOKEN_SERBEST = os.environ.get("TRM_LOCAL_TOKEN_SERBEST", "1").strip().lower() in (
+    "1", "true", "evet", "on", "acik")
+
+
+def _json_hata(mesaj, kod=400, **ek):
+    govde = {"status": "error", "message": mesaj}
+    govde.update(ek)
+    return jsonify(govde), kod
+
+
+def _govde():
+    """Content-Type eksik/yanlış ya da gövde bozuk JSON olsa bile patlamaz."""
+    data = request.get_json(silent=True)
+    if data is None and request.form:
+        data = request.form.to_dict()
+    if data is None and request.args:
+        data = request.args.to_dict()
+    return data if isinstance(data, dict) else None
+
+
+def _yerel_mi():
+    return (request.remote_addr or "") in ("127.0.0.1", "::1", "::ffff:127.0.0.1")
+
+
+def _token_dogrula():
+    """Yetki tamamsa None, değilse JSON hata yanıtı döner."""
+    if LOCAL_TOKEN_SERBEST and _yerel_mi():
+        return None
+    if not CEO_API_KEY:
+        logger.error("CEO_API_KEY tanımlı değil; %s kapalı (fail-closed).", request.path)
+        return _json_hata("API anahtarı yapılandırılmamış (CEO_API_KEY boş)", 503)
+    key = request.headers.get("X-API-Key") or ""
+    auth = request.headers.get("Authorization") or ""
+    if not key and auth.startswith("Bearer "):
+        key = auth[len("Bearer "):].strip()
+    if not key:
+        return _json_hata("Unauthorized or missing token", 401)
+    if not hmac.compare_digest(key, CEO_API_KEY):
+        # Anahtarın içeriği (hatta ön eki bile) loglara yazılmaz.
+        logger.warning("Geçersiz CEO API key denemesi - IP: %s", request.remote_addr)
+        return _json_hata("Unauthorized or missing token", 401)
+    return None
+
+
+@app.errorhandler(400)
+@app.errorhandler(401)
+@app.errorhandler(403)
+@app.errorhandler(404)
+@app.errorhandler(405)
+@app.errorhandler(415)
+@app.errorhandler(500)
+@app.errorhandler(503)
+def _json_error(hata):
+    """HTML hata sayfası istemcide JSONDecodeError üretiyordu; API yolları
+    artık her durumda JSON döner."""
+    kod = getattr(hata, "code", 500)
+    if request.path.startswith(("/api/", "/webhook/", "/panel/", "/yedeklerim/")):
+        return jsonify({
+            "status": "error",
+            "message": getattr(hata, "description", "") or str(hata),
+            "code": kod,
+            "yol": request.path,
+        }), kod
+    return hata
+
 
 def require_api_key(f):
     """X-API-Key başlığını kontrol eden decorator - fail-closed güvenlik."""
     def decorated_function(*args, **kwargs):
-        key = request.headers.get("X-API-Key")
-        if not key or key != CEO_API_KEY:
-            logger.warning(f"Geçersiz CEO API key denemesi - IP: {request.remote_addr}, Key: {key[:10] if key else 'None'}...")
-            abort(401, description="Geçersiz: CEO API anahtarı gereklidir")
+        yetki = _token_dogrula()
+        if yetki:
+            return yetki
         return f(*args, **kwargs)
     return decorated_function
 
@@ -2446,10 +2601,217 @@ def agents_live():
         }), 500
 
 
+# ---------------------------------------------------------------------------
+# GÖNDERİM API'Sİ: /api/send (canlı veya hazırlık) + /api/test-send (kolaylık)
+# ---------------------------------------------------------------------------
+KUYRUK_DURUM_SORGUSU = """
+SELECT
+    COUNT(*) AS toplam,
+    COALESCE(SUM(CASE WHEN COALESCE(izin, 0) = 1 THEN 1 ELSE 0 END), 0) AS izinli,
+    COALESCE(SUM(CASE WHEN COALESCE(izin, 0) = 1 AND COALESCE(opt_out, 0) = 0
+                       AND COALESCE(TRIM(telefon), '') <> ''
+                       AND COALESCE(gonderim_durumu, 'gonderime_hazir') IN ('gonderime_hazir', 'hata')
+                      THEN 1 ELSE 0 END), 0) AS sirada,
+    COALESCE(SUM(CASE WHEN gonderim_durumu = 'gonderiliyor' THEN 1 ELSE 0 END), 0) AS gonderiliyor,
+    COALESCE(SUM(CASE WHEN gonderim_durumu = 'gonderildi' THEN 1 ELSE 0 END), 0) AS gonderildi,
+    COALESCE(SUM(CASE WHEN COALESCE(opt_out, 0) = 1 THEN 1 ELSE 0 END), 0) AS opt_cikan
+FROM esnaflar
+"""
+
+
+def _guvenli_json(metin):
+    try:
+        return json.loads(metin)
+    except (TypeError, ValueError):
+        return (metin or "")[:500]
+
+
+def _gonderim_kanali():
+    """Yanıtlarda görünen dürüst durum etiketi. 'mock' artık yok: modül yoksa
+    gönderim yoktur, izin yoksa paket çıkmaz."""
+    if not WA_MODUL_AKTIF:
+        return "modul_yok"
+    ara = WhatsAppGonderici()
+    if not ara.hazir_mi():
+        return "kuru_mod (eksik kurulum)"
+    if not ara.izin_acik_mi():
+        return "hazir (izin KAPALI: " + ALAN_IZIN + " != " + IZIN_DEGERI + ")"
+    return "cloud_api (" + ALAN_IZIN + "=ACIK)"
+
+
+def _gonder(alici, metin, kip, esnaf_id, sablon=None, paramlar=None, dil=None):
+    if kip == "dry_run":
+        return jsonify({
+            "status": "success", "dry_run": True, "kanal": "yok",
+            "esnaf_id": esnaf_id, "alici": alici, "metin_uzunluk": len(metin),
+            "sablon": sablon or TRM_WHATSAPP_ONAY_SABLONU or None,
+            "onizleme": metin[:160],
+            "mesaj": "Hazırlık modu: hiçbir mesaj gönderilmedi, veritabanına dokunulmadı. "
+                     "Canlı modda serbest metin değil APPROVED şablon gider.",
+        })
+
+    if esnaf_id is not None:
+        # Chrome/WhatsApp Web sürücüsünün tek sahibi api_server_2.py; köprü
+        # sürücü açmak yerine ona HTTP ile iş emri verir.
+        import urllib.error
+        import urllib.request
+        govde = json.dumps({"esnaf_id": esnaf_id}).encode("utf-8")
+        istek = urllib.request.Request(
+            f"{TRM_SENDER_URL}/api/esnaf_tanitim_gonder",
+            data=govde,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(istek, timeout=300) as yanit:
+                sonuc = _guvenli_json(yanit.read().decode("utf-8", "replace"))
+            return jsonify({"status": "success", "kanal": "selenium",
+                            "esnaf_id": esnaf_id, "gonderim": sonuc})
+        except urllib.error.HTTPError as hata:
+            return _json_hata(f"Gönderici sunucusu {hata.code} döndürdü", hata.code,
+                              gonderim=_guvenli_json(hata.read().decode("utf-8", "replace")))
+        except Exception as hata:
+            return _json_hata(
+                f"Gönderici sunucusuna ulaşılamadı ({TRM_SENDER_URL}): {hata}", 502,
+                ipucu="api_server_2.py 5000 portunda çalışmalı ya da TRM_SENDER_URL ayarlanmalı")
+
+    kanal = _gonderim_kanali()
+    if not sablon:
+        # Cagri, hangi APPROVED sablonu gonderdigini acikca soylemek zorunda.
+        # TRM_WHATSAPP_ONAY_SABLONU yalnizca webhook otomatik yaniti icindir;
+        # buradan sessizce varsayilana gonderilmez.
+        return _json_hata("Serbest metin canlı gönderimi kaldırıldı: gövdede "
+                          "'template_name' zorunlu (APPROVED bir şablon). Metin "
+                          "alanı yalnızca dry_run önizlemesidir; AI/metin girdisi "
+                          "şablon değişkeni olarak iletilmez.", 400, kanal=kanal,
+                          ret_kodu="sablon_zorunlu",
+                          ipucu="data/whatsapp_sablonlari.json + --opt-in-ekle; "
+                                "ayrıca " + ALAN_IZIN + "=" + IZIN_DEGERI + " gerekir")
+    gitti = _dispatch_reply(alici, metin, sablon=sablon, paramlar=paramlar,
+                            dil=dil, dry_run=False, etiket="api-send")
+    if gitti:
+        return jsonify({"status": "success", "kanal": kanal, "alici": alici,
+                        "sablon": (sablon or TRM_WHATSAPP_ONAY_SABLONU),
+                        "metin_uzunluk": len(metin),
+                        "gonderim": {k: v for k, v in SON_GONDERIM.items()
+                                     if k in ("mesaj_id", "durum", "http", "deneme",
+                                              "numara_maske", "sablon", "mod",
+                                              "zorlanmis_kuru", "zaman")}})
+    return _json_hata("Mesaj gönderilmedi (kapıdan döndü veya izin kapalı); ayrıntı "
+                      "logs/whatsapp_agent_bridge.log içinde", 502, kanal=kanal,
+                      ret_kodu=SON_GONDERIM.get("ret_kodu", "bilinmeyen"),
+                      sebep=str(SON_GONDERIM.get("sebep", ""))[:300],
+                      zorlanmis_kuru=bool(SON_GONDERIM.get("zorlanmis_kuru")))
+
+
+def _send_isle(data):
+    """/api/send ve /api/test-send'in ortak gövde işleyişi.
+
+    Canlı modda gönderilen tek şey APPROVED şablondur: template_name|sablon
+    (+ parameters|param listesi). 'text' alanı kalmaya devam eder ama ancak
+    dry_run önizlemesi ve uzunluk logu için; canlı modda tek başına hiçbir
+    yere gitmez ve şablon değişkeni olarak da kullanılmaz.
+    """
+    alici = str(data.get("to") or data.get("telefon") or "").strip()
+    metin = str(data.get("text") or data.get("mesaj") or "").strip()
+    sablon = str(data.get("template_name") or data.get("sablon") or "").strip()
+    ham_param = data.get("parameters") or data.get("param") or []
+    if isinstance(ham_param, (str, bytes)):
+        ham_param = [ham_param]
+    if not isinstance(ham_param, list):
+        return _json_hata("'parameters' bir liste olmalı", 400, parameters=type(ham_param).__name__)
+    paramlar = [str(p) for p in ham_param]
+    dil = str(data.get("dil") or DEFAULT_LANGUAGE)
+    esnaf_id = data.get("esnaf_id")
+    if esnaf_id in (None, ""):
+        esnaf_id = None
+    else:
+        try:
+            esnaf_id = int(esnaf_id)
+        except (TypeError, ValueError):
+            return _json_hata("'esnaf_id' tamsayı olmalı", 400)
+
+    kip = str(data.get("mode") or "").strip().lower()
+    if not kip:
+        kip = "dry_run" if str(data.get("dry_run", "")).strip().lower() in ("1", "true", "evet") else "live"
+    if kip not in ("dry_run", "live"):
+        return _json_hata("Bilinmeyen 'mode'; geçerli değerler: dry_run | live", 400, mode=kip)
+
+    if esnaf_id is None:
+        if not (metin or sablon):
+            return _json_hata("'template_name' (canlı modda zorunlu) ya da 'text' "
+                              "(yalnızca dry_run önizleme) verin", 400)
+        if not alici:
+            return _json_hata("'to' (telefon, 90...) zorunlu; hazır şablon için 'esnaf_id' verin", 400)
+
+    return _gonder(alici, metin, kip, esnaf_id, sablon=sablon or None,
+                   paramlar=paramlar, dil=dil)
+
+
+@app.route("/api/send", methods=["POST"])
+def api_send():
+    """{to,template_name,parameters} ya da {esnaf_id} ile gönderim; mode=dry_run|live.
+    Canlı modda serbest metin YOKTUR: yalnızca APPROVED şablon, opt-in defterindeki
+    tek bir alıcıya ve TRM_WHATSAPP_GONDERIM_IZNI=ACIK ile çıkar.
+    Yanıt her zaman JSON: eksik header/bozuk gövde HTML ya da istisna üretmez."""
+    yetki = _token_dogrula()
+    if yetki:
+        return yetki
+    data = _govde()
+    if data is None:
+        return _json_hata('Geçersiz/eksik gövde: "Content-Type: application/json" ile '
+                          '{"to":"90...","text":"...","mode":"dry_run"} gönderin', 400)
+    return _send_isle(data)
+
+
+@app.route("/api/test-send", methods=["POST", "GET"])
+def api_test_send():
+    """Test kolaylığı: boş istekte bile çalışır, varsayılan mod dry_run'dır ve
+    localhost'ta token istenmez (TRM_LOCAL_TOKEN_SERBEST=0 ile kapatılabilir)."""
+    yetki = _token_dogrula()
+    if yetki:
+        return yetki
+    data = _govde() or {}
+    data.setdefault("mode", "dry_run")
+    data.setdefault("to", "905420000000")
+    data.setdefault("text", "TRM köprü testi: API yanıt veriyor (gerçek mesaj gönderilmedi).")
+    return _send_isle(data)
+
+
+@app.route("/api/queue/status", methods=["GET"])
+def api_queue_status():
+    """Salt okunur kuyruk görünümü. izin=1 satırlarını tarayıp gönderen işçi
+    api_server_2.py içindeki 'otonom-gonderim' thread'idir; köprü ikinci bir
+    gönderim işçisi çalıştırmaz (aynı numaraya çift mesaj riski)."""
+    yetki = _token_dogrula()
+    if yetki:
+        return yetki
+    import sqlite3
+    try:
+        conn = sqlite3.connect(f"file:{TRM_DB_PATH}?mode=ro", uri=True)
+        conn.row_factory = sqlite3.Row
+    except Exception as hata:
+        return _json_hata(f"Kuyruk veritabanı açılamadı ({TRM_DB_PATH}): {hata}", 503)
+    try:
+        kuyruk = dict(conn.execute(KUYRUK_DURUM_SORGUSU).fetchone())
+    except Exception as hata:
+        conn.close()
+        return _json_hata(f"Kuyruk sorgusu başarısız (şema göçü bekliyor olabilir): {hata}", 503)
+    conn.close()
+    kuyruk["islemci"] = {
+        "gonderim_bayragi": os.environ.get("OTONOM_GONDERIM", "0"),
+        "worker": "api_server_2.py/otonom-gonderim",
+        "gonderici_url": TRM_SENDER_URL,
+    }
+    return jsonify({"status": "success", "kuyruk": kuyruk})
+
+
 if __name__ == "__main__":
-    # CEO_API_KEY doğrulama mekanizması - kesin garanti
-    ceo_key = os.environ.get("CEO_API_KEY", "trm-secure-ceo-key-2026")
-    logger.info(f"CEO API Key doğrulama aktif: {ceo_key[:10]}...")
+    # CEO_API_KEY doğrulama mekanizması - kesin garanti (anahtar loglanmaz)
+    if not os.environ.get("CEO_API_KEY"):
+        logger.error("CEO_API_KEY boş; /api/agents/live 503 dönecek (fail-closed).")
+    else:
+        logger.info("CEO API Key doğrulama aktif.")
     
     # Port 5001 - orchestrator_api ile çakışmayı önlemek için değiştirildi
     port = 5001

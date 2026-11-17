@@ -2,7 +2,8 @@
 """Esnafa giden WhatsApp tanıtım mesajının TEK kaynağı (metin kilidi).
 
 Bu modül dışındaki hiçbir yer serbest metinle tanıtım göndermemeli;
-api_server_2.py ve panel buradaki `esnaf_tanitim_metni()` çıktısını kullanır.
+api_server_2.py ve panel buradaki `esnaf_tanitim_metni()` (panel tanıtımı) veya
+`saha_mesaji()` (Derya saha mesajı) çıktısını kullanır.
 """
 
 import re
@@ -27,6 +28,22 @@ SABLON = (
 
 ZORUNLU_ALANLAR = ("isletme", "adres")
 SESSIZ_YETKILI = "Yetkili"
+
+# Onaylı SAHA metni (Derya). Bu kalıbın dışına çıkılmaz; `{kod}` işletmenin
+# kasasındaki gerçek onay kodudur, bu yüzden kod boşsa metin hiç üretilmez:
+# "kodsuz mesaj" demek, alıcıya var olmayan bir kod göstermek demektir.
+SAHA_SABLON = (
+    "Merhabalar {isletme}, iyi günler dilerim! 👋\n\n"
+    "Ben Derya. Kuşadası'ndaki potansiyel müşteri kitlesini doğrudan "
+    "işletmenize yönlendiren TRM Akıllı Refah sisteminden yazıyorum.\n\n"
+    "Sistemdeki kaydınız tamamlandı ve size özel Akıllı Onay Kodunuz "
+    "oluşturuldu: *{kod}*\n"
+    "Üstelik ilk 5 müşteride sizden %0 komisyon alıyoruz, sistemi tamamen "
+    "ücretsiz test edebilirsiniz.\n\n"
+    "Merak ettiğiniz bir detay olursa her zaman buradan yazabilirsiniz, "
+    "bol kazançlar dilerim! 😊"
+)
+SAHA_ZORUNLU = ("isletme", "kod")
 
 
 class SablonHatasi(ValueError):
@@ -54,5 +71,21 @@ def esnaf_tanitim_metni(isletme, adres, yetkili=None):
 
     metin = SABLON.format(**alanlar)
     if re.search(r"\[[^\]\n]{0,40}\]", metin):
+        raise SablonHatasi(["yer tutucu denetimi"])
+    return metin
+
+
+def saha_mesaji(isletme, kod):
+    """Onaylı saha metnini üretir. İşletme adı VEYA onay kodu boşsa
+    SablonHatasi fırlatır: kodu olmayan esnafa 'kodsuz' mesaj gitmez."""
+    alanlar = {
+        "isletme": _alanlastir(isletme, 80),
+        "kod": _alanlastir(kod, 40),
+    }
+    eksik = [ad for ad in SAHA_ZORUNLU if not alanlar[ad]]
+    if eksik:
+        raise SablonHatasi(eksik)
+    metin = SAHA_SABLON.format(**alanlar)
+    if re.search(r"\[[^\]\n]{0,40}\]", metin) or "{" in metin or "}" in metin:
         raise SablonHatasi(["yer tutucu denetimi"])
     return metin
