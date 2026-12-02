@@ -1,0 +1,46 @@
+{
+  "kuleler": [
+    {
+      "id": 1,
+      "durum": "saglam"
+    },
+    {
+      "id": 2,
+      "durum": "saglam"
+    },
+    {
+      "id": 3,
+      "durum": "bakim"
+    },
+    {
+      "id": 4,
+      "durum": "saglam"
+    },
+    {
+      "id": 5,
+      "durum": "saglam"
+    },
+    {
+      "id": 6,
+      "durum": "saglam"
+    },
+    {
+      "id": 7,
+      "durum": "saglam"
+    },
+    {
+      "id": 8,
+      "durum": "saglam"
+    },
+    {
+      "id": 9,
+      "durum": "saglam"
+    },
+    {
+      "id": 10,
+      "durum": "saglam"
+    }
+  ],
+  "timestamp": "2026-11-27T00:00:00",
+  "kaynak": "nirvana_saglik_raporu"
+}

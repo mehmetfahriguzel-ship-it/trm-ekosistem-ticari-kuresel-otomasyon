@@ -156,6 +156,7 @@ class EmergencyKillSwitch:
         """Return the fixed allowlist of data/config/log files under project_root."""
         root = self.project_root
         candidates = [
+            root / "data" / "sosyal_imece.db",
             root / "config" / "single_active_set.json",
             root / "secrets.env",
             root / "config.env",

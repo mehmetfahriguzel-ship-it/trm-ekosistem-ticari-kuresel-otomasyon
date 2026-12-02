@@ -1,0 +1,35 @@
+[
+    {
+        "zaman": "2026-11-24 17:32:33",
+        "katilimci_id": 1,
+        "brut": 100000.0,
+        "katilimci_payi": 40000.0,
+        "irsa_isletme_payi": 60000.0,
+        "durum": "ONAYLANDI"
+    },
+    {
+        "zaman": "2026-11-24 17:32:33",
+        "katilimci_id": 2,
+        "brut": 100000.0,
+        "katilimci_payi": 40000.0,
+        "irsa_isletme_payi": 60000.0,
+        "durum": "ONAYLANDI"
+    },
+    {
+        "zaman": "2026-11-24 17:40:57",
+        "islem_tipi": "EMEKLI_REFAH_DAGITIMI",
+        "ay": "2026-11",
+        "toplam_tutar": 23999.999999999996,
+        "kisi_sayisi": 1,
+        "birim_tutar": 23999.999999999996,
+        "durum": "ONAYLANDI"
+    },
+    {
+        "zaman": "2026-11-24 22:32:34",
+        "katilimci_id": 5,
+        "brut": 50000.0,
+        "katilimci_payi": 64800.0,
+        "irsa_isletme_payi": -14800.0,
+        "durum": "ONAYLANDI"
+    }
+]

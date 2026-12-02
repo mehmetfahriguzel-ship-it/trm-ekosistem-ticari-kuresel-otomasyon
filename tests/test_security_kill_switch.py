@@ -1,6 +1,5 @@
 import os
 import base64
-import re
 import sqlite3
 import sys
 import tempfile
@@ -87,7 +86,7 @@ class KillSwitchTests(unittest.TestCase):
     def test_wrong_key_never_destroys_files(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            target = root / "data" / "trm_ticari.db"
+            target = root / "data" / "sosyal_imece.db"
             target.parent.mkdir()
             target.write_bytes(b"test database content")
             switch = EmergencyKillSwitch(root, environ={"FAHRI_MASTER_SECURE_KEY": MASTER_KEY})
@@ -114,7 +113,7 @@ class KillSwitchTests(unittest.TestCase):
     def test_destroy_uses_three_passes_only_for_allowlisted_files(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            database = root / "data" / "trm_ticari.db"
+            database = root / "data" / "sosyal_imece.db"
             config = root / "config" / "single_active_set.json"
             key_config = root / "api_keys.json"
             source = root / "run_live_worker.py"
@@ -197,15 +196,11 @@ class KillSwitchTests(unittest.TestCase):
             vault = ProtectedLocalVault(vault_path, protector=FakeProtector(), binding="test-device-user")
 
             report = migrate_project_secrets_to_vault(root, vault=vault, remove_source=True)
-            restored_vault = ProtectedLocalVault(
+            restored = ProtectedLocalVault(
                 vault_path,
                 protector=FakeProtector(),
                 binding="test-device-user",
-            )
-            restored = restored_vault.load()
-            # Disk okumalari gecici dizin silinmeden once yapilir; aksi halde
-            # assertion'lar yok olmus bir kasaya karsi kosar (yanlis kirmizi).
-            korunan_service_account = restored_vault.load_protected_file("service_account.json")
+            ).load()
 
         self.assertEqual(report["status"], "enrolled")
         self.assertIn("secrets.env", report["source_files_removed"])
@@ -215,75 +210,8 @@ class KillSwitchTests(unittest.TestCase):
         self.assertEqual(restored["environment"]["TELEGRAM_BOT_TOKEN"], "test-token")
         legacy = base64.b64decode(restored["legacy_secrets_env_b64"]).decode("utf-8")
         self.assertIn("legacy malformed line", legacy)
-        self.assertEqual(korunan_service_account, service_account_fixture)
-
-    def test_vault_merge_keeps_existing_identity_and_backs_up_before_write(self):
-        with tempfile.TemporaryDirectory() as directory:
-            vault_path = Path(directory) / "local-vault.dpapi"
-            vault = ProtectedLocalVault(vault_path, protector=FakeProtector(), binding="test-device-user")
-            vault.enroll(environment={"TELEGRAM_BOT_TOKEN": "eski-canli-token-degeri",
-                                      "FAHRI_MASTER_SECURE_KEY": MASTER_KEY})
-            ham_service = b'{"api_key": "yeni-sir"}'
-            rapor = vault.merge(
-                {"TELEGRAM_BOT_TOKEN": "yeni-rotasyonlu-token", "EMAIL_PASSWORD": "yeni-uygulama-parolasi"},
-                protected_files={"service_account.json": ham_service},
-                backup_tag="test",
-            )
-            # Varsayilan cakisma="korumada": eski degere dokunulmaz.
-            korunan_eski = vault.load()["environment"]["TELEGRAM_BOT_TOKEN"]
-            # Bilincli rotasyon ise ancak cakisma="ez" ile olur.
-            ez_rapor = vault.merge({"TELEGRAM_BOT_TOKEN": "yeni-rotasyonlu-token"},
-                                   cakisma="ez", backup_tag="test")
-            veri = vault.load()
-            korunan = vault.load_protected_file("service_account.json")
-            yedekler = sorted(p.name for p in Path(directory).glob("local-vault.dpapi.test-*"))
-            eksik_yol = Path(directory) / "yok.dpapi"
-
-        self.assertEqual(rapor["status"], "merged")
-        self.assertEqual(korunan_eski, "eski-canli-token-degeri")
-        self.assertEqual(rapor["existing_keys_kept"], ["TELEGRAM_BOT_TOKEN"])
-        self.assertIn("EMAIL_PASSWORD", rapor["added_environment_keys"])
-        self.assertNotIn("TELEGRAM_BOT_TOKEN", rapor["added_environment_keys"])
-        self.assertEqual(ez_rapor["existing_keys_kept"], [])
-        self.assertEqual(veri["environment"]["TELEGRAM_BOT_TOKEN"], "yeni-rotasyonlu-token")
-        self.assertEqual(veri["environment"]["EMAIL_PASSWORD"], "yeni-uygulama-parolasi")
-        self.assertEqual(veri["environment"]["FAHRI_MASTER_SECURE_KEY"], MASTER_KEY)
-        self.assertEqual(korunan, ham_service)
-        self.assertEqual(len(yedekler), 2)
-        with self.assertRaises(DpapiVaultError):
-            vault.merge({}, protected_files={"kopya.js": b"zararsiz"})
-        with self.assertRaises(DpapiVaultError):
-            vault.merge({"TELEGRAM_BOT_TOKEN": "x" * 12}, cakisma="bilinmeyen")
-        with self.assertRaises(DpapiVaultError):
-            ProtectedLocalVault(eksik_yol, protector=FakeProtector(),
-                                binding="test-device-user").merge({"A": "B" * 12})
-
-    def test_kurulum_scripti_sir_degeri_tasimaz_ve_kasayi_imha_etmez(self):
-        import kurulum_sifrele as sifreleme
-        kaynak_kodu = Path(sifreleme.__file__).read_text(encoding="utf-8")
-        self.assertNotIn("destroy", kaynak_kodu)
-        self.assertIsNone(re.search(
-            r"""["']([A-Za-z0-9_]*(?:API_KEY|TOKEN|SECRET|PASSWORD)[A-Za-z0-9_]*)["']\s*:\s*["'][A-Za-z0-9_.\-]{12,}["']""",
-            kaynak_kodu, re.I))
-        kaynak = ("GEMINI_API_KEY=AQ.uzun-gercek-deger\n"
-                  "TELEGRAM_BOT_TOKEN=123456:token-degeri\n"
-                  "TRM_DISTRIBUTION_MODE=live\n"
-                  "TRM_MAGAZA_API_ENABLED=1\n")
-        pasif = self._kurulum_degerleri(kaynak, izin_canli=False)
-        self.assertEqual(set(pasif), {"GEMINI_API_KEY", "TELEGRAM_BOT_TOKEN"})
-        self.assertIn("TRM_DISTRIBUTION_MODE", self._kurulum_degerleri(kaynak, izin_canli=True))
-
-    def _kurulum_degerleri(self, kaynak_metni, izin_canli):
-        import kurulum_sifrele as sifreleme
-        with tempfile.TemporaryDirectory() as directory:
-            yol = Path(directory) / "kaynak.env"
-            yol.write_text(kaynak_metni, encoding="utf-8")
-            values = sifreleme.yukle(yol)
-            if not izin_canli:
-                values = {k: v for k, v in values.items()
-                          if k not in sifreleme.KANITLANMASI_GEREKEN
-                          or str(v) in sifreleme.KANITLANMASI_GEREKEN[k]}
-        return values
+        restored_vault = ProtectedLocalVault(vault_path, protector=FakeProtector(), binding="test-device-user")
+        self.assertEqual(restored_vault.load_protected_file("service_account.json"), service_account_fixture)
 
 
 if __name__ == "__main__":

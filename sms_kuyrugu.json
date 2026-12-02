@@ -1,0 +1,16 @@
+[
+    {
+        "zaman": "2026-11-24 12:14:05",
+        "numara": "+905321234567",
+        "baslik": "TRM",
+        "mesaj": "Sayın Mehmet Fahri Güzel, 240.00 TL hak edişiniz hesabınıza tanımlanmıştır. UTEYKDER Sosyal İmece adına teşekkür ederiz.",
+        "durum": "BEKLEMEDE"
+    },
+    {
+        "zaman": "2026-11-24 12:19:12",
+        "numara": "+905551112233",
+        "baslik": "TRM",
+        "mesaj": "Sayın Test Kullanıcısı, 120.00 TL hak edişiniz hesabınıza tanımlanmıştır. UTEYKDER Sosyal İmece adına teşekkür ederiz.",
+        "durum": "BEKLEMEDE"
+    }
+]

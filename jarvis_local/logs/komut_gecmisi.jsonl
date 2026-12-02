@@ -1,0 +1,7 @@
+{"ts": "2026-10-25T02:29:33", "project": "sosyal_imece", "input": "durum", "intent": "status", "ok": true}
+{"ts": "2026-10-25T02:29:33", "project": "sosyal_imece", "input": "saat kac", "intent": "time", "ok": true}
+{"ts": "2026-10-25T02:29:33", "project": "sosyal_imece", "input": "veritabanlarini listele", "intent": "list_databases", "ok": true}
+{"ts": "2026-10-25T02:29:33", "project": "sosyal_imece", "input": "json dosyalari goster", "intent": "list_data", "ok": true}
+{"ts": "2026-10-25T02:31:46", "project": "sosyal_imece", "input": "proje ozeti", "intent": "project_info", "ok": true}
+{"ts": "2026-10-25T02:31:57", "project": "sosyal_imece", "input": "data/sosyal_imece.db tablolari", "intent": "db_report", "ok": true}
+{"ts": "2026-10-25T02:31:57", "project": "sosyal_imece", "input": "ADVANCED_DASHBOARD.py calistir", "intent": "run_script", "ok": true}

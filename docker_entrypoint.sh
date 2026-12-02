@@ -38,9 +38,12 @@ fi
 
 echo "✅ Ortam hazır"
 
-# Ticari API servisi arka planda başlat
-python api_server_2.py &
-API_PID=$!
+# Paneli arka planda başlat
+echo "🌐 Panel başlatılıyor..."
+python ENHANCED_PANEL.py &
+PANEL_PID=$!
+
+# 3 saniye bekle
 sleep 3
 
 echo "🚀 Ana sistem başlatılıyor..."

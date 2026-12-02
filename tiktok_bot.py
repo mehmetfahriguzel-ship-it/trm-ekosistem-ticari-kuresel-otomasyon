@@ -35,7 +35,7 @@ class TikTokBot:
     def giris_yap(self):
         """TikTok'a giris yapar (simulasyon)"""
         print(f"🎵 TikTok: @{self.username} giris yapiliyor...")
-        time.sleep(2)
+        time.sleep(random.uniform(1.2, 3.2))
         print(f"✅ TikTok giris basarili")
         return True
     
@@ -80,7 +80,7 @@ class TikTokBot:
     def video_hazirla(self, urun_adi):
         """Urun icin video hazirlar (simulasyon)"""
         print(f"🎬 {urun_adi} icin video hazirlaniyor...")
-        time.sleep(3)
+        time.sleep(random.uniform(1.8, 4.8))
         # Gercek uygulamada video duzenleme veya secme yapilir
         return random.choice(self.video_kaynaklari) if self.video_kaynaklari else "videos/default.mp4"
     
@@ -88,7 +88,7 @@ class TikTokBot:
         """TikTok'a video yukler (simulasyon)"""
         print(f"📤 TikTok: Video yukleniyor...")
         print(f"📝 Metin: {metin}")
-        time.sleep(4)
+        time.sleep(random.uniform(2.4, 6.4))
         print(f"✅ TikTok video paylasildi!")
         return True
     

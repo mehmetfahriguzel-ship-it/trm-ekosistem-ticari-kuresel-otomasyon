@@ -15,7 +15,7 @@ class YouTubeBot:
     
     def giris_yap(self):
         print(f"📺 YouTube: {self.channel_name} kanalina giris yapiliyor...")
-        time.sleep(2)
+        time.sleep(random.uniform(1.2, 3.2))
         print(f"✅ YouTube giris basarili")
         return True
     
@@ -35,14 +35,14 @@ Urun linki: {urun['link']}
     def shorts_paylas(self, video_dosya, baslik, aciklama):
         """YouTube Shorts yukler"""
         print(f"📤 YouTube Shorts: {baslik} yukleniyor...")
-        time.sleep(4)
+        time.sleep(random.uniform(2.4, 6.4))
         print(f"✅ YouTube Shorts paylasildi!")
         return True
     
     def video_paylas(self, video_dosya, baslik, aciklama):
         """Normal video yukler"""
         print(f"📤 YouTube Video: {baslik} yukleniyor...")
-        time.sleep(5)
+        time.sleep(random.uniform(3.0, 8.0))
         print(f"✅ YouTube video paylasildi!")
         return True
     

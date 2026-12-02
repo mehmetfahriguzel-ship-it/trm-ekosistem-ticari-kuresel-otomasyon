@@ -1,22 +1,11 @@
-{
-    "telegram": {
-        "bot_token": "YOUR_TELEGRAM_BOT_TOKEN",
-        "chat_id": "YOUR_CHAT_ID",
-        "enabled": false
-    },
-    "gateway": {
-        "host": "127.0.0.1",
-        "port": 8000
-    },
-    "finans": {
-        "kar_marji": 0.3,
-        "affiliate_komisyon_orani": 0.15
-    },
-    "icerik": {},
-    "seo": {},
-    "dnp": {},
-    "kar_marji": 0.3,
-    "kdv_orani": 0.18,
-    "vergi_orani": 0.2,
-    "affiliate_komisyon_orani": 0.15
+﻿{
+  "telegram": {
+    "bot_token": "YOUR_TELEGRAM_BOT_TOKEN",
+    "chat_id": "YOUR_CHAT_ID",
+    "enabled": false
+  },
+  "gateway": {
+    "host": "127.0.0.1",
+    "port": 8000
+  }
 }

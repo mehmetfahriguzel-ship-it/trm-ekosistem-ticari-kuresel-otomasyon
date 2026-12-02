@@ -435,20 +435,28 @@ python test_iz_temizleme_ajani.py     #  9 test
 ### Bu depoda ölçülen gerçek durum (2026-10-27)
 
 Kapı **kırmızı** veriyor; bu bir işlev hatası değil, bulgunun kendisi:
-- 32 kritik mahrem yol **izleniyor**: üye arşivi 31 (gerçek kişisel veri) ve
-  `api_keys.json` 1. Bu klasörde `.env/` izlenmiyor (sosyal_imece kopyasından farklı).
-- İzlenen metin dosyalarında **7 gerçek sır literali** (+3 test sablonu), **658 kimlik izi**.
-- Gürültü: `.venv/` + `.vendor/` 7088 yol, `data_cluster/` gibi çalışma kuyrukları 28 yol;
-  toplam izlenen 9141 dosya.
-- Bu klasörün `origin`i de aynı paylaşılan TRM organizasyonu deposunu gösteriyor; buradan
-  yapılacak her commit/push kararı ayrıca `sosyal_imece` kopyasıyla çakışabilir — önce hangi
-  klasörün kaynak olduğunu netleştir.
+- 43 kritik mahrem yol **izleniyor**: üye arşivi 32, hizmet-hesabı/anahtar JSON 5
+  (`service_account.json`, `api_keys.json`, `trm-drive-key.json` kopyaları — içinde 1704
+  karakterlik PEM özel anahtarı var), `.env`/secrets girişi 4 (`.env/Kod snippet'i.txt`,
+  `secrets.env`, `.streamlit/secrets.toml`), PEM 2.
+- İzlenen metin dosyalarında **145 gerçek sır literali** (+43 test sablonu), **3225 kimlik
+  izi** (e-posta/telefon/TC — büyük kısmı üye arşivlerindeki gerçek kişisel veri).
+- Gürültü ama hacimli: `.venv/` + `.vendor/` 11088 yol, kopyalanmış `streamlit_env/` ağacı
+  ile birlikte 22321 üretilmiş yol depoda duruyor; toplam izlenen 45703 dosya.
+- Bunlar **`origin/main`de** (paylaşılan TRM organizasyonu) duruyor; `huggingface/main`de de
+  `trm-drive-key.json` doğrulandı. `.gitignore`un sonradan eklenmesi izlenen dosyayı
+  korumaz — korumak için depodan çıkarmak gerekir.
 
 **Yapılacak iki iş, sırayla:**
-1. `git rm --cached api_keys.json` ve üye arşivini depodan çıkar (diskte kalırlar),
-   sonra `git ls-files | grep -iE "uteykder|api_keys"` ile doğrula.
-2. **Anahtarları döndür:** dosyayı silmek sızıntıyı geri almaz; tarihçedeki kopya kalır.
+1. Depodan çıkar (diskte kalır): `git rm --cached service_account.json api_keys.json
+   "kurmakistediginfirmaadi/trm-drive-key.json" ".env/Kod snippet'i.txt" secrets.env
+   .streamlit/secrets.toml` ve benzerleri; sonra `.gitignore`un onları gerçekten tuttuğunu
+   `git ls-files | grep -F .env` ile doğrula.
+2. **Anahtarları döndür:** Google Cloud Console → hizmet hesabı → anahtarı iptal et,
+   yenisini oluştur. Dosyayı silmek sızıntıyı geri almaz; tarihçedeki kopya okunabilir
+   kalır ve HF space kopyası zaten dışarıda.
 
 Denetimi her push'ta ve haftada bir otomatik koşan iş:
 `.github/workflows/guvenlik_denetimi.yml` — yalnız `contents: read` yetkisi, secret yok,
-push yok. **İlk koşuda kırmızı olması beklenendir.**
+push yok. **İlk koşuda kırmızı olması beklenendir**; yeşile dönmesi yukarıdaki iki işin
+yapıldığı anlamına gelir.

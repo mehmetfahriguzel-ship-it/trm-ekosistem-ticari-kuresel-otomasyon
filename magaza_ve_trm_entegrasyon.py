@@ -33,24 +33,8 @@ class MagazaVeTRMEntegrasyonu:
                 for anahtar, deger in varsayilan_config.items():
                     if anahtar not in yuklenen_config:
                         yuklenen_config[anahtar] = deger
-                self._anahtar_doldur(yuklenen_config)
                 return yuklenen_config
         return varsayilan_config
-
-    def _anahtar_doldur(self, config):
-        """Diskte bosanlmiş api_anahtari alanlarini kasa/env degeriyle doldurur."""
-        try:
-            from trm_live_config import load_trm_environment
-            load_trm_environment()
-        except Exception:
-            pass
-        anahtar = os.environ.get("TRM_ENTEGRASYON_API_ANAHTARI", "")
-        if not anahtar:
-            return
-        for bolum in ("magazalar", "api_entegrasyonlari"):
-            for kayit in config.get(bolum) or []:
-                if isinstance(kayit, dict) and not kayit.get("api_anahtari"):
-                    kayit["api_anahtari"] = anahtar
     
     def magaza_ekle(self, platform_adi: str, domain: str, api_anahtari: str, iban: str, 
                    urun_sayisi: int = 0, ulke: str = "TR") -> str:
@@ -227,19 +211,9 @@ class MagazaVeTRMEntegrasyonu:
         }
     
     def kaydet(self):
-        """Konfigürasyonu dosyaya kaydeder.
-
-        API anahtarlari diske HICBIR ZAMAN duz metin yazilmaz: kasada/env'de
-        tutulan deger `TRM_ENTEGRASYON_API_ANAHTARI` üzerinden geri yüklenir,
-        dosyada bos biralanir. Boylece bu dosya commit'lenirse sird tasiymaz.
-        """
-        temiz = json.loads(json.dumps(self.config, ensure_ascii=False))
-        for bolum in ("magazalar", "api_entegrasyonlari"):
-            for kayit in temiz.get(bolum) or []:
-                if isinstance(kayit, dict) and "api_anahtari" in kayit:
-                    kayit["api_anahtari"] = ""
+        """Konfigürasyonu dosyaya kaydeder"""
         with open(self.config_dosyasi, "w", encoding="utf-8") as f:
-            json.dump(temiz, f, indent=4, ensure_ascii=False)
+            json.dump(self.config, f, indent=4, ensure_ascii=False)
 
 if __name__ == "__main__":
     entegrator = MagazaVeTRMEntegrasyonu()
@@ -248,7 +222,7 @@ if __name__ == "__main__":
     print("--- TRM ANA IBAN AYARLANIYOR ---")
     ana_iban_durum = entegrator.trm_ana_iban_ayarla(
         iban="TR670020500009540781500003",
-        sahibi="TRM Ticari Ekosistem TRM Ana Hesap"
+        sahibi="Sosyal İmece TRM Ana Hesap"
     )
     print(ana_iban_durum)
     
@@ -257,7 +231,7 @@ if __name__ == "__main__":
     durum = entegrator.magaza_ekle(
         platform_adi="Trend Ürünler Market",
         domain="trendurunlermarket.com",
-        api_anahtari="",  # kasa/env: TRM_ENTEGRASYON_API_ANAHTARI
+        api_anahtari="TRM_SECURE_TOKEN_2026",
         iban="TR670020500009540781500003",
         urun_sayisi=200000,
         ulke="TR"
@@ -276,7 +250,7 @@ if __name__ == "__main__":
     api_durum = entegrator.api_entegrasyonu_ekle(
         platform="Trend Ürünler Market",
         api_url="https://api.trendurunlermarket.com/v1",
-        api_anahtari="",  # kasa/env: TRM_ENTEGRASYON_API_ANAHTARI
+        api_anahtari="TRM_SECURE_TOKEN_2026",
         api_tipi="REST"
     )
     print(f"\n{api_durum}")

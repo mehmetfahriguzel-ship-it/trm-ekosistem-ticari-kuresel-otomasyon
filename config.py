@@ -14,7 +14,6 @@ kapsamlı hata yakalama ve güvenli varsayılan konfigürasyon döndürülür.
 import os
 import json
 import logging
-import re
 import sys
 
 # Logging ayarla
@@ -30,7 +29,7 @@ _CONFIG_PATH = os.path.join(_BASE_DIR, "global_config.json")
 
 # Güvenli varsayılan konfigürasyon
 DEFAULT_CONFIG = {
-    "system_name": "TRM TICARI",
+    "system_name": "SOSYAL İMECE",
     "version": "3.0.0",
     "max_agents": 165,
     "social_media": {
@@ -103,7 +102,7 @@ def _load_global_config():
             return DEFAULT_CONFIG.copy()
         
         logger.info(f"✅ Config dosyası başarıyla yüklendi: {_CONFIG_PATH}")
-        return _kasa_doldur(config)
+        return config
         
     except json.JSONDecodeError as e:
         logger.error(f"❌ JSON format hatası in {_CONFIG_PATH} (satır {e.lineno}, sütun {e.colno}): {e.msg}\nVarsayılan konfigürasyon kullanılıyor.")
@@ -129,46 +128,6 @@ def _load_global_config():
         logger.error(f"❌ Beklenmedik hata config yüklenirken: {type(e).__name__}: {e}\nVarsayılan konfigürasyon kullanılıyor.")
         _try_show_error(f"❌ Beklenmedik hata config yüklenirken: {type(e).__name__}: {e}\nVarsayılan konfigürasyon kullanılıyor.")
         return DEFAULT_CONFIG.copy()
-
-
-_HASSAS_ALAN = re.compile(r"KEY|TOKEN|SECRET|PASS|HASH|ANAHTAR|API_ID|PHONE|CHAT_ID", re.I)
-
-
-def _kasa_doldur(config):
-    """Diskte bosaltilan kimlik alanlarini DPAPI kasasindan geri doldurur.
-
-    global_config.json artik diskte duz metin kimlik tutmuyor; kasa (Windows)
-    yoksa -ornegin VPS- alanlar bos kalir ve tuketici moduller bos degeri
-    kimlik saymaz.
-    """
-    try:
-        from core.dpapi_vault import protected_file_bytes
-    except ImportError:
-        return config
-    ham = protected_file_bytes("global_config.json", _BASE_DIR)
-    if not ham:
-        return config
-    try:
-        kasa = json.loads(ham.decode("utf-8"))
-    except (ValueError, UnicodeDecodeError):
-        return config
-    if not isinstance(kasa, dict):
-        return config
-
-    def gez(hedef, kaynak):
-        for ad, deger in list(hedef.items()):
-            kasa_deger = kaynak.get(ad)
-            if isinstance(deger, dict) and isinstance(kasa_deger, dict):
-                gez(deger, kasa_deger)
-            elif isinstance(deger, list) and isinstance(kasa_deger, list):
-                for i, tane in enumerate(deger):
-                    if isinstance(tane, dict) and i < len(kasa_deger) and isinstance(kasa_deger[i], dict):
-                        gez(tane, kasa_deger[i])
-            elif deger in ("", None) and isinstance(kasa_deger, str) and kasa_deger:
-                if _HASSAS_ALAN.search(ad):
-                    hedef[ad] = kasa_deger
-    gez(config, kasa)
-    return config
 
 
 def _try_show_error(message):

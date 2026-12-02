@@ -4,7 +4,7 @@ from datetime import datetime
 def profile_dynamic_niche(niche_category: str, avg_basket_tl: float, target_age_bracket: str = "all"):
     """
     trendurunlermarket.com kataloğu için dinamik niş kârlılık,
-    komisyon verimliliği ve refah havuz katkı öngörüsü çıkarır.
+    komisyon verimliliği ve imece havuz katkı öngörüsü çıkarır.
     """
     margin_multipliers = {
         "sağlık_yaşam": 0.22,

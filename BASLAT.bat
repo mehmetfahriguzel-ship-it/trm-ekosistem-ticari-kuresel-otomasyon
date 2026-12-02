@@ -1,47 +1,24 @@
 @echo off
 chcp 65001 >nul
+title TRM Full Otomasyon v5.0 (i7 - venv)
 cd /d "%~dp0"
+set PYTHONIOENCODING=utf-8
+set PYTHONUTF8=1
 
-echo [1/4] Config dosyasi hatasiz formata getiriliyor...
-python -c "import json; open('config.json', 'w', encoding='utf-8').write(json.dumps({'telegram': {'bot_token': 'YOUR_TELEGRAM_BOT_TOKEN', 'chat_id': 'YOUR_CHAT_ID', 'enabled': False}, 'gateway': {'host': '127.0.0.1', 'port': 8000}}, indent=2))" 2>nul
+:: i7 için oluşturduğumuz izole sanal ortamın python'unu kullanıyoruz
+set PY=%~dp0.venv\Scripts\python.exe
 
-echo [2/4] Config loader guvenli moda aliniyor...
-python -c "
-path='utils/config_loader.py'
-code = '''import json
-import os
-
-def load_config(filepath='config.json'):
-    if not os.path.exists(filepath):
-        return {}
-    with open(filepath, 'r', encoding='utf-8') as f:
-        content = f.read().strip()
-        if not content:
-            return {}
-        try:
-            return json.loads(content)
-        except json.JSONDecodeError:
-            first_brace = content.find('{')
-            last_brace = content.rfind('}')
-            if first_brace != -1 and last_brace != -1:
-                return json.loads(content[first_brace:last_brace+1])
-            return {}
-'''
-open(path, 'w', encoding='utf-8').write(code)
-"
-
-echo [3/4] Python ortami kontrol ediliyor...
-echo [4/4] TRM Otonom Ekosistemi baslatiliyor...
-
-python main.py
-if errorlevel 1 (
-    echo Python komutu basarisiz oldu, py komutu deneniyor...
-    py main.py
+if not exist "%PY%" (
+    echo HATA: Sanal ortam (venv) bulunamadi!
+    pause & exit /b
 )
 
 echo.
-echo ===================================================
-echo Islem tamamlandi veya hata olustu. Pencerrenin 
-echo kapanmamasi icin durduruldu.
-echo ===================================================
+echo  ====================================================
+echo    TRM FULL OTOMASYON v5.0  ^|  trendurunlermarket.com
+echo  ====================================================
+echo  Izole sanal ortamda Streamlit paneli baslatiliyor...
+echo.
+
+"%PY%" -m streamlit run run.py
 pause

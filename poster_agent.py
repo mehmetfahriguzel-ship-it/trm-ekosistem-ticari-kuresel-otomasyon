@@ -17,23 +17,16 @@ def dnp_ajan_islem(urun_adi):
 def poster_agent():
     base_dir = os.path.dirname(os.path.abspath(__file__))
     input_file = os.path.join(base_dir, 'trend_raporlari.json')
+    credentials_file = os.path.join(base_dir, 'service_account.json')
     SPREADSHEET_ID = '1Ttk5BFBmcrbKaEzMrvykOALcGYj18wibb7ctNsqIOQM'
-
-    # Kimlik yalniz DPAPI kasasindan alinir; projedaki duz metin
-    # service_account.json artik hicbir zaman okunmaz.
-    try:
-        from core.dpapi_vault import protected_file_bytes
-        kasa_ham = protected_file_bytes("service_account.json")
-    except ImportError:
-        kasa_ham = None
-    if not kasa_ham:
-        print("HATA: service_account.json DPAPI kasasinda yok; kimlik dosyasindan okunmuyor.")
+    
+    if not os.path.exists(credentials_file):
+        print(f"HATA: {credentials_file} bulunamadı!")
         return
-
+    
     try:
-        credentials = service_account.Credentials.from_service_account_info(
-            json.loads(kasa_ham.decode("utf-8")),
-            scopes=['https://www.googleapis.com/auth/spreadsheets']
+        credentials = service_account.Credentials.from_service_account_file(
+            credentials_file, scopes=['https://www.googleapis.com/auth/spreadsheets']
         )
         service = build('sheets', 'v4', credentials=credentials)
     except Exception as e:

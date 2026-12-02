@@ -1,6 +1,6 @@
 @echo off
 REM ============================================================
-REM TRM FULL OTOMASYON SİSTEMİ
+REM SOSYAL İMECE TRM FULL OTOMASYON SİSTEMİ
 REM Otomatik Başlatma Betiği - Arka Plan Servis Çakışma Önleyici
 REM ============================================================
 
@@ -8,7 +8,7 @@ setlocal enabledelayedexpansion
 
 echo.
 echo ============================================================
-echo    TRM FULL OTOMASYON SİSTEMİ
+echo    SOSYAL İMECE TRM FULL OTOMASYON SİSTEMİ
 echo    Otomatik Başlatma Betiği v1.0
 echo ============================================================
 echo.
@@ -59,15 +59,10 @@ if exist "logs\*.log" (
 )
 
 echo.
-echo [4/6] CEO API Key kontrolu (DPAPI kasasi)...
-REM Anahtar artik betik icine yazilmiyor: whatsapp_agent_bridge.py DPAPI
-REM kasasindan yukluyor. Kasa bos ise servis fail-closed 503 doner.
-python -c "import os,sys;sys.path.insert(0,'.');from trm_live_config import load_trm_environment;load_trm_environment();sys.exit(0 if os.environ.get('CEO_API_KEY') else 1)"
-if %errorlevel% == 0 (
-    echo [OK] CEO API Key kasadan yuklendi
-) else (
-    echo [UYARI] CEO_API_KEY bulunamadi - /api/agents/live kapali kalacak
-)
+echo [4/6] CEO API Key ayarlanıyor...
+set "CEO_API_KEY=trm-secure-ceo-key-2026"
+set "API_ACCESS_KEY=trm-secure-ceo-key-2026"
+echo [OK] CEO API Key: %CEO_API_KEY:~0,10%...
 
 echo.
 echo [5/6] Python ortamı kontrolü...
@@ -98,14 +93,16 @@ echo    SİSTEM BAŞLATILIYOR...
 echo ============================================================
 echo.
 echo [INFO] Flask Sunucusu - Port: 5000
-echo [INFO] CEO API Key: DPAPI kasasindan yukleniyor (konsola yazdirilmiyor)
+echo [INFO] CEO API Key: %CEO_API_KEY:~0,10%...
 echo [INFO] Debug Mode: false (Production)
 echo [INFO] Log Dizini: %PROJECT_DIR%logs
 echo.
 echo [BASLAT] whatsapp_agent_bridge.py
 echo.
 
-REM CEO_API_KEY DPAPI kasasindan yuklenir; buraya anahtar yazilmaz
+REM CEO_API_KEY environment variable ile başlat
+set CEO_API_KEY=trm-secure-ceo-key-2026
+set API_ACCESS_KEY=trm-secure-ceo-key-2026
 set PORT=5000
 set DEBUG=false
 

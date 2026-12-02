@@ -65,7 +65,7 @@ class WindowsDpapi:
         encrypted = _DataBlob()
         if not self.crypt32.CryptProtectData(
             ctypes.byref(source),
-            "TRM Ticari protected local configuration",
+            "SosyalImece protected local configuration",
             None,
             None,
             None,
@@ -159,12 +159,7 @@ class ProtectedLocalVault:
         "api_keys.json",
         "config.json",
         "config.env",
-        "global_config.json",
-        "secrets.env",
         ".streamlit/secrets.toml",
-        "entegrasyon_config.json",
-        "Uluslararası TRM Otonom Eko Sistemi/trm-drive-key.json",
-        "Uluslararası TRM Otonom Eko Sistemi/robot JSON dosyası.json",
     }
     PROCESS_ENV_ALLOWLIST = {
         "FAHRI_MASTER_SECURE_KEY",
@@ -182,38 +177,18 @@ class ProtectedLocalVault:
         "TRM_SOCIAL_DISTRIBUTION_WEBHOOK_URL",
         "TRM_EXTERNAL_API_WEBHOOK_URL",
         "TELEGRAM_BOT_TOKEN",
-        "TELEGRAM_BOT_TOKEN_NOTIFICATION",
         "TELEGRAM_CHAT_ID",
         "TELEGRAM_TARGET_CHANNEL",
-        "TELEGRAM_API_ID",
-        "TELEGRAM_API_HASH",
-        "TELEGRAM_PHONE",
-        "OPENAI_API_KEY",
-        "DEEPSEEK_API_KEY",
-        "GEMINI_API_KEY",
-        "GROQ_API_KEY",
-        "YOUTUBE_API_KEY",
-        "MANYCHAT_API_KEY",
-        "LINKEDIN_ACCESS_TOKEN",
-        "VIBER_BOT_TOKEN",
-        "CEO_API_KEY",
-        "TRM_ENTEGRASYON_API_ANAHTARI",
         "DROPBOX_ACCESS_TOKEN",
         "BUFFER_ACCESS_TOKEN",
         "DATABASE_URL",
         "JWT_SECRET",
         "REFERRAL_SECRET_KEY",
-        "WEBHOOK_VERIFY_TOKEN",
         "SCRAPER_PROXY_URL",
         "SECRET_KEY",
         "SMTP_HOST",
         "SMTP_PORT",
-        "SMTP_SERVER",
-        "EMAIL_ADDRESS",
-        "EMAIL_SENDER",
-        "EMAIL_RECEIVER",
-        "EMAIL_PASSWORD",
-        "PERFORMANCE_PANEL_KEY",
+        "TELEGRAM_PHONE",
         "TRM_LOG_LEVEL",
         "TRM_MEDYA_PATH",
         "TRM_RAPORLAR_PATH",
@@ -302,82 +277,6 @@ class ProtectedLocalVault:
             raise DpapiVaultError("Protected vault read-back verification failed")
         return restored
 
-    def merge(self, environment=None, protected_files=None, backup_tag="yedek",
-              cakisma="korumada", legacy_raw=None):
-        """Add values to an existing vault without destroying it.
-
-        ``cakisma="korumada"`` keeps a value the vault already holds, so a stale
-        plaintext file can never silently replace a live credential. Only an
-        explicit ``cakisma="ez"`` overwrites.
-
-        The merged state is written to a throwaway vault and read back before the
-        live vault is replaced, so a partial write can never leave the operator
-        with an unusable key store.
-        """
-        if cakisma not in {"korumada", "ez"}:
-            raise DpapiVaultError(f"Bilinmeyen cakisma politikasi: {cakisma}")
-        current = self.load()
-        if current is None:
-            raise DpapiVaultError("Protected vault is not enrolled; nothing to merge into")
-        values = {
-            str(key): str(value)
-            for key, value in (environment or {}).items()
-            if str(key) not in self.NEVER_IMPORT_ENV_KEYS and str(value) != ""
-        }
-        korunan = sorted(set(values) & set(current["environment"])) if cakisma == "korumada" else []
-        for key in korunan:
-            values.pop(key)
-        files = dict(current.get("protected_files_b64") or {})
-        for name, content in (protected_files or {}).items():
-            key = str(name).replace("\\", "/")
-            if key not in self.PROTECTED_FILE_ALLOWLIST:
-                raise DpapiVaultError(f"Protected file is not allowlisted: {key}")
-            files[key] = base64.b64encode(bytes(content)).decode("ascii")
-        legacy_raw_b64 = current.get("legacy_secrets_env_b64")
-        if legacy_raw_b64 is None and legacy_raw is not None:
-            legacy_raw_b64 = base64.b64encode(bytes(legacy_raw)).decode("ascii")
-        if not values and not protected_files and not legacy_raw_b64:
-            raise DpapiVaultError("Merge requires at least one environment value or protected file")
-
-        merged = dict(current)
-        merged_environment = dict(current["environment"])
-        merged_environment.update(values)
-        merged["environment"] = merged_environment
-        merged["protected_files_b64"] = files
-        merged["legacy_secrets_env_b64"] = legacy_raw_b64
-        merged["updated_at"] = datetime.now(timezone.utc).isoformat()
-
-        handle, staging_name = tempfile.mkstemp(prefix=".vault-merge-", dir=str(self.path.parent))
-        os.close(handle)
-        staging = Path(staging_name)
-        try:
-            ProtectedLocalVault(staging, protector=self.protector, binding=self.binding).save(merged)
-            kontrol = ProtectedLocalVault(staging, protector=self.protector, binding=self.binding).load()
-            if kontrol is None or kontrol["environment"] != merged_environment:
-                raise DpapiVaultError("Merged vault read-back verification failed; live vault untouched")
-            for key in (protected_files or {}):
-                normalized = str(key).replace("\\", "/")
-                staged_raw = ProtectedLocalVault(staging, protector=self.protector, binding=self.binding).load_protected_file(normalized)
-                if staged_raw != bytes(protected_files[key]):
-                    raise DpapiVaultError(f"Merged protected-file verification failed: {normalized}")
-            backup = (self.path.parent /
-                      f"{self.path.name}.{backup_tag}-{datetime.now(timezone.utc):%Y%m%d-%H%M%S}-{secrets.token_hex(3)}")
-            backup.write_bytes(self.path.read_bytes())
-            os.replace(staging, self.path)
-            staging = None
-        finally:
-            if staging and staging.exists():
-                staging.unlink(missing_ok=True)
-        restored = self.load()
-        return {
-            "status": "merged",
-            "added_environment_keys": sorted(values),
-            "existing_keys_kept": korunan,
-            "total_environment_keys": len(restored["environment"]),
-            "protected_files": sorted(files),
-            "vault_backup": str(backup),
-        }
-
     def load_environment(self, environ=None, override=False):
         data = self.load()
         if data is None:
@@ -456,20 +355,6 @@ def _shred_migrated_source(path, passes=3):
     path.unlink()
 
 
-def _magaza_api_anahtarlari(raw):
-    """`entegrasyon_config.json` icindeki tekrar eden magazal-asi API anahtarlarini dondurur."""
-    try:
-        veri = json.loads(raw.decode("utf-8-sig"))
-    except (ValueError, UnicodeDecodeError):
-        return []
-    anahtarlar = []
-    for bolum in ("magazalar", "api_entegrasyonlari"):
-        for kayit in veri.get(bolum) or []:
-            if isinstance(kayit, dict) and kayit.get("api_anahtari"):
-                anahtarlar.append(str(kayit["api_anahtari"]))
-    return sorted(set(anahtarlar))
-
-
 def migrate_project_secrets_to_vault(project_root=None, vault=None, remove_source=False):
     """Encrypt the legacy secret/config allowlist and verify before optional shred."""
     root = Path(project_root or Path(__file__).resolve().parents[1]).resolve()
@@ -481,9 +366,6 @@ def migrate_project_secrets_to_vault(project_root=None, vault=None, remove_sourc
         "api_keys.json",
         "config.json",
         ".streamlit/secrets.toml",
-        "entegrasyon_config.json",
-        "Uluslararası TRM Otonom Eko Sistemi/trm-drive-key.json",
-        "Uluslararası TRM Otonom Eko Sistemi/robot JSON dosyası.json",
     )
     source_files = {}
     protected_files = {}
@@ -495,7 +377,7 @@ def migrate_project_secrets_to_vault(project_root=None, vault=None, remove_sourc
             raise DpapiVaultError(f"Refusing to migrate linked credential file: {relative_name}")
         raw = source.read_bytes()
         source_files[relative_name] = (source, raw)
-        if relative_name != "secrets.env":
+        if relative_name in {"service_account.json", "api_keys.json", "config.json", "config.env", ".streamlit/secrets.toml"}:
             protected_files[relative_name] = raw
 
     legacy_env = source_files.get("secrets.env", (None, None))[1]
@@ -503,46 +385,13 @@ def migrate_project_secrets_to_vault(project_root=None, vault=None, remove_sourc
     config_env = source_files.get("config.env", (None, None))[1]
     if config_env is not None:
         parsed.update(parse_env_assignments(config_env.decode("utf-8", errors="strict")))
-    magaza = source_files.get("entegrasyon_config.json", (None, None))[1]
-    if magaza is not None:
-        for kayit in _magaza_api_anahtarlari(magaza):
-            parsed.setdefault("TRM_ENTEGRASYON_API_ANAHTARI", kayit)
     for key, value in os.environ.items():
         if key in ProtectedLocalVault.PROCESS_ENV_ALLOWLIST:
             parsed.setdefault(key, value)
-    parsed = {
-        key: value
-        for key, value in parsed.items()
-        if key in ProtectedLocalVault.PROCESS_ENV_ALLOWLIST
-        and key not in ProtectedLocalVault.NEVER_IMPORT_ENV_KEYS
-        and str(value) != ""
-    }
+    for key in ProtectedLocalVault.NEVER_IMPORT_ENV_KEYS:
+        parsed.pop(key, None)
 
-    mevcut = vault.exists()
-    if mevcut:
-        # Var olan kasayi imha etmek yerine birlestir: kasada duran canli
-        # degerler (Telegram kimligi gibi) eski bir duz metin dosyasiyla sessizce
-        # ezilemez; cakismalar raporda "existing_keys_kept" olarak gorunur.
-        oner = vault.load()
-        merge_raporu = vault.merge(
-            parsed,
-            protected_files=protected_files,
-            backup_tag="mig",
-            legacy_raw=legacy_env,
-        )
-        vault_data = vault.load()
-        ezilen = [
-            key for key, value in oner["environment"].items()
-            if vault_data["environment"].get(key) != value
-        ]
-        if ezilen:
-            raise DpapiVaultError(
-                "Merge changed existing vault keys; plaintext sources were not removed: "
-                + ", ".join(sorted(ezilen))
-            )
-    else:
-        merge_raporu = {}
-        vault_data = vault.enroll(parsed, legacy_raw=legacy_env, protected_files=protected_files)
+    vault_data = vault.enroll(parsed, legacy_raw=legacy_env, protected_files=protected_files)
     verified = vault.load()
     if verified is None or verified["environment"] != vault_data["environment"]:
         raise DpapiVaultError("Protected vault verification failed; source files were not removed")
@@ -560,11 +409,8 @@ def migrate_project_secrets_to_vault(project_root=None, vault=None, remove_sourc
             raise DpapiVaultError("Vault verified but one or more plaintext source files could not be shredded") from exc
 
     return {
-        "status": "merged" if mevcut else "enrolled",
+        "status": "enrolled",
         "environment_variable_count": len(vault_data["environment"]),
-        "added_environment_keys": merge_raporu.get("added_environment_keys", sorted(parsed)),
-        "existing_keys_kept": merge_raporu.get("existing_keys_kept", []),
-        "protected_files": sorted(vault_data.get("protected_files_b64") or {}),
         "source_files_migrated": sorted(source_files),
         "source_files_removed": removed_files,
         "vault_path": str(vault.path),
@@ -578,23 +424,6 @@ def load_protected_environment(project_root=None):
     vault = ProtectedLocalVault.from_default_location()
     data = vault.load_environment(override=False)
     return "windows_dpapi" if data is not None else None
-
-
-def protected_file_bytes(relative_path, project_root=None):
-    """Kasada duran kimlik dosyasini dondurur; diskten HICBIR ZAMAN okumaz.
-
-    Linux/VPS'te DPAPI kasasi yoktur; orada bu fonksiyon None dondurur ve cagri
-    tarafı systemd EnvironmentFile / izinli bir yol ile kendisi halleder. Boylece
-    projenin icinde birakilmis duz metin service_account.json gibi dosyalar
-    hicbir zaman kimlik kaynagi olarak kullanilamaz.
-    """
-    vault = ProtectedLocalVault.from_default_location()
-    if not vault.exists():
-        return None
-    try:
-        return vault.load_protected_file(relative_path)
-    except DpapiVaultError:
-        return None
 
 
 def main(argv=None):

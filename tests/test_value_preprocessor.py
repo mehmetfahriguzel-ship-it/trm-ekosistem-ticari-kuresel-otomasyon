@@ -17,6 +17,18 @@ def test_preprocess_metric_value_rejects_non_numeric_values(value):
         preprocess_metric_value(value)
 
 
+def test_metrics_payload_preprocesses_cross_delay_and_errors(monkeypatch):
+    import kontrol_merkezi
+
+    monkeypatch.setattr(kontrol_merkezi.random, "uniform", lambda *_: 3)
+    monkeypatch.setattr(kontrol_merkezi.random, "randint", lambda *_: 4)
+
+    payload = kontrol_merkezi._metrics_payload()
+
+    assert payload["cross_delay"] == 30
+    assert payload["errors"] == 40
+
+
 def test_monitoring_endpoint_preprocesses_cross_delay_and_errors():
     import monitoring_api
 

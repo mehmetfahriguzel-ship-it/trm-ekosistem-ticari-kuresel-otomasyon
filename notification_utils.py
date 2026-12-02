@@ -12,35 +12,19 @@ PLACEHOLDER_VALUES = {
 }
 
 
-def _kasa_girdileri():
-    """DPAPI kasasindaki e-posta girdilerini os.environ'e yukle (Linux/None'da sessiz)."""
-    try:
-        from trm_live_config import load_trm_environment
-        return load_trm_environment()
-    except Exception:
-        return None
-
-
 def load_email_settings(base_dir=None):
-    """E-posta ayarlarini once DPAPI kasasindan, sonra `.streamlit/secrets.toml`'dan okur."""
+    """`.streamlit/secrets.toml` dosyasindan e-posta ayarlarini oku ve dogrula."""
     base_dir = base_dir or os.path.abspath(os.path.dirname(__file__))
-    kasa_kaynagi = _kasa_girdileri()
+    secrets_path = os.path.join(base_dir, ".streamlit", "secrets.toml")
 
-    secrets = {}
-    if kasa_kaynagi:
-        secrets = {k: os.environ[k] for k in
-                   ("EMAIL_SENDER", "EMAIL_PASSWORD", "EMAIL_RECEIVER", "SMTP_SERVER", "SMTP_PORT")
-                   if os.environ.get(k)}
+    if not os.path.exists(secrets_path):
+        return None, f"Secrets dosyasi bulunamadi: {secrets_path}"
 
-    if not {"EMAIL_SENDER", "EMAIL_PASSWORD", "EMAIL_RECEIVER"} <= set(secrets):
-        secrets_path = os.path.join(base_dir, ".streamlit", "secrets.toml")
-        if not os.path.exists(secrets_path):
-            return None, ("E-posta ayarlari DPAPI kasasinda da yok: " + secrets_path)
-        try:
-            with open(secrets_path, "rb") as f:
-                secrets = {**tomllib.load(f), **secrets}
-        except Exception as exc:
-            return None, f"Secrets dosyasi okunamadi: {exc}"
+    try:
+        with open(secrets_path, "rb") as f:
+            secrets = tomllib.load(f)
+    except Exception as exc:
+        return None, f"Secrets dosyasi okunamadi: {exc}"
 
     settings = {
         "email_sender": str(secrets.get("EMAIL_SENDER", "")).strip(),

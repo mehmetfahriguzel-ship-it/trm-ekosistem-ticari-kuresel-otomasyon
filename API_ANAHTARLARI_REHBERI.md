@@ -25,16 +25,12 @@ ANAHTAR_ADI=DEĞER_BURAYA
 2. **"API development tools"** → yeni uygulama oluştur
 3. Sana 2 değer verecek: **API ID** (sayı) ve **API Hash** (uzun string)
 
-### secrets.env'de (artik DPAPI kasasinda tutulur):
+### secrets.env'de:
 ```env
-TELEGRAM_API_ID=BURAYA_KENDI_API_ID
-TELEGRAM_API_HASH=BURAYA_KENDI_API_HASH
-TELEGRAM_PHONE=+905XXXXXXXXX
+TELEGRAM_API_ID=21406034
+TELEGRAM_API_HASH=c0c5a326621acf53d21a4a6e9c83a50f
+TELEGRAM_PHONE=+905426235116
 ```
-
-> **Uyarı:** Bu rehberde daha önce gerçek API ID/HASH/telefon değeri paylaşılmıştı.
-> `my.telegram.org` üzerinden **yeni bir uygulama oluşturup anahtarları rotasyonlayın**;
-> eski değerler herkese açık git geçmişinde kaldığı için güvenilir sayılmaz.
 
 ### Bot için (BotFather):
 1. Telegram'da @BotFather'a yaz: `/newbot`

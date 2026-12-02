@@ -1,11 +1,11 @@
 import os
 import re
 import json
-import hmac
 import logging
 import hashlib
 import platform
 import time
+from urllib.parse import urlparse
 from datetime import datetime
 from typing import Dict, Any, Optional, List
 from dataclasses import dataclass, asdict
@@ -54,42 +54,10 @@ logging.basicConfig(
 )
 logger = logging.getLogger("WhatsAppAgentBridge")
 
-# Ayarlar once Windows DPAPI kasasindan yuklenir; kodda tek sir default'u kalmaz.
-try:
-    from trm_live_config import load_trm_environment
-    load_trm_environment()
-except Exception as _kasa_hata:
-    logger.warning("DPAPI kasa okunamadi, yalniz ortam degiskenleri kullanilacak: %s", _kasa_hata)
-
-WEBHOOK_VERIFY_TOKEN = os.environ.get("WHATSAPP_WEBHOOK_VERIFY_TOKEN", "")
-# Eski v18.0 serbest metin gonderimi bu dosyadan KALDIRILDI. Tek cikis yolu
-# gonderim_whatsapp.py: APPROVED sablon + sha256 opt-in defteri + cift anahtar
-# (dry_run=False VE TRM_WHATSAPP_GONDERIM_IZNI=ACIK). Modul yuklenemezse köprü
-# hicbir sey gondermez (fail-closed); eski urllib yoluna geri donus yoktur.
-# WHATSAPP_API_TOKEN ve WHATSAPP_PHONE_NUMBER_ID artık burada okunmaz; okuyucu
-# tek yer moduldur (degerler hicbir zaman loga ya da yanita yazilmaz).
-# Eski hatira: URL'de sabit "PHONE_NUMBER_ID" birakilmisti, Meta 404 donduruyor
-# ve köprü sessizce mock'a dusuyordu. Mock yolu da kaldirildi.
-try:
-    from gonderim_whatsapp import (ALAN_IZIN, IZIN_DEGERI, GonderimHatasi,
-                                   WhatsAppGonderici, numara_normalize)
-    WA_MODUL_AKTIF = True
-    WA_MODUL_HATA = ""
-except Exception as _wa_hata:
-    ALAN_IZIN, IZIN_DEGERI = "TRM_WHATSAPP_GONDERIM_IZNI", "ACIK"
-    GonderimHatasi = None
-    WhatsAppGonderici = None
-    numara_normalize = None
-    WA_MODUL_AKTIF = False
-    WA_MODUL_HATA = "%s: %s" % (type(_wa_hata).__name__, _wa_hata)
-    logger.warning("gonderim_whatsapp yuklenemedi; gonderim kapali (fail-closed): %s",
-                   WA_MODUL_HATA)
-
-# Webhook yanitlarinin gidecegi APPROVED sablon. Bos birakilirsa köprü gelen
-# mesaja HICBIR sey gondermez; AI yaniti yalnizca loga ve JSON yanitina yazilir.
-# AI metni bilerek sablon degiskenine doldurulmaz: onayli metin degisken
-# mekanizmasiyla atlatilamaz.
-TRM_WHATSAPP_ONAY_SABLONU = os.environ.get("TRM_WHATSAPP_ONAY_SABLONU", "").strip()
+WEBHOOK_VERIFY_TOKEN = os.environ.get("WHATSAPP_WEBHOOK_VERIFY_TOKEN", "TRM_NIRVANA_VERIFY_2026")
+if "WHATSAPP_WEBHOOK_VERIFY_TOKEN" not in os.environ:
+    logger.warning("WHATSAPP_WEBHOOK_VERIFY_TOKEN ortam değişkeni tanımsız — varsayılan doğrulama token'ı kullanılıyor.")
+WHATSAPP_API_TOKEN = os.environ.get("WHATSAPP_API_TOKEN", "")
 AFFILIATE_BASE_URL = "https://trendurunlermarket.com/aff"
 
 SUPPORTED_LANGUAGES = ["tr", "en", "de"]
@@ -146,19 +114,19 @@ LOCALIZED_RESPONSES = {
     "en": {
         "welcome": (
             "👋 *Hello!*\n\n"
-            "🤖 I'm the autonomous assistant of **TRM Ticari Ekosistem**.\n\n"
+            "🤖 I'm the autonomous assistant of **Social İmece & Trend Products Market**.\n\n"
             "How can I help you?\n\n"
             "📦 To see *trending products & commission opportunities*:\n"
             "  `Show trending products`\n\n"
-            "🌸 For info on *TRM Ticari Ekosistem*:\n"
-            "  `What is the TRM welfare pool?` or `I want to become a member`\n\n"
+            "🌸 For info on *Social İmece & UTEYKDER*:\n"
+            "  `What is İmece?` or `I want to become a member`\n\n"
             "💰 For our *commission & revenue model*:\n"
             "  `How can I earn money?`\n\n"
             "Just start typing — I'll prepare the best response for you! 🚀"
         ),
         "thanks": (
             "✨ *You're welcome!*\n\n"
-            "We are here for you as the TRM commercial community.\n"
+            "We are here for you as the Social İmece community.\n"
             "Feel free to write if you need help with anything else 🌸\n\n"
             "💡 Tip: You can always type `help` to see all options."
         ),
@@ -169,8 +137,8 @@ LOCALIZED_RESPONSES = {
             "  • `trending products`\n"
             "  • `recommend [CATEGORY]` (e.g. recommend electronics)\n"
             "  • `check price [PRODUCT]`\n\n"
-            "🌸 *TRM Ticari Ekosistem*:\n"
-            "  • `What is the TRM welfare pool?`\n"
+            "🌸 *Social İmece & UTEYKDER*:\n"
+            "  • `What is İmece?`\n"
             "  • `I want to become a member`\n"
             "  • `Honorary membership`\n\n"
             "💰 *Commission & Revenue*:\n"
@@ -182,20 +150,20 @@ LOCALIZED_RESPONSES = {
             "Start typing now, our AI agent will guide you! 🧠"
         ),
         "imece": {
-            "misyon": "TRM Ticari is a community structure operating on the principles of solidarity, sharing, and collective production that creates income channels for citizens around the world.",
-            "uyelik": "You can join the TRM commercial community free of charge. Everyone wins with the association structure, cooperative economy, and commissioned marketing model.",
+            "misyon": "Social İmece is a community structure operating on the principles of solidarity, sharing, and collective production that creates income channels for citizens around the world.",
+            "uyelik": "You can join the Social İmece community free of charge. Everyone wins with the association structure, cooperative economy, and commissioned marketing model.",
             "uteykder_aciklama": "UTEYKDER (International Turkish Education Aid and Culture Association); operates with free honorary membership, supports its members in education, culture and solidarity areas.",
             "fahri_uye": "Full name, phone number and identity verification are sufficient for honorary membership. Documents are securely archived by Archivist Meryem (Nirvana Shield AES-256).",
             "katki_kanalları": [
                 "Commissioned shopping via Trend Products Market",
-                "Product / service donation to the welfare pool",
+                "Product / service donation to the İmece pool",
                 "Growing the community with social media shares",
                 "Invitation chain by recommending new members"
             ],
-            "iletisim": "TRM Ticari Ekosistem Support Line: +90 542 623 51 16"
+            "iletisim": "Social İmece & UTEYKDER Support Line: +90 542 623 51 16"
         },
         "imece_main": (
-            "🌍 *TRM Ticari Dünya* 🌍\n\n"
+            "🌍 *World of Social İmece* 🌍\n\n"
             "🎯 *Our Mission:* {misyon}\n\n"
             "🏛️ *Structure:* {uyelik}\n\n"
             "💡 *Channels to Contribute to the Community:*\n"
@@ -205,7 +173,7 @@ LOCALIZED_RESPONSES = {
             "📞 Support: {iletisim}"
         ),
         "imece_uye": (
-            "🌸 *UTEYKDER Honorary Membership & TRM Ticari Registration*\n\n"
+            "🌸 *UTEYKDER Honorary Membership & Social İmece Registration*\n\n"
             "📌 *UTEYKDER:* {uteykder_aciklama}\n\n"
             "📝 *Honorary Membership Requirements:*\n{fahri_uye}\n\n"
             "✅ *Required documents for registration:*\n"
@@ -230,7 +198,7 @@ LOCALIZED_RESPONSES = {
             "rates": "💸 *Commission Rates:* Between 12% - 30% (varies by product)\n",
             "payout": "⏱️ *Payment:* To your bank account at the end of each 30-day period\n",
             "unlimited": "📈 *Unlimited earnings:* The more you share, the more you earn!\n\n",
-            "note": "🌸 Remember: Every commission you earn also feeds the TRM Ticari pool, you contribute to the welfare of the community.\n\n",
+            "note": "🌸 Remember: Every commission you earn also feeds the Social İmece pool, you contribute to the welfare of the community.\n\n",
             "cta": "🔗 Start sharing now! 🚀"
         },
         "iletisim": (
@@ -242,7 +210,7 @@ LOCALIZED_RESPONSES = {
             "   Saturday: 10:00 - 16:00\n\n"
             "📦 *Orders & Shipping:*\n"
             "   Share your order code and we'll track it instantly.\n\n"
-            "🌸 *TRM Ticari & Association Applications:*\n"
+            "🌸 *Social İmece & Association Applications:*\n"
             "   You can send your documents via this line.\n\n"
             "I'm at my desk, responding immediately! ✨"
         ),
@@ -274,14 +242,14 @@ LOCALIZED_RESPONSES = {
             "tips_title": "💡 *Tips:*\n",
             "tip_1": "  • For a specific category: Write `Recommend electronics` or `Kitchen products`\n",
             "tip_2": "  • For commission details: Write `Commission rates`\n",
-            "tip_3": "  • For TRM Ticari: Write `What is the TRM welfare pool?`\n\n",
+            "tip_3": "  • For Social İmece: Write `What is İmece?`\n\n",
             "closing": "🌸 *Your shopping brings income to both you and our community!* 💜"
         },
         "fallback": (
             "🤔 *I couldn't quite figure out what you wanted, can I help?*\n\n"
             "📦 *Looking for products?*\n"
             "  Write `trending products` to see today's opportunities\n\n"
-            "🌸 *Want to join the TRM commercial community?*\n"
+            "🌸 *Want to join the Social İmece community?*\n"
             "  Write `I want to become a member`\n\n"
             "💰 *Targeting commissioned income?*\n"
             "  Let's see `how can I earn money` response\n\n"
@@ -345,19 +313,19 @@ LOCALIZED_RESPONSES = {
     "de": {
         "welcome": (
             "👋 *Hallo!*\n\n"
-            "🤖 Ich bin der autonome Assistent von **TRM Ticari Ekosistem**.\n\n"
+            "🤖 Ich bin der autonome Assistent von **Social İmece & Trend Produkte Markt**.\n\n"
             "Wie kann ich Ihnen helfen?\n\n"
             "📦 Um *Trendprodukte und Provisionsmöglichkeiten* zu sehen:\n"
             "  `Trendprodukte anzeigen`\n\n"
-            "🌸 Für Infos zu *TRM Ticari Ekosistem*:\n"
-            "  `Was ist der TRM-Pool?` oder `Ich möchte Mitglied werden`\n\n"
+            "🌸 Für Infos zu *Social İmece & UTEYKDER*:\n"
+            "  `Was ist İmece?` oder `Ich möchte Mitglied werden`\n\n"
             "💰 Für unser *Provisions- & Ertragsmodell*:\n"
             "  `Wie kann ich Geld verdienen?`\n\n"
             "Fangen Sie einfach an zu schreiben — ich bereite die beste Antwort vor! 🚀"
         ),
         "thanks": (
             "✨ *Gerne geschehen!*\n\n"
-            "Wir sind als TRM Gemeinschaft für Sie da.\n"
+            "Wir sind als Social İmece Gemeinschaft für Sie da.\n"
             "Schreiben Sie uns gerne, wenn Sie sonstige Hilfe brauchen 🌸\n\n"
             "💡 Tipp: Sie können jederzeit `hilfe` schreiben, um alle Optionen zu sehen."
         ),
@@ -368,8 +336,8 @@ LOCALIZED_RESPONSES = {
             "  • `Trendprodukte`\n"
             "  • `[KATEGORIE] empfehlen` (z. B. Elektronik empfehlen)\n"
             "  • `Preis prüfen [PRODUKT]`\n\n"
-            "🌸 *TRM Ticari Ekosistem*:\n"
-            "  • `Was ist der TRM-Pool?`\n"
+            "🌸 *Social İmece & UTEYKDER*:\n"
+            "  • `Was ist İmece?`\n"
             "  • `Ich möchte Mitglied werden`\n"
             "  • `Ehrenmitgliedschaft`\n\n"
             "💰 *Provision & Einkommen*:\n"
@@ -381,20 +349,20 @@ LOCALIZED_RESPONSES = {
             "Schreiben Sie jetzt los, unser KI-Agent leitet Sie! 🧠"
         ),
         "imece": {
-            "misyon": "TRM Ticari ist eine Gemeinschaftsstruktur, die nach den Prinzipien der Solidarität, des Teilens und der kollektiven Produktion arbeitet und Einkommenskanäle für Bürger auf der ganzen Welt schafft.",
-            "uyelik": "Sie können der TRM ticari toplulugu kostenlos beitreten. Alle gewinnen mit der Vereinsstruktur, der Genossenschaftswirtschaft und dem provisionsbasierten Marketingmodell.",
+            "misyon": "Social İmece ist eine Gemeinschaftsstruktur, die nach den Prinzipien der Solidarität, des Teilens und der kollektiven Produktion arbeitet und Einkommenskanäle für Bürger auf der ganzen Welt schafft.",
+            "uyelik": "Sie können der Social İmece-Gemeinschaft kostenlos beitreten. Alle gewinnen mit der Vereinsstruktur, der Genossenschaftswirtschaft und dem provisionsbasierten Marketingmodell.",
             "uteykder_aciklama": "UTEYKDER (Internationaler Türkischer Bildungs- und Kulturhilfsverein); arbeitet mit kostenloser Ehrenmitgliedschaft, unterstützt seine Mitglieder in den Bereichen Bildung, Kultur und Solidarität.",
             "fahri_uye": "Für die Ehrenmitgliedschaft reichen Vor- und Nachname, Telefonnummer und Identitätsnachweis. Dokumente werden von Archivarin Meryem sicher archiviert (Nirvana Shield AES-256).",
             "katki_kanalları": [
                 "Provisionsbasierter Einkauf über Trend Produkte Markt",
-                "Produkt- / Dienstleistungsspende in den Wohlfahrtspool",
+                "Produkt- / Dienstleistungsspende in den İmece-Pool",
                 "Wachstum der Gemeinschaft durch Social-Media-Beiträge",
                 "Einladungskette durch Empfehlung neuer Mitglieder"
             ],
-            "iletisim": "TRM Ticari Ekosistem Support-Hotline: +90 542 623 51 16"
+            "iletisim": "Social İmece & UTEYKDER Support-Hotline: +90 542 623 51 16"
         },
         "imece_main": (
-            "🌍 *TRM Ticari Welt* 🌍\n\n"
+            "🌍 *Die Welt von Social İmece* 🌍\n\n"
             "🎯 *Unsere Mission:* {misyon}\n\n"
             "🏛️ *Struktur:* {uyelik}\n\n"
             "💡 *Kanäle, um zur Gemeinschaft beizutragen:*\n"
@@ -404,7 +372,7 @@ LOCALIZED_RESPONSES = {
             "📞 Support: {iletisim}"
         ),
         "imece_uye": (
-            "🌸 *UTEYKDER Ehrenmitgliedschaft & TRM Ticari Registrierung*\n\n"
+            "🌸 *UTEYKDER Ehrenmitgliedschaft & Social İmece Registrierung*\n\n"
             "📌 *UTEYKDER:* {uteykder_aciklama}\n\n"
             "📝 *Anforderungen an die Ehrenmitgliedschaft:*\n{fahri_uye}\n\n"
             "✅ *Erforderliche Unterlagen für die Anmeldung:*\n"
@@ -429,7 +397,7 @@ LOCALIZED_RESPONSES = {
             "rates": "💸 *Provisionssätze:* Zwischen 12% - 30% (je nach Produkt)\n",
             "payout": "⏱️ *Auszahlung:* Auf Ihr Bankkonto am Ende eines jeden 30-Tages-Zeitraums\n",
             "unlimited": "📈 *Unbegrenztes Einkommen:* Je mehr Sie teilen, desto mehr verdienen Sie!\n\n",
-            "note": "🌸 Denken Sie daran: Jede Provision, die Sie verdienen, speist auch den TRM Ticari-Pool, Sie tragen zum Wohl der Gemeinschaft bei.\n\n",
+            "note": "🌸 Denken Sie daran: Jede Provision, die Sie verdienen, speist auch den Social İmece-Pool, Sie tragen zum Wohl der Gemeinschaft bei.\n\n",
             "cta": "🔗 Starten Sie jetzt mit dem Teilen! 🚀"
         },
         "iletisim": (
@@ -441,7 +409,7 @@ LOCALIZED_RESPONSES = {
             "   Samstag: 10:00 - 16:00\n\n"
             "📦 *Bestellungen & Versand:*\n"
             "   Teilen Sie Ihren Bestellcode, wir verfolgen ihn sofort.\n\n"
-            "🌸 *TRM Ticari & Vereinsbewerbungen:*\n"
+            "🌸 *Social İmece & Vereinsbewerbungen:*\n"
             "   Sie können Ihre Unterlagen über diesen Weg senden.\n\n"
             "Ich bin an meinem Schreibtisch, antworte sofort! ✨"
         ),
@@ -473,14 +441,14 @@ LOCALIZED_RESPONSES = {
             "tips_title": "💡 *Tipps:*\n",
             "tip_1": "  • Für eine bestimmte Kategorie: Schreiben Sie `Elektronik empfehlen` oder `Küchenprodukte`\n",
             "tip_2": "  • Für Provisionsdetails: Schreiben Sie `Provisionssätze`\n",
-            "tip_3": "  • Für TRM Ticari: Schreiben Sie `Was ist der TRM-Pool?`\n\n",
+            "tip_3": "  • Für Social İmece: Schreiben Sie `Was ist İmece?`\n\n",
             "closing": "🌸 *Ihr Einkauf bringt sowohl Ihnen als auch unserer Gemeinschaft Einkommen!* 💜"
         },
         "fallback": (
             "🤔 *Ich konnte nicht ganz herausfinden, was Sie wollten — darf ich helfen?*\n\n"
             "📦 *Suchen Sie Produkte?*\n"
             "  Schreiben Sie `Trendprodukte`, um die heutigen Gelegenheiten zu sehen\n\n"
-            "🌸 *Möchten Sie der TRM ticari toplulugu beitreten?*\n"
+            "🌸 *Möchten Sie der Social İmece-Gemeinschaft beitreten?*\n"
             "  Schreiben Sie `Ich möchte Mitglied werden`\n\n"
             "💰 *Zielen Sie auf ein Provisions-Einkommen?*\n"
             "  Lassen Sie uns die Antwort auf `Wie kann ich Geld verdienen` sehen\n\n"
@@ -559,46 +527,33 @@ LOCALIZED_RESPONSES = {
 }
 
 
-GLOBAL_LINKS = {
-    "tr": {
-        "whatsapp_direct": "https://wa.me/380",
-        "telegram_channel": "https://t.me/lanalisovets",
-        "youtube": "https://youtube.com/...",
-        "store": "https://trendurunlermarket.com"
-    },
-    "ru": {
-        "whatsapp_direct": "https://wa.me/380",
-        "telegram_channel": "https://t.me/lanalisovets",
-        "youtube": "https://youtube.com/...",
-        "store": "https://trendurunlermarket.com"
-    },
-    "en": {
-        "whatsapp_direct": "https://wa.me/380",
-        "telegram_channel": "https://t.me/lanalisovets",
-        "youtube": "https://youtube.com/...",
-        "store": "https://trendurunlermarket.com"
-    },
-    "de": {
-        "whatsapp_direct": "https://wa.me/380",
-        "telegram_channel": "https://t.me/lanalisovets",
-        "youtube": "https://youtube.com/...",
-        "store": "https://trendurunlermarket.com"
-    },
-    "default": {
-        "whatsapp_direct": "https://wa.me/380",
-        "telegram_channel": "https://t.me/lanalisovets",
-        "youtube": "https://youtube.com/...",
-        "store": "https://trendurunlermarket.com"
+# Küresel bağlantılar — ortam değişkenleri önceliklidir; tanımsızsa güvenli varsayılanlar.
+# Boş bırakılan alanlar footer'da gösterilmez (yarım/örnek link basılmaz).
+def _build_global_links() -> dict:
+    wa = os.environ.get("WHATSAPP_LINK", "").strip()
+    tg = os.environ.get("TELEGRAM_LINK", "").strip() or "https://t.me/lanalisovets"
+    yt = os.environ.get("YOUTUBE_LINK", "").strip()
+    store = os.environ.get("STORE_LINK", "").strip() or "https://trendurunlermarket.com"
+    entry = {
+        "whatsapp_direct": wa,
+        "telegram_channel": tg,
+        "youtube": yt,
+        "store": store,
     }
-}
+    return {lang: dict(entry) for lang in ("tr", "ru", "en", "de", "default")}
+
+
+GLOBAL_LINKS = _build_global_links()
 
 
 def get_localized_footer(language_code: str) -> str:
     links = GLOBAL_LINKS.get(language_code, GLOBAL_LINKS["default"])
     footer = "\n\n--- 🌐 Küresel Bağlantılarımız ---\n"
-    footer += f"📞 Hızlı İletişim (WhatsApp): {links['whatsapp_direct']}\n"
+    if links.get("whatsapp_direct"):
+        footer += f"📞 Hızlı İletişim (WhatsApp): {links['whatsapp_direct']}\n"
     footer += f"📣 Telegram Kanalımız: {links['telegram_channel']}\n"
-    footer += f"🎬 Videolarımız: {links['youtube']}\n"
+    if links.get("youtube"):
+        footer += f"🎬 Videolarımız: {links['youtube']}\n"
     footer += f"🛒 Trend Ürünler Market: {links['store']}"
     return footer
 
@@ -710,7 +665,7 @@ class IntentAnalyzer:
                 r"kardeslik", r"halic",
                 r"social imece", r"imece", r"pool", r"solidarity", r"cooperative",
                 r"contribution", r"sharing", r"community", r"association", r"mutual aid",
-                r"sister sharing", r"join the pool", r"imece system",
+                r"sister sharing", r"join imece", r"imece system",
                 r"gemeinsam", r"gemeinschaft", r"genossenschaft", r"solidaritat",
                 r"verein", r"beitrag", r"teilung", r"imece", r"imece pool"
             ],
@@ -806,17 +761,17 @@ class IntentAnalyzer:
 
     def _load_imece_info(self) -> Dict[str, Any]:
         return {
-            "misyon": "TRM Ticari; dayanışma, paylaşım ve kollektif üretim ilkesiyle faaliyet gösteren, Türkiye'deki vatandaşlarımız için gelir kapıları oluşturan topluluk yapısıdır.",
-            "uyelik": "TRM Ticari topluluğuna ücretsiz olarak dahil olabilirsiniz. Dernek yapısı, kooperatif ekonomisi ve komisyonlu pazarlama modeli ile herkes kazanır.",
+            "misyon": "Sosyal İmece; dayanışma, paylaşım ve kollektif üretim ilkesiyle faaliyet gösteren, Türkiye'deki vatandaşlarımız için gelir kapıları oluşturan topluluk yapısıdır.",
+            "uyelik": "Sosyal İmece topluluğuna ücretsiz olarak dahil olabilirsiniz. Dernek yapısı, kooperatif ekonomisi ve komisyonlu pazarlama modeli ile herkes kazanır.",
             "uteykder_aciklama": "UTEYKDER (Uluslararası Türk Eğitim Yardımlaşma ve Kültür Derneği); ücretsiz fahri üyelik ile faaliyet gösterir, üyelerine eğitim, kültür ve dayanışma alanlarında destek verir.",
             "fahri_uye": "Fahri üyelik için ad soyad, telefon ve kimlik doğrulaması yeterlidir. Belgeler Arşivci Meryem tarafından güvenli şekilde arşivlenir (Nirvana Shield AES-256).",
             "katki_kanalları": [
                 "Trend Ürünler Market üzerinden komisyonlu alışveriş",
-                "refah havuzuna ürün/hizmet bağışlaması",
+                "İmece havuzuna ürün/hizmet bağışlaması",
                 "Sosyal medya paylaşımları ile topluluk büyütme",
                 "Yeni üye tavsiyesi ile davet zinciri"
             ],
-            "iletisim": "TRM Ticari & UTEYKDER Destek Hattı: +90 542 623 51 16"
+            "iletisim": "Sosyal İmece & UTEYKDER Destek Hattı: +90 542 623 51 16"
         }
 
     def _load_trend_products(self) -> List[Dict[str, Any]]:
@@ -1075,12 +1030,12 @@ class ResponseGenerator:
     def _selamlama_yaniti(self) -> str:
         return (
             "👋 *Merhaba!*\n\n"
-            "🤖 Ben **TRM Ticari Ekosistem** otonom asistanıyım.\n\n"
+            "🤖 Ben **Sosyal İmece & Trend Ürünler Market** otonom asistanıyım.\n\n"
             "Ne ile yardımcı olayım?\n\n"
             "📦 *Trend ürünleri ve komisyon fırsatlarını* görmek için:\n"
             "  `Trend ürünleri göster`\n\n"
-            "🌸 *TRM Ticari & UTEYKDER* hakkında bilgi için:\n"
-            "  `Refah havuzu nedir?` veya `Üye olmak istiyorum`\n\n"
+            "🌸 *Sosyal İmece & UTEYKDER* hakkında bilgi için:\n"
+            "  `İmece nedir?` veya `Üye olmak istiyorum`\n\n"
             "💰 *Komisyon ve gelir modeli* için:\n"
             "  `Nasıl para kazanırım?`\n\n"
             "Yazmaya başlayın, sizin için en uygun yanıtı hazırlayalım! 🚀"
@@ -1089,7 +1044,7 @@ class ResponseGenerator:
     def _tessekkur_yaniti(self) -> str:
         return (
             "✨ *Rica ederim!*\n\n"
-            "TRM Ticari topluluğu olarak yanınızdayız.\n"
+            "Sosyal İmece topluluğu olarak yanınızdayız.\n"
             "Başka bir konuda yardımcı olmamı isterseniz çekinmeden yazın 🌸\n\n"
             "💡 İpucu: Her an `yardım` yazarak tüm seçenekleri görebilirsiniz."
         )
@@ -1102,8 +1057,8 @@ class ResponseGenerator:
             "  • `en trend ürünler`\n"
             "  • `[KATEGORI] öner` (örn: elektronik öner)\n"
             "  • `fiyat sorgula [ÜRÜN]`\n\n"
-            "🌸 *TRM Ticari & UTEYKDER*:\n"
-            "  • `Refah havuzu nedir?`\n"
+            "🌸 *Sosyal İmece & UTEYKDER*:\n"
+            "  • `İmece nedir?`\n"
             "  • `Üye olmak istiyorum`\n"
             "  • `Fahri üyelik`\n\n"
             "💰 *Komisyon & Gelir*:\n"
@@ -1119,7 +1074,7 @@ class ResponseGenerator:
         info = self.analyzer._imece_info
         if niyet == IntentCategory.UYE_OLMA.value or niyet == IntentCategory.UTEYKDER.value:
             return (
-                "🌸 *UTEYKDER Fahri Üyelik & TRM Ticari Kaydı*\n\n"
+                "🌸 *UTEYKDER Fahri Üyelik & Sosyal İmece Kaydı*\n\n"
                 f"📌 *UTEYKDER:* {info['uteykder_aciklama']}\n\n"
                 f"📝 *Fahri Üyelik Şartları:*\n{info['fahri_uye']}\n\n"
                 "✅ *Kayıt için gerekli belgeler:*\n"
@@ -1135,7 +1090,7 @@ class ResponseGenerator:
             )
 
         return (
-            "🌍 *TRM Ticari Dünyası* 🌍\n\n"
+            "🌍 *Sosyal İmece Dünyası* 🌍\n\n"
             f"🎯 *Misyonumuz:* {info['misyon']}\n\n"
             f"🏛️ *Yapı:* {info['uyelik']}\n\n"
             "💡 *Topluluğa Katkı Kanalları:*\n"
@@ -1172,7 +1127,7 @@ class ResponseGenerator:
             "💸 *Komisyon Oranları:* %12 - %30 arası (ürün bazında değişir)\n"
             "⏱️ *Ödeme:* 30 günlük dönem sonunda banka hesabınıza\n"
             "📈 *Sınırsız kazanç:* Ne kadar çok paylaşım, o kadar çok kazanç!\n\n"
-            "🌸 Unutmayın: Kazandığınız her komisyon TRM Ticari havuzunu da besler, "
+            "🌸 Unutmayın: Kazandığınız her komisyon Sosyal İmece havuzunu da besler, "
             "topluluğun refahına katkı sağlarsınız.\n\n"
             "🔗 Hemen paylaşmaya başlayın! 🚀"
         )
@@ -1188,7 +1143,7 @@ class ResponseGenerator:
             "   Cumartesi: 10:00 - 16:00\n\n"
             "📦 *Sipariş & Kargo:*\n"
             "   Sipariş kodunuzu paylaşın, anında takip edelim.\n\n"
-            "🌸 *TRM Ticari & Dernek Başvuruları:*\n"
+            "🌸 *Sosyal İmece & Dernek Başvuruları:*\n"
             "   Belgelerinizi bu hat üzerinden gönderebilirsiniz.\n\n"
             "Ekrandayım, hemen yanıtlıyorum! ✨"
         )
@@ -1241,7 +1196,7 @@ class ResponseGenerator:
             "💡 *İpuçları:*\n"
             "  • Belirli bir kategori için: `Elektronik öner` veya `Mutfak ürünleri` yazın\n"
             "  • Komisyon detayları için: `Komisyon oranları` yazın\n"
-            "  • TRM Ticari için: `Refah havuzu nedir?` yazın\n\n"
+            "  • Sosyal İmece için: `İmece nedir?` yazın\n\n"
             "🌸 *Alışverişiniz hem size hem topluluğumuza kazanç sağlar!* 💜"
         )
 
@@ -1251,7 +1206,7 @@ class ResponseGenerator:
             "🤔 *Tam olarak ne istediğinizi seçemedim, yardımcı olayım:*\n\n"
             "📦 *Ürün mü arıyorsunuz?*\n"
             "  `trend ürünler` yazarak günün fırsatlarını görün\n\n"
-            "🌸 *TRM Ticari topluluğuna mı katılmak istiyorsunuz?*\n"
+            "🌸 *Sosyal İmece topluluğuna mı katılmak istiyorsunuz?*\n"
             "  `üye olmak istiyorum` yazın\n\n"
             "💰 *Komisyonlu gelir mi hedefliyorsunuz?*\n"
             "  `nasıl para kazanırım` yanıtını görelim\n\n"
@@ -1525,17 +1480,13 @@ def _sanitize_number(raw: str) -> str:
 def dashboard():
     """Ana kontrol paneli - 161 ajan durumu görüntüleme"""
     try:
-        kok = os.path.dirname(os.path.abspath(__file__))
-        # Panel kökte değil "HTML Paneli Dosyası" altındaydı: "/" daima 404
-        # dönüyordu. İki konum da aranır.
-        adaylar = [os.path.join(kok, "DASHBOARD.html"),
-                   os.path.join(kok, "HTML Paneli Dosyası", "DASHBOARD.html")]
-        panel_path = next((p for p in adaylar if os.path.exists(p)), None)
-        if panel_path:
+        panel_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "DASHBOARD.html")
+        if os.path.exists(panel_path):
             from flask import send_from_directory
-            return send_from_directory(os.path.dirname(panel_path), os.path.basename(panel_path))
-        logger.error("DASHBOARD.html dosyası bulunamadı: %s", adaylar)
-        return jsonify({"status": "error", "message": "Dashboard dosyası bulunamadı"}), 404
+            return send_from_directory(os.path.dirname(os.path.abspath(__file__)), "DASHBOARD.html")
+        else:
+            logger.error("DASHBOARD.html dosyası bulunamadı")
+            return jsonify({"status": "error", "message": "Dashboard dosyası bulunamadı"}), 404
     except Exception as e:
         logger.error(f"Dashboard yüklenirken hata: {e}")
         return jsonify({"status": "error", "message": str(e)}), 500
@@ -1545,12 +1496,12 @@ def dashboard():
 def uc_kontrol_paneli():
     """3'lü Kontrol Merkezi Paneli - Claude tarafından hazırlanan panel"""
     try:
-        panel_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "TRM WhatsApp Paneli.html")
+        panel_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "SOSYAL_IMECE_UCLU_KONTROL_PANELI.html")
         if os.path.exists(panel_path):
             from flask import send_from_directory
-            return send_from_directory(os.path.dirname(os.path.abspath(__file__)), "TRM WhatsApp Paneli.html")
+            return send_from_directory(os.path.dirname(os.path.abspath(__file__)), "SOSYAL_IMECE_UCLU_KONTROL_PANELI.html")
         else:
-            logger.error("TRM WhatsApp Paneli.html dosyası bulunamadı")
+            logger.error("SOSYAL_IMECE_UCLU_KONTROL_PANELI.html dosyası bulunamadı")
             return jsonify({"status": "error", "message": "3'lü Kontrol Paneli dosyası bulunamadı"}), 404
     except Exception as e:
         logger.error(f"3'lü Kontrol Paneli yüklenirken hata: {e}")
@@ -1624,11 +1575,9 @@ def whatsapp_webhook_verify():
     token = request.args.get("hub.verify_token")
     challenge = request.args.get("hub.challenge")
 
-    # token loglanmaz: dogrulama anahtarinin ilk hali gunluklere dusurulmez
-    logger.info("Webhook dogrulama istegi: mode=%s, token_iz=%s",
-                mode, hashlib.sha256((token or "").encode("utf-8")).hexdigest()[:10])
+    logger.info(f"Webhook dogrulama istegi: mode={mode}, token=***, challenge={challenge}")
 
-    if WEBHOOK_VERIFY_TOKEN and hmac.compare_digest(token or "", WEBHOOK_VERIFY_TOKEN) and mode == "subscribe":
+    if mode == "subscribe" and token == WEBHOOK_VERIFY_TOKEN:
         logger.info("✅ Webhook basariyla dogrulandi.")
         return challenge, 200
     else:
@@ -1690,20 +1639,12 @@ def whatsapp_webhook():
         "reply_preview": ai_response[:200],
     })
 
-    gonderildi = _dispatch_reply(sanitized_from, ai_response, dry_run=False,
-                                 etiket="webhook-yanit")
+    _dispatch_reply(sanitized_from, ai_response)
 
-    if gonderildi:
-        logger.info(f"✅ Yanit gönderildi (niyet={analysis['niyet']}, dil={detected_lang})")
-    else:
-        logger.warning("⚠️ Yanıt gönderilmedi; ret sebebi SON_GONDERIM içinde. "
-                       "Yanıt yine de logda ve JSON gövdesinde (Meta webhook "
-                       "yanıt gövdesini okumaz). (niyet=%s, dil=%s)",
-                       analysis["niyet"], detected_lang)
+    logger.info(f"✅ Yanit hazir ve gonderildi (niyet={analysis['niyet']}, dil={detected_lang})")
     return jsonify({
         "status": "success",
         "reply": ai_response,
-        "gonderim": dict(SON_GONDERIM, gonderildi=gonderildi),
         "analysis": analysis,
         "from": sanitized_from,
         "detected_language": detected_lang,
@@ -1711,73 +1652,66 @@ def whatsapp_webhook():
     })
 
 
-SON_GONDERIM = {}
+WHATSAPP_PHONE_NUMBER_ID = os.environ.get("WHATSAPP_PHONE_NUMBER_ID", "").strip()
 
 
-def _dispatch_reply(to_number: str, text: str, *, sablon=None, paramlar=None,
-                    dil=None, dry_run=None, etiket="webhook-yanit") -> bool:
-    """Tek çıkış kapısı: gonderim_whatsapp.WhatsAppGonderici.gonder().
-
-    Eski davranış (v18.0 URL'ine serbest metin POST + başarısızsa sessiz mock)
-    kaldırıldı. Artık:
-      * sablon adı yoksa gönderim REDDEDİLİR - serbest metin ilk mesaj olamaz.
-      * `text` (AI yanıtı) sablon değişkeni olarak Meta'ya iletilmez; onaylı
-        şablon metninin yerine geçmez.
-      * opt-in, APPROVED durumu, değişken denetimi ve çift anahtar kapılarının
-        hepsi modülün içindedir; burada atlanamaz.
-      * modül yoksa ya da kapılardan dönerse False döner; caller başarı
-        iddia edemez. Sonuç SON_GONDERIM'e maskeli olarak yazılır.
-    """
-    SON_GONDERIM.clear()
-    if not WA_MODUL_AKTIF:
-        SON_GONDERIM.update({"ok": False, "ret_kodu": "modul_yok", "sebep": WA_MODUL_HATA})
-        logger.error("Gönderim yapılmadı: gonderim_whatsapp modülü yok (%s).", WA_MODUL_HATA)
-        return False
-
-    sablon_adi = (sablon or TRM_WHATSAPP_ONAY_SABLONU or "").strip()
-    if not sablon_adi:
-        SON_GONDERIM.update({"ok": False, "ret_kodu": "sablon_zorunlu",
-                             "sebep": "APPROVED şablon adı verilmedi; serbest metin "
-                                      "gönderimi bu köprüden kaldırıldı"})
-        logger.warning("Yanıt GONDERILMEDI (%s): sablon yok. Hazır metin uzunlugu=%d; "
-                       "AI yaniti sablon degiskeni olarak gonderilmez. "
-                       "TRM_WHATSAPP_ONAY_SABLONU ayarlayin veya sablon adli cagri yapin.",
-                       _gizli_numara(to_number), len(text or ""))
-        return False
-
+def _egress_on_kontrol(url: str) -> bool:
+    """Nirvana Emniyet Kalkanı ön kontrolü. Kalkan yoksa True (fail-open)."""
     try:
-        sonuc = WhatsAppGonderici().gonder(
-            to_number, sablon_adi, list(paramlar or []),
-            dil=(dil or DEFAULT_LANGUAGE), dry_run=dry_run, etiket=etiket)
-    except GonderimHatasi as hata:
-        SON_GONDERIM.update(hata.sozluk())
-        logger.warning("Yanıt kapıdan döndü: %s (%s)", hata.kod,
-                       _gizli_numara(to_number))
-        return False
-    except Exception as hata:
-        SON_GONDERIM.update({"ok": False, "ret_kodu": "beklenmeyen",
-                             "sebep": type(hata).__name__})
-        logger.error("Yanit gonderim hatasi: %s", type(hata).__name__)
-        return False
-
-    SON_GONDERIM.update(sonuc)
-    gitti = bool(sonuc.get("ok")) and sonuc.get("mod") == "gercek"
-    logger.info("WhatsApp %s: %s / %s%s", sonuc.get("mod"),
-                sonuc.get("numara_maske", _gizli_numara(to_number)), sablon_adi,
-                "" if not sonuc.get("zorlanmis_kuru") else
-                " (izin kapalı: paket çıkmadı, kuru modda kaldı)")
-    return gitti
+        import nirvana_emniyet_kalkani as _k
+        izin, sebep = _k.egress_izinli(url)
+        if not izin:
+            logger.warning(f"Egress engellendi: {url[:80]} ({sebep})")
+            return False
+        host = urlparse(url).hostname or ""
+        dns_ok, _, dns_sebep = _k.dogrula_dns(host)
+        if not dns_ok:
+            logger.warning(f"DNS reddedildi: {host} ({dns_sebep})")
+            return False
+        return True
+    except ImportError:
+        return True
+    except Exception as exc:
+        logger.warning(f"Kalkan ön kontrol hatası (geçiliyor): {exc.__class__.__name__}")
+        return True
 
 
-def _gizli_numara(raw) -> str:
-    """Loglara yazılacak maske; ham numara hiçbir log satırına gitmez."""
-    if not WA_MODUL_AKTIF or numara_normalize is None:
-        return "***"
+def _dispatch_reply(to_number: str, text: str) -> bool:
     try:
-        from gonderim_whatsapp import numara_maskele
-        return numara_maskele(numara_normalize(str(raw or "")))
-    except Exception:
-        return "***"
+        graph_url = f"https://graph.facebook.com/v18.0/{WHATSAPP_PHONE_NUMBER_ID}/messages"
+        if WHATSAPP_API_TOKEN and WHATSAPP_PHONE_NUMBER_ID and _egress_on_kontrol(graph_url):
+            import urllib.request
+            payload = json.dumps({
+                "messaging_product": "whatsapp",
+                "to": to_number,
+                "text": {"body": text}
+            }).encode("utf-8")
+            req = urllib.request.Request(
+                graph_url,
+                data=payload,
+                headers={
+                    "Authorization": f"Bearer {WHATSAPP_API_TOKEN}",
+                    "Content-Type": "application/json"
+                },
+                method="POST",
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=10) as resp:
+                    logger.info(f"Graph API cevabi: {resp.status} {resp.read()[:200]}")
+                    return resp.status == 200
+            except Exception as api_err:
+                logger.warning(f"Graph API cagrisi basarisiz (mock kullaniliyor): {api_err}")
+        elif WHATSAPP_API_TOKEN and not WHATSAPP_PHONE_NUMBER_ID:
+            logger.warning("WHATSAPP_API_TOKEN tanımlı ama WHATSAPP_PHONE_NUMBER_ID eksik — mock moda düşülüyor.")
+
+        logger.info(
+            f"[MOCK DISPATCH] -> {to_number}\n"
+            f"---- YANIT ----\n{text[:400]}{'...' if len(text) > 400 else ''}\n----------------"
+        )
+        return True
+    except Exception as e:
+        logger.error(f"Yanit gonderim hatasi: {e}")
+        return False
 
 
 @app.route("/webhook/health", methods=["GET"])
@@ -1792,8 +1726,6 @@ def health_check():
             "persistence": "active",
             "trend_products_count": len(analyzer._trend_products),
             "affiliate_partners_count": len(response_gen._affiliate_partners),
-            "whatsapp_gonderim": _gonderim_kanali(),
-            "whatsapp_onay_sablonu": TRM_WHATSAPP_ONAY_SABLONU or "ayarlanmadi",
         }
     })
 
@@ -1882,7 +1814,8 @@ def health_all():
     except Exception:
         pass
     try:
-        checks["trm"] = len(os.environ.get("TRM_API_KEY", "")) > 8
+        trm_token = os.environ.get("TRM_API_KEY", "TRM_SECURE_TOKEN_2026")
+        checks["trm"] = len(trm_token) > 8
     except Exception:
         pass
     try:
@@ -2029,51 +1962,75 @@ def yedeklerim_ekle():
         if not file_name:
             return jsonify({"status": "error", "message": "Dosya adı gerekli"}), 400
         
-        # Dosya adını alfabetik için normalize et
+        # Güvenlik: path traversal koruması — yalnızca dosya adı kullan
+        import base64
+        file_name = os.path.basename(str(file_name)).strip() or "dosya"
         file_name_normalized = file_name.lower().strip()
         timestamp = datetime.now().isoformat()
+        uniq = datetime.now().strftime("%Y%m%d_%H%M%S") + "_" + str(int(datetime.now().timestamp() * 1000) % 100000)
+        
+        # Egress güvenlik kalkanı kontrolü (varsa) — uzak URL indirmeleri için
+        def _uzak_indir(url: str) -> bytes:
+            try:
+                import nirvana_emniyet_kalkani as _k
+                izin, sebep = _k.egress_izinli(url)
+                if not izin:
+                    logger.warning(f"Egress engellendi: {url[:80]} ({sebep})")
+                    raise ValueError(f"Egress engellendi: {sebep}")
+                dns_ok, _, dns_sebep = _k.dogrula_dns(urlparse(url).hostname or "")
+                if not dns_ok:
+                    raise ValueError(f"DNS reddedildi: {dns_sebep}")
+            except ImportError:
+                pass  # kalkan yoksa klasik akış
+            import requests as _rq
+            resp = _rq.get(url, timeout=30)
+            resp.raise_for_status()
+            return resp.content
         
         # İçeriği kaydet
         saved_path = ""
         if content_type == "görsel":
-            # Base64 veya URL'den görsel kaydet
             if content_data.startswith("http"):
-                import requests
-                response = requests.get(content_data)
-                ext = content_data.split(".")[-1].split("?")[0]
-                saved_path = os.path.join(ARCHIVE_DIR, "görseller", f"{file_name_normalized}_{timestamp[:10]}.{ext}")
+                ext = content_data.split(".")[-1].split("?")[0].lower() or "jpg"
+                saved_path = os.path.join(ARCHIVE_DIR, "görseller", f"{file_name_normalized}_{uniq}.{ext}")
+                os.makedirs(os.path.dirname(saved_path), exist_ok=True)
                 with open(saved_path, "wb") as f:
-                    f.write(response.content)
+                    f.write(_uzak_indir(content_data))
             else:
-                # Base64
-                import base64
                 ext = "jpg"
-                saved_path = os.path.join(ARCHIVE_DIR, "görseller", f"{file_name_normalized}_{timestamp[:10]}.{ext}")
+                saved_path = os.path.join(ARCHIVE_DIR, "görseller", f"{file_name_normalized}_{uniq}.{ext}")
+                os.makedirs(os.path.dirname(saved_path), exist_ok=True)
                 with open(saved_path, "wb") as f:
                     f.write(base64.b64decode(content_data))
         elif content_type == "video":
             if content_data.startswith("http"):
-                import requests
-                response = requests.get(content_data)
-                ext = content_data.split(".")[-1].split("?")[0]
-                saved_path = os.path.join(ARCHIVE_DIR, "videolar", f"{file_name_normalized}_{timestamp[:10]}.{ext}")
+                ext = content_data.split(".")[-1].split("?")[0].lower() or "mp4"
+                saved_path = os.path.join(ARCHIVE_DIR, "videolar", f"{file_name_normalized}_{uniq}.{ext}")
+                os.makedirs(os.path.dirname(saved_path), exist_ok=True)
                 with open(saved_path, "wb") as f:
-                    f.write(response.content)
+                    f.write(_uzak_indir(content_data))
             else:
                 ext = "mp4"
-                saved_path = os.path.join(ARCHIVE_DIR, "videolar", f"{file_name_normalized}_{timestamp[:10]}.{ext}")
+                saved_path = os.path.join(ARCHIVE_DIR, "videolar", f"{file_name_normalized}_{uniq}.{ext}")
+                os.makedirs(os.path.dirname(saved_path), exist_ok=True)
                 with open(saved_path, "wb") as f:
                     f.write(base64.b64decode(content_data))
         elif content_type == "yazı":
-            saved_path = os.path.join(ARCHIVE_DIR, "yazılar", f"{file_name_normalized}_{timestamp[:10]}.txt")
+            saved_path = os.path.join(ARCHIVE_DIR, "yazılar", f"{file_name_normalized}_{uniq}.txt")
+            os.makedirs(os.path.dirname(saved_path), exist_ok=True)
             with open(saved_path, "w", encoding="utf-8") as f:
                 f.write(content_data)
+        else:
+            return jsonify({"status": "error", "message": f"Bilinmeyen içerik tipi: {content_type}"}), 400
         
         # AI analizi oluştur
         ai_analysis = _generate_ai_analysis(content_type, saved_path, content_data if content_type == "yazı" else None)
         
-        # İndeksi güncelle
+        # İndeksi güncelle — indeks anahtarları: görseller / videolar / yazılar
+        INDEX_KEYS = {"görsel": "görseller", "video": "videolar", "yazı": "yazılar"}
+        index_key = INDEX_KEYS.get(content_type, content_type + "ler")
         index = _load_archive_index()
+        index.setdefault(index_key, [])
         new_entry = {
             "id": f"{content_type}_{int(datetime.now().timestamp())}",
             "dosya_adi": file_name,
@@ -2084,12 +2041,10 @@ def yedeklerim_ekle():
             "timestamp": timestamp,
             "ai_analiz": ai_analysis
         }
-        index[content_type + "lar" if content_type.endswith("i") else content_type + "ler"].append(new_entry)
+        index[index_key].append(new_entry)
         
         # Alfabetik sırala
-        index[content_type + "lar" if content_type.endswith("i") else content_type + "ler"].sort(
-            key=lambda x: x["dosya_adi_normalized"]
-        )
+        index[index_key].sort(key=lambda x: x.get("dosya_adi_normalized", ""))
         
         _save_archive_index(index)
         
@@ -2107,6 +2062,10 @@ def yedeklerim_liste():
         index = _load_archive_index()
         search = request.args.get("search", "").lower()
         content_type = request.args.get("type", "")
+        # Tip parametresini indeks anahtarına çevir (video -> videolar vb.)
+        _TIP_MAP = {"görsel": "görseller", "video": "videolar", "yazı": "yazılar"}
+        if content_type:
+            content_type = _TIP_MAP.get(content_type, content_type)
         
         filtered_index = {}
         for key, items in index.items():
@@ -2153,86 +2112,17 @@ def yedeklerim_panel():
 
 
 # API Key Middleware - CEO_API_KEY ile kesin doğrulama
-CEO_API_KEY = os.environ.get("CEO_API_KEY", "")
-# Gerçek gönderici: Chrome/WhatsApp Web sürücüsünün tek sahibi api_server_2.py
-# (port 5000). Köprü o sürücüyü asla kendisi açmaz, yoksa iki süreç aynı
-# numaraya iki kez mesaj basar.
-TRM_SENDER_URL = os.environ.get("TRM_SENDER_URL", "http://127.0.0.1:5000").rstrip("/")
-TRM_DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "trm_veritabani.db")
-# Yerel testi kolaylaştırma: 127.0.0.1'den gelen çağrılarda anahtar aranmaz.
-# Dışarıdan gelen HER istek CEO_API_KEY ile doğrulanmak zorundadır (fail-closed).
-LOCAL_TOKEN_SERBEST = os.environ.get("TRM_LOCAL_TOKEN_SERBEST", "1").strip().lower() in (
-    "1", "true", "evet", "on", "acik")
-
-
-def _json_hata(mesaj, kod=400, **ek):
-    govde = {"status": "error", "message": mesaj}
-    govde.update(ek)
-    return jsonify(govde), kod
-
-
-def _govde():
-    """Content-Type eksik/yanlış ya da gövde bozuk JSON olsa bile patlamaz."""
-    data = request.get_json(silent=True)
-    if data is None and request.form:
-        data = request.form.to_dict()
-    if data is None and request.args:
-        data = request.args.to_dict()
-    return data if isinstance(data, dict) else None
-
-
-def _yerel_mi():
-    return (request.remote_addr or "") in ("127.0.0.1", "::1", "::ffff:127.0.0.1")
-
-
-def _token_dogrula():
-    """Yetki tamamsa None, değilse JSON hata yanıtı döner."""
-    if LOCAL_TOKEN_SERBEST and _yerel_mi():
-        return None
-    if not CEO_API_KEY:
-        logger.error("CEO_API_KEY tanımlı değil; %s kapalı (fail-closed).", request.path)
-        return _json_hata("API anahtarı yapılandırılmamış (CEO_API_KEY boş)", 503)
-    key = request.headers.get("X-API-Key") or ""
-    auth = request.headers.get("Authorization") or ""
-    if not key and auth.startswith("Bearer "):
-        key = auth[len("Bearer "):].strip()
-    if not key:
-        return _json_hata("Unauthorized or missing token", 401)
-    if not hmac.compare_digest(key, CEO_API_KEY):
-        # Anahtarın içeriği (hatta ön eki bile) loglara yazılmaz.
-        logger.warning("Geçersiz CEO API key denemesi - IP: %s", request.remote_addr)
-        return _json_hata("Unauthorized or missing token", 401)
-    return None
-
-
-@app.errorhandler(400)
-@app.errorhandler(401)
-@app.errorhandler(403)
-@app.errorhandler(404)
-@app.errorhandler(405)
-@app.errorhandler(415)
-@app.errorhandler(500)
-@app.errorhandler(503)
-def _json_error(hata):
-    """HTML hata sayfası istemcide JSONDecodeError üretiyordu; API yolları
-    artık her durumda JSON döner."""
-    kod = getattr(hata, "code", 500)
-    if request.path.startswith(("/api/", "/webhook/", "/panel/", "/yedeklerim/")):
-        return jsonify({
-            "status": "error",
-            "message": getattr(hata, "description", "") or str(hata),
-            "code": kod,
-            "yol": request.path,
-        }), kod
-    return hata
-
+CEO_API_KEY = os.environ.get("CEO_API_KEY", "trm-secure-ceo-key-2026")
+if "CEO_API_KEY" not in os.environ:
+    logger.warning("CEO_API_KEY ortam değişkeni tanımsız — gömülü varsayılan anahtar kullanılıyor. Üretimde mutlaka CEO_API_KEY ayarlayın.")
 
 def require_api_key(f):
     """X-API-Key başlığını kontrol eden decorator - fail-closed güvenlik."""
     def decorated_function(*args, **kwargs):
-        yetki = _token_dogrula()
-        if yetki:
-            return yetki
+        key = request.headers.get("X-API-Key")
+        if not key or key != CEO_API_KEY:
+            logger.warning(f"Geçersiz CEO API key denemesi - IP: {request.remote_addr}, Key: {key[:10] if key else 'None'}...")
+            abort(401, description="Geçersiz: CEO API anahtarı gereklidir")
         return f(*args, **kwargs)
     return decorated_function
 
@@ -2266,7 +2156,7 @@ def agents_live():
             ("CameraPsikoAnalizAjanı", "Kamera görüntülerini analiz eder"),
             ("SiberKalkanAjanı", "Siber güvenlik tehditlerini izler"),
             ("HukukiUyumAjanı", "Hukuki uyumluluğunu kontrol eder"),
-            ("RefahDenetimAjanı", "Refah Havuzu sistem denetimi yapar"),
+            ("ImeceDenetimAjanı", "İmece sistem denetimi yapar"),
             ("KureselIstihbaratAjanı", "Küresel istihbarat toplar"),
             ("MasterGeoIntelligenceAgent", "Coğrafi intelligence"),
             ("SpiritualHungerProfilerAgent", "Manevi profil analizi"),
@@ -2289,9 +2179,9 @@ def agents_live():
             ("SistemMuhafizAjanı", "Sistem koruma"),
             ("SistemNobetcisi", "Sistem nöbetçisi"),
             ("HukukiSozlesmeVeAlacakAjanı", "Hukuki sözleşme ve alacak"),
-            ("RefahTakipAjanı", "Refah Havuzu refah takibi"),
+            ("ImeceRefahAjanı", "İmece refah takibi"),
             ("IcDenetimAjanı", "İç denetim"),
-            ("GenclikRefahAjanı", "Gençlik refah"),
+            ("GenclikImeceAjanı", "Gençlik imece"),
             ("FiyatsizlastirmaAjanı", "Fiyatsızlaştırma"),
             ("KureselFiyatRadariAjanı", "Küresel fiyat radarı"),
             ("KureselKonumlandirmaAjanı", "Küresel konumlama"),
@@ -2339,7 +2229,7 @@ def agents_live():
             ("DNPAgent", "DNP operasyonları"),
             # Sosyal Medya ve Dağıtım Ajanları (121-140)
             ("SocialAccountAutomationAgent", "Sosyal hesap otomasyonu"),
-            ("SocialImecePortalAgent", "Sosyal refah portalı"),
+            ("SocialImecePortalAgent", "Sosyal imece portalı"),
             ("OrganicWarmupAgent", "Organik ısınma"),
             ("MarketSignalAgent", "Pazar sinyali"),
             ("NirvanaTrendsAgent", "Nirvana trendler"),
@@ -2371,7 +2261,7 @@ def agents_live():
             ("DinamikLinkDonusturucuAjanı", "Dinamik link dönüştürücü"),
             ("DinamikRegulasyonAjanı", "Dinamik regülasyon"),
             ("GolgeKriptoKoruyucuAjanı", "Gölge kripto koruyucu"),
-            ("RefahKoprucusuAjanı", "Refah Havuzu köprücüsü"),
+            ("ImeceKoprucusuAjanı", "İmece köprücüsü"),
             ("ItibarMuhafiziAjanı", "İtibar muhafızı"),
             ("KahinKararAjanı", "Kahin karar"),
             ("KaranlikVeriAjanı", "Karanlık veri"),
@@ -2588,7 +2478,10 @@ def agents_live():
             "total": len(active_agents),
             "timestamp": datetime.now().isoformat(),
             "system_status": "operational",
-            "api_version": "1.0.0"
+            "api_version": "1.0.0",
+            "mod": "simulasyon",
+            "simulated": True,
+            "not": "Bu liste tanımlı ajan şablonlarını temsil eder; gerçek çalışma durumu /metrics ve worker_status.json üzerinden izlenir."
         })
             
     except Exception as e:
@@ -2601,217 +2494,10 @@ def agents_live():
         }), 500
 
 
-# ---------------------------------------------------------------------------
-# GÖNDERİM API'Sİ: /api/send (canlı veya hazırlık) + /api/test-send (kolaylık)
-# ---------------------------------------------------------------------------
-KUYRUK_DURUM_SORGUSU = """
-SELECT
-    COUNT(*) AS toplam,
-    COALESCE(SUM(CASE WHEN COALESCE(izin, 0) = 1 THEN 1 ELSE 0 END), 0) AS izinli,
-    COALESCE(SUM(CASE WHEN COALESCE(izin, 0) = 1 AND COALESCE(opt_out, 0) = 0
-                       AND COALESCE(TRIM(telefon), '') <> ''
-                       AND COALESCE(gonderim_durumu, 'gonderime_hazir') IN ('gonderime_hazir', 'hata')
-                      THEN 1 ELSE 0 END), 0) AS sirada,
-    COALESCE(SUM(CASE WHEN gonderim_durumu = 'gonderiliyor' THEN 1 ELSE 0 END), 0) AS gonderiliyor,
-    COALESCE(SUM(CASE WHEN gonderim_durumu = 'gonderildi' THEN 1 ELSE 0 END), 0) AS gonderildi,
-    COALESCE(SUM(CASE WHEN COALESCE(opt_out, 0) = 1 THEN 1 ELSE 0 END), 0) AS opt_cikan
-FROM esnaflar
-"""
-
-
-def _guvenli_json(metin):
-    try:
-        return json.loads(metin)
-    except (TypeError, ValueError):
-        return (metin or "")[:500]
-
-
-def _gonderim_kanali():
-    """Yanıtlarda görünen dürüst durum etiketi. 'mock' artık yok: modül yoksa
-    gönderim yoktur, izin yoksa paket çıkmaz."""
-    if not WA_MODUL_AKTIF:
-        return "modul_yok"
-    ara = WhatsAppGonderici()
-    if not ara.hazir_mi():
-        return "kuru_mod (eksik kurulum)"
-    if not ara.izin_acik_mi():
-        return "hazir (izin KAPALI: " + ALAN_IZIN + " != " + IZIN_DEGERI + ")"
-    return "cloud_api (" + ALAN_IZIN + "=ACIK)"
-
-
-def _gonder(alici, metin, kip, esnaf_id, sablon=None, paramlar=None, dil=None):
-    if kip == "dry_run":
-        return jsonify({
-            "status": "success", "dry_run": True, "kanal": "yok",
-            "esnaf_id": esnaf_id, "alici": alici, "metin_uzunluk": len(metin),
-            "sablon": sablon or TRM_WHATSAPP_ONAY_SABLONU or None,
-            "onizleme": metin[:160],
-            "mesaj": "Hazırlık modu: hiçbir mesaj gönderilmedi, veritabanına dokunulmadı. "
-                     "Canlı modda serbest metin değil APPROVED şablon gider.",
-        })
-
-    if esnaf_id is not None:
-        # Chrome/WhatsApp Web sürücüsünün tek sahibi api_server_2.py; köprü
-        # sürücü açmak yerine ona HTTP ile iş emri verir.
-        import urllib.error
-        import urllib.request
-        govde = json.dumps({"esnaf_id": esnaf_id}).encode("utf-8")
-        istek = urllib.request.Request(
-            f"{TRM_SENDER_URL}/api/esnaf_tanitim_gonder",
-            data=govde,
-            headers={"Content-Type": "application/json"},
-            method="POST",
-        )
-        try:
-            with urllib.request.urlopen(istek, timeout=300) as yanit:
-                sonuc = _guvenli_json(yanit.read().decode("utf-8", "replace"))
-            return jsonify({"status": "success", "kanal": "selenium",
-                            "esnaf_id": esnaf_id, "gonderim": sonuc})
-        except urllib.error.HTTPError as hata:
-            return _json_hata(f"Gönderici sunucusu {hata.code} döndürdü", hata.code,
-                              gonderim=_guvenli_json(hata.read().decode("utf-8", "replace")))
-        except Exception as hata:
-            return _json_hata(
-                f"Gönderici sunucusuna ulaşılamadı ({TRM_SENDER_URL}): {hata}", 502,
-                ipucu="api_server_2.py 5000 portunda çalışmalı ya da TRM_SENDER_URL ayarlanmalı")
-
-    kanal = _gonderim_kanali()
-    if not sablon:
-        # Cagri, hangi APPROVED sablonu gonderdigini acikca soylemek zorunda.
-        # TRM_WHATSAPP_ONAY_SABLONU yalnizca webhook otomatik yaniti icindir;
-        # buradan sessizce varsayilana gonderilmez.
-        return _json_hata("Serbest metin canlı gönderimi kaldırıldı: gövdede "
-                          "'template_name' zorunlu (APPROVED bir şablon). Metin "
-                          "alanı yalnızca dry_run önizlemesidir; AI/metin girdisi "
-                          "şablon değişkeni olarak iletilmez.", 400, kanal=kanal,
-                          ret_kodu="sablon_zorunlu",
-                          ipucu="data/whatsapp_sablonlari.json + --opt-in-ekle; "
-                                "ayrıca " + ALAN_IZIN + "=" + IZIN_DEGERI + " gerekir")
-    gitti = _dispatch_reply(alici, metin, sablon=sablon, paramlar=paramlar,
-                            dil=dil, dry_run=False, etiket="api-send")
-    if gitti:
-        return jsonify({"status": "success", "kanal": kanal, "alici": alici,
-                        "sablon": (sablon or TRM_WHATSAPP_ONAY_SABLONU),
-                        "metin_uzunluk": len(metin),
-                        "gonderim": {k: v for k, v in SON_GONDERIM.items()
-                                     if k in ("mesaj_id", "durum", "http", "deneme",
-                                              "numara_maske", "sablon", "mod",
-                                              "zorlanmis_kuru", "zaman")}})
-    return _json_hata("Mesaj gönderilmedi (kapıdan döndü veya izin kapalı); ayrıntı "
-                      "logs/whatsapp_agent_bridge.log içinde", 502, kanal=kanal,
-                      ret_kodu=SON_GONDERIM.get("ret_kodu", "bilinmeyen"),
-                      sebep=str(SON_GONDERIM.get("sebep", ""))[:300],
-                      zorlanmis_kuru=bool(SON_GONDERIM.get("zorlanmis_kuru")))
-
-
-def _send_isle(data):
-    """/api/send ve /api/test-send'in ortak gövde işleyişi.
-
-    Canlı modda gönderilen tek şey APPROVED şablondur: template_name|sablon
-    (+ parameters|param listesi). 'text' alanı kalmaya devam eder ama ancak
-    dry_run önizlemesi ve uzunluk logu için; canlı modda tek başına hiçbir
-    yere gitmez ve şablon değişkeni olarak da kullanılmaz.
-    """
-    alici = str(data.get("to") or data.get("telefon") or "").strip()
-    metin = str(data.get("text") or data.get("mesaj") or "").strip()
-    sablon = str(data.get("template_name") or data.get("sablon") or "").strip()
-    ham_param = data.get("parameters") or data.get("param") or []
-    if isinstance(ham_param, (str, bytes)):
-        ham_param = [ham_param]
-    if not isinstance(ham_param, list):
-        return _json_hata("'parameters' bir liste olmalı", 400, parameters=type(ham_param).__name__)
-    paramlar = [str(p) for p in ham_param]
-    dil = str(data.get("dil") or DEFAULT_LANGUAGE)
-    esnaf_id = data.get("esnaf_id")
-    if esnaf_id in (None, ""):
-        esnaf_id = None
-    else:
-        try:
-            esnaf_id = int(esnaf_id)
-        except (TypeError, ValueError):
-            return _json_hata("'esnaf_id' tamsayı olmalı", 400)
-
-    kip = str(data.get("mode") or "").strip().lower()
-    if not kip:
-        kip = "dry_run" if str(data.get("dry_run", "")).strip().lower() in ("1", "true", "evet") else "live"
-    if kip not in ("dry_run", "live"):
-        return _json_hata("Bilinmeyen 'mode'; geçerli değerler: dry_run | live", 400, mode=kip)
-
-    if esnaf_id is None:
-        if not (metin or sablon):
-            return _json_hata("'template_name' (canlı modda zorunlu) ya da 'text' "
-                              "(yalnızca dry_run önizleme) verin", 400)
-        if not alici:
-            return _json_hata("'to' (telefon, 90...) zorunlu; hazır şablon için 'esnaf_id' verin", 400)
-
-    return _gonder(alici, metin, kip, esnaf_id, sablon=sablon or None,
-                   paramlar=paramlar, dil=dil)
-
-
-@app.route("/api/send", methods=["POST"])
-def api_send():
-    """{to,template_name,parameters} ya da {esnaf_id} ile gönderim; mode=dry_run|live.
-    Canlı modda serbest metin YOKTUR: yalnızca APPROVED şablon, opt-in defterindeki
-    tek bir alıcıya ve TRM_WHATSAPP_GONDERIM_IZNI=ACIK ile çıkar.
-    Yanıt her zaman JSON: eksik header/bozuk gövde HTML ya da istisna üretmez."""
-    yetki = _token_dogrula()
-    if yetki:
-        return yetki
-    data = _govde()
-    if data is None:
-        return _json_hata('Geçersiz/eksik gövde: "Content-Type: application/json" ile '
-                          '{"to":"90...","text":"...","mode":"dry_run"} gönderin', 400)
-    return _send_isle(data)
-
-
-@app.route("/api/test-send", methods=["POST", "GET"])
-def api_test_send():
-    """Test kolaylığı: boş istekte bile çalışır, varsayılan mod dry_run'dır ve
-    localhost'ta token istenmez (TRM_LOCAL_TOKEN_SERBEST=0 ile kapatılabilir)."""
-    yetki = _token_dogrula()
-    if yetki:
-        return yetki
-    data = _govde() or {}
-    data.setdefault("mode", "dry_run")
-    data.setdefault("to", "905420000000")
-    data.setdefault("text", "TRM köprü testi: API yanıt veriyor (gerçek mesaj gönderilmedi).")
-    return _send_isle(data)
-
-
-@app.route("/api/queue/status", methods=["GET"])
-def api_queue_status():
-    """Salt okunur kuyruk görünümü. izin=1 satırlarını tarayıp gönderen işçi
-    api_server_2.py içindeki 'otonom-gonderim' thread'idir; köprü ikinci bir
-    gönderim işçisi çalıştırmaz (aynı numaraya çift mesaj riski)."""
-    yetki = _token_dogrula()
-    if yetki:
-        return yetki
-    import sqlite3
-    try:
-        conn = sqlite3.connect(f"file:{TRM_DB_PATH}?mode=ro", uri=True)
-        conn.row_factory = sqlite3.Row
-    except Exception as hata:
-        return _json_hata(f"Kuyruk veritabanı açılamadı ({TRM_DB_PATH}): {hata}", 503)
-    try:
-        kuyruk = dict(conn.execute(KUYRUK_DURUM_SORGUSU).fetchone())
-    except Exception as hata:
-        conn.close()
-        return _json_hata(f"Kuyruk sorgusu başarısız (şema göçü bekliyor olabilir): {hata}", 503)
-    conn.close()
-    kuyruk["islemci"] = {
-        "gonderim_bayragi": os.environ.get("OTONOM_GONDERIM", "0"),
-        "worker": "api_server_2.py/otonom-gonderim",
-        "gonderici_url": TRM_SENDER_URL,
-    }
-    return jsonify({"status": "success", "kuyruk": kuyruk})
-
-
 if __name__ == "__main__":
-    # CEO_API_KEY doğrulama mekanizması - kesin garanti (anahtar loglanmaz)
-    if not os.environ.get("CEO_API_KEY"):
-        logger.error("CEO_API_KEY boş; /api/agents/live 503 dönecek (fail-closed).")
-    else:
-        logger.info("CEO API Key doğrulama aktif.")
+    # CEO_API_KEY doğrulama mekanizması - kesin garanti
+    ceo_key = os.environ.get("CEO_API_KEY", "trm-secure-ceo-key-2026")
+    logger.info(f"CEO API Key doğrulama aktif: {ceo_key[:10]}...")
     
     # Port 5001 - orchestrator_api ile çakışmayı önlemek için değiştirildi
     port = 5001

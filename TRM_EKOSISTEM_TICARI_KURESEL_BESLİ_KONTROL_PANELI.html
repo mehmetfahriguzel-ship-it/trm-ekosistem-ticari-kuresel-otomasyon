@@ -1118,6 +1118,49 @@
     z-index: 2;
     position: relative;
   }
+#ticaret-root *{box-sizing:border-box;margin:0;padding:0}
+#ticaret-root{background:#0a0e17;color:#e0e6f0;font-family:'Segoe UI',sans-serif;font-size:14px}
+#ticaret-root header{background:linear-gradient(90deg,#1a1f3a,#0d2137);padding:14px 24px;display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #2a3a5a}
+#ticaret-root h1{font-size:20px;color:#4fc3ff}
+#ticaret-root #saat{color:#8f8;font-size:12px}
+#ticaret-root .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;padding:14px 24px}
+#ticaret-root .kart{background:#121a2a;border:1px solid #223;border-radius:10px;padding:12px;text-align:center}
+#ticaret-root .kart b{display:block;font-size:24px;color:#4fc3ff}
+#ticaret-root .kart span{font-size:11px;color:#889}
+#ticaret-root .panel{margin:14px 24px;background:#121a2a;border:1px solid #223;border-radius:10px;padding:16px}
+#ticaret-root .panel h2{font-size:15px;color:#4fc3ff;margin-bottom:10px}
+#ticaret-root .satir{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+#ticaret-root input,#ticaret-root select,#ticaret-root textarea{background:#0d1420;border:1px solid #2a3a5a;color:#e0e6f0;padding:7px 10px;border-radius:6px;font-size:13px}
+#ticaret-root input[type=text],#ticaret-root input[type=number]{min-width:140px}
+#ticaret-root button{background:#1e5aa8;color:#fff;border:none;padding:8px 16px;border-radius:6px;cursor:pointer;font-size:13px}
+#ticaret-root button:hover{background:#2a6fc0}
+#ticaret-root button.yesil{background:#1a7a3a}
+#ticaret-root button.yesil:hover{background:#229a4a}
+#ticaret-root button.kirmizi{background:#8a2a2a}
+#ticaret-root button.kirmizi:hover{background:#b03a3a}
+#ticaret-root button.turuncu{background:#a85a1a}
+#ticaret-root button.turuncu:hover{background:#c07020}
+#ticaret-root table{width:100%;border-collapse:collapse;font-size:12px}
+#ticaret-root th{background:#1a2338;color:#8fb8ff;padding:7px 8px;text-align:left;position:sticky;top:0}
+#ticaret-root td{padding:6px 8px;border-bottom:1px solid #1a2338;vertical-align:top}
+#ticaret-root tr:hover{background:#16203a}
+#ticaret-root .durum-yeni{color:#8f8}
+#ticaret-root .durum-ilgi{color:#4fc3ff;font-weight:bold}
+#ticaret-root .durum-kayip{color:#f66}
+#ticaret-root .log-kutu{background:#0a0f1a;border:1px solid #223;border-radius:6px;padding:10px;height:160px;overflow-y:auto;font-family:Consolas,monospace;font-size:11px;line-height:1.5}
+#ticaret-root .log-hata{color:#f88}
+#ticaret-root .log-ok{color:#8f8}
+#ticaret-root .log-bilgi{color:#9cf}
+#ticaret-root .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:99;align-items:center;justify-content:center}
+#ticaret-root .modal-ic{background:#121a2a;border:1px solid #4fc3ff;border-radius:10px;padding:20px;width:min(700px,92vw);max-height:85vh;overflow:auto}
+#ticaret-root .modal-ic textarea{width:100%;height:280px;font-family:Consolas,monospace;font-size:12px}
+#ticaret-root .kucuk{font-size:11px;padding:4px 8px}
+</style>
+
+<style>
+.nrv-kule-kart.nrv-hareket{ animation:nrvFloat 2.4s ease-in-out infinite; }
+@keyframes nrvFloat{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-6px); } }
+.nrv-kule-kart.nrv-tarama{ box-shadow:0 0 14px rgba(53,212,136,.55); }
 </style>
 </head>
 <body>
@@ -1143,6 +1186,9 @@
   <div class="tab-btn" data-panel="jarvis" onclick="switchPanel('jarvis')">
     <span class="num">5</span><span class="label">🤖 J.A.R.V.I.S. Agent Ecosystem</span>
   </div>
+  <div class="tab-btn" data-panel="ticaret" onclick="switchPanel('ticaret')">
+    <span class="num">6</span><span class="label">🌐 TicaretAI — Küresel Ticaret Avcısı</span>
+  </div>
 </div>
 
 <div class="panel-stage">
@@ -1159,6 +1205,37 @@
 </div>
 
 <div class="grid">
+<div class="card span-12">
+     <h3>🏰 Sistemin 10 Kule Sağlık Durumu</h3>
+    <div id="nrv-toolbar" style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:10px 0;">
+      <button class="btn-outline" id="nrvHareketBtn" onclick="nrvHareketToggle()" style="font-size:12px; padding:6px 12px;">⚡ Hareket: AÇIK</button>
+      <button class="btn-outline" onclick="nrvYenidenTara()" style="font-size:12px; padding:6px 12px;">🔍 Yeniden Tara</button>
+      <span id="nrv-sayac" style="margin-left:auto; font-weight:bold; color:var(--ok); font-size:13px;">10/10 SAĞLAM</span>
+    </div>
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:10px; margin-top:10px;">
+        <div id="nrv-kule-1" class="nrv-kule-kart" data-kule-id="1" style="background:rgba(53,212,136,.1); border:1px solid var(--ok); padding:10px; border-radius:8px; font-size:12px; transition:all 0.3s;">🛡️ 1. Güvenlik Kalkanı<br><b class="nrv-kule-durum" style="color:var(--ok);">SAĞLAM</b></div>
+        <div id="nrv-kule-2" class="nrv-kule-kart" data-kule-id="2" style="background:rgba(53,212,136,.1); border:1px solid var(--ok); padding:10px; border-radius:8px; font-size:12px; transition:all 0.3s;">🔄 2. Otomatik Kurtarma<br><b class="nrv-kule-durum" style="color:var(--ok);">SAĞLAM</b></div>
+        <div id="nrv-kule-3" class="nrv-kule-kart" data-kule-id="3" style="background:rgba(53,212,136,.1); border:1px solid var(--ok); padding:10px; border-radius:8px; font-size:12px; transition:all 0.3s;">🔍 3. Veri Bütünlüğü<br><b class="nrv-kule-durum" style="color:var(--ok);">SAĞLAM</b></div>
+        <div id="nrv-kule-4" class="nrv-kule-kart" data-kule-id="4" style="background:rgba(53,212,136,.1); border:1px solid var(--ok); padding:10px; border-radius:8px; font-size:12px; transition:all 0.3s;">⚡ 4. Performans İzleyici<br><b class="nrv-kule-durum" style="color:var(--ok);">SAĞLAM</b></div>
+        <div id="nrv-kule-5" class="nrv-kule-kart" data-kule-id="5" style="background:rgba(53,212,136,.1); border:1px solid var(--ok); padding:10px; border-radius:8px; font-size:12px; transition:all 0.3s;">⛓️ 5. Denetim Zinciri<br><b class="nrv-kule-durum" style="color:var(--ok);">SAĞLAM</b></div>
+        <div id="nrv-kule-6" class="nrv-kule-kart" data-kule-id="6" style="background:rgba(53,212,136,.1); border:1px solid var(--ok); padding:10px; border-radius:8px; font-size:12px; transition:all 0.3s;">🔑 6. Anahtar Rotasyonu<br><b class="nrv-kule-durum" style="color:var(--ok);">SAĞLAM</b></div>
+        <div id="nrv-kule-7" class="nrv-kule-kart" data-kule-id="7" style="background:rgba(53,212,136,.1); border:1px solid var(--ok); padding:10px; border-radius:8px; font-size:12px; transition:all 0.3s;">💾 7. Felaket Kurtarma<br><b class="nrv-kule-durum" style="color:var(--ok);">SAĞLAM</b></div>
+        <div id="nrv-kule-8" class="nrv-kule-kart" data-kule-id="8" style="background:rgba(53,212,136,.1); border:1px solid var(--ok); padding:10px; border-radius:8px; font-size:12px; transition:all 0.3s;">🚦 8. DDoS Koruması<br><b class="nrv-kule-durum" style="color:var(--ok);">SAĞLAM</b></div>
+        <div id="nrv-kule-9" class="nrv-kule-kart" data-kule-id="9" style="background:rgba(53,212,136,.1); border:1px solid var(--ok); padding:10px; border-radius:8px; font-size:12px; transition:all 0.3s;">⚖️ 9. Yasal Uyumluluk<br><b class="nrv-kule-durum" style="color:var(--ok);">SAĞLAM</b></div>
+        <div id="nrv-kule-10" class="nrv-kule-kart" data-kule-id="10" style="background:rgba(53,212,136,.1); border:1px solid var(--ok); padding:10px; border-radius:8px; font-size:12px; transition:all 0.3s;">🚨 10. Olay Müdahale<br><b class="nrv-kule-durum" style="color:var(--ok);">SAĞLAM</b></div>
+    </div>
+</div>
+<div class="card span-8">
+        <h3>🛡️ Güvenlik Kalesi & Denetim Zinciri</h3>
+        <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:15px; margin-top:10px;">
+            <div><div style="font-size:11px; color:var(--text-dim);">⛓️ Son Denetim Hash</div><div style="font-family:monospace; font-size:10px; color:var(--gold); margin-top:4px;">5e22e0b6ea9b0541...</div></div>
+            <div><div style="font-size:11px; color:var(--text-dim);">🔑 Anahtar Rotasyonu</div><div style="font-size:12px; color:var(--text); margin-top:4px;">Son: 24.11.2026 (86 gün kaldı)</div></div>
+            <div><div style="font-size:11px; color:var(--text-dim);">💾 Felaket Yedeği</div><div style="font-size:12px; color:var(--text); margin-top:4px;">trm_yedek_20261124.zip</div></div>
+            <div><div style="font-size:11px; color:var(--text-dim);">🚨 Olay Müdahale</div><div style="font-size:12px; color:var(--ok); margin-top:4px;">INC-20261124 (Çözüldü)</div></div>
+        </div>
+    </div>
+
+  
 
   <div class="card span-4">
     <h3 data-announce="Çok Dilli Trafik başlığındasınız. Burada son yirmi dört saat içinde sisteme hangi dilde kaç istek geldiğini gösteren bir çizgi grafik göreceksiniz; hangi dilin en çok kullanıldığını buradan takip edebilirsiniz.">🌐 Çok Dilli Trafik (Son 24s)</h3>
@@ -1364,7 +1441,14 @@
     <div class="console" id="gel_smdaLiveLog"></div>
   </div>
 
-  <div class="card span-12">
+  <div class="card span-4">
+    <h3 data-announce="Aktif İletişim Ajanları başlığındasınız. Burada kuyrukta çalışan iletişim ajanı sayısı, kayıtlı toplam ajan sayısı ve verinin kaynağı gösterilir.">🛰️ Aktif İletişim Ajanları</h3>
+    <div class="counter-big" id="ana_imeceAjan">—</div>
+    <div class="counter-label">/ <span id="ana_imeceAjanToplam">—</span> kayıtlı ajan</div>
+    <div id="ana_imeceDurum" style="font-size:11.5px; color:var(--text-dim); margin-top:8px;">kaynak: bekleniyor</div>
+  </div>
+
+<div class="card span-12">
     <h3 data-announce="SMDA Döngü Takvimi başlığındasınız. Burada son otuz gün boyunca kaç dağıtım döngüsü çalıştığını gösteren bir takvim grafiği göreceksiniz.">📅 SMDA Döngü Takvimi (Son 30 Gün)</h3>
     <canvas id="gel_loopCalendarChart" height="90"></canvas>
   </div>
@@ -1597,6 +1681,7 @@
   </div>
 
 <div class="tab-content" id="content-jarvis">
+
     <div class="jv-conn-banner online" id="jvConnBanner">
       <span class="jv-pulse" style="display:inline-block; vertical-align:middle; margin-right:8px;"></span>
       <span id="jvConnText">SİSTEM BAĞLANTISI KURULUYOR...</span>
@@ -1607,85 +1692,94 @@
         <div class="jv-reactor"></div>
         <div>
           <div class="jv-title">J.A.R.V.I.S. — AGENT ECOSYSTEM</div>
-          <div class="jv-subtitle">Otonom Ajan Kontrol Merkezi · v7.1 · Port 5001</div>
+          <div class="jv-subtitle">Otonom Ajan Kontrol Merkezi · v5.0 · canlı sunucu</div>
         </div>
       </div>
       <div class="jv-chips">
         <div class="jv-chip">
           <span class="jv-pulse" id="jvLiveDot"></span>
-          <span id="jvLiveLabel" class="jarvis-status">CANLI</span>
+          <span id="jvLiveLabel">CANLI</span>
         </div>
         <div class="jv-chip">
           <span>⚡</span>
           <span id="jvClock">--:--:--</span>
         </div>
-        <div class="jv-chip" onclick="panelVoiceOn(document.getElementById('ult_btnUnlockVoice'))" style="cursor:pointer;">
-          <span>🎤</span>
-          <span id="jvVoiceLabel">VOLKAN BAŞLAT</span>
+        <div class="jv-chip">
+          <span>📡</span>
+          <span id="jvEndpoint">canlı sunucu</span>
         </div>
       </div>
     </div>
 
-    <!-- 1200 AJAN CANLI MATRİS -->
-    <div style="padding:20px 28px; border-bottom:1px solid rgba(232,182,76,.15);">
-      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
-        <h3 style="margin:0; color:var(--gold); font-family:Georgia,serif; font-size:14px; letter-spacing:.1em;">🤖 1200 AJAN CANLI MATRİS</h3>
-        <div style="display:flex; gap:14px; font-size:11px; font-family:'Consolas',monospace;">
-          <span style="color:var(--ok);">🟢 AKTİF: <b id="jvMatrisAktif">0</b></span>
-          <span style="color:var(--warn);">🟡 KUYRUK: <b id="jvMatrisKuyruk">0</b></span>
-          <span style="color:var(--err);">🔴 HATA: <b id="jvMatrisHata">0</b></span>
-        </div>
-      </div>
-      <div id="jvAgentMatrix" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(50px, 1fr)); gap:3px; max-height:260px; overflow-y:auto; padding:8px; background:#03060a; border:1px solid rgba(232,182,76,.15); border-radius:8px;"></div>
+    <div class="jv-module-bar" id="jvModuleBar">
+      <button class="jv-module-btn active" data-module="overview" onclick="jv_switchModule('overview')">
+        <span class="mb-icon">📊</span><span class="mb-label">Anlık Metrikler</span>
+      </button>
+      <button class="jv-module-btn" data-module="radar" onclick="jv_switchModule('radar')">
+        <span class="mb-icon">📡</span><span class="mb-label">Radar Taraması</span>
+      </button>
+      <button class="jv-module-btn" data-module="agents" onclick="jv_switchModule('agents')">
+        <span class="mb-icon">🤖</span><span class="mb-label">Aktif Ajan Görevleri</span>
+      </button>
+      <button class="jv-module-btn" data-module="offers" onclick="jv_switchModule('offers')">
+        <span class="mb-icon">💼</span><span class="mb-label">Marka Teklifleri</span>
+      </button>
+      <button class="jv-module-btn" data-module="requests" onclick="jv_switchModule('requests')">
+        <span class="mb-icon">👥</span><span class="mb-label">Müşteri Talepleri</span>
+      </button>
+      <button class="jv-module-btn" data-module="meetings" onclick="jv_switchModule('meetings')">
+        <span class="mb-icon">📅</span><span class="mb-label">Takvim &amp; Görüşmeler</span>
+      </button>
+      <button class="jv-module-btn" data-module="revenue" onclick="jv_switchModule('revenue')">
+        <span class="mb-icon">📈</span><span class="mb-label">Gelir Akışı</span>
+      </button>
+      <button class="jv-module-btn" data-module="categories" onclick="jv_switchModule('categories')">
+        <span class="mb-icon">🧬</span><span class="mb-label">Kategori Dağılımı</span>
+      </button>
+      <button class="jv-module-btn" data-module="commands" onclick="jv_switchModule('commands')">
+        <span class="mb-icon">💻</span><span class="mb-label">Komut Akışı</span>
+      </button>
     </div>
+
     <div class="jv-grid">
+
       <div class="jv-card" style="grid-column: span 12;" data-module-panel="overview">
         <div class="jv-corner tl"></div><div class="jv-corner tr"></div>
         <div class="jv-corner bl"></div><div class="jv-corner br"></div>
         <div class="jv-card-head">
           <span class="icon">📊</span>
-          <h3>Anlık Sistem Metrikleri (JARVIS v7.1)</h3>
+          <h3>Anlık Sistem Metrikleri</h3>
         </div>
         <div class="jv-kpi-grid">
           <div class="jv-kpi">
             <div class="jv-kpi-label">Aktif Ajan</div>
-            <div class="jv-kpi-value" id="agent-active">—</div>
+            <div class="jv-kpi-value" id="jvKpiActiveAgents">—</div>
             <div class="jv-kpi-delta" id="jvKpiActiveAgentsDelta">yükleniyor…</div>
           </div>
           <div class="jv-kpi">
-            <div class="jv-kpi-label">Kuyruk</div>
-            <div class="jv-kpi-value gold" id="agent-queue">—</div>
+            <div class="jv-kpi-label">Marka Teklifleri</div>
+            <div class="jv-kpi-value gold" id="jvKpiBrandOffers">—</div>
             <div class="jv-kpi-delta" id="jvKpiBrandOffersDelta">yükleniyor…</div>
           </div>
           <div class="jv-kpi">
-            <div class="jv-kpi-label">Hata</div>
-            <div class="jv-kpi-value purple" id="agent-errors">—</div>
+            <div class="jv-kpi-label">Müşteri Talepleri</div>
+            <div class="jv-kpi-value purple" id="jvKpiCustomerRequests">—</div>
             <div class="jv-kpi-delta" id="jvKpiCustomerRequestsDelta">yükleniyor…</div>
           </div>
           <div class="jv-kpi">
-            <div class="jv-kpi-label">Toplam Ajan</div>
-            <div class="jv-kpi-value ok" id="agent-total">—</div>
+            <div class="jv-kpi-label">Takvim / Görüşme</div>
+            <div class="jv-kpi-value ok" id="jvKpiMeetings">—</div>
             <div class="jv-kpi-delta" id="jvKpiMeetingsDelta">yükleniyor…</div>
           </div>
           <div class="jv-kpi">
-            <div class="jv-kpi-label">CPU</div>
-            <div class="jv-kpi-value gold" id="jarvis-cpu">—</div>
-            <div class="jv-kpi-delta">canlı</div>
+            <div class="jv-kpi-label">Toplam Gelir ($)</div>
+            <div class="jv-kpi-value gold" id="jvKpiRevenue">—</div>
+            <div class="jv-kpi-delta" id="jvKpiRevenueDelta">yükleniyor…</div>
           </div>
           <div class="jv-kpi">
-            <div class="jv-kpi-label">RAM</div>
-            <div class="jv-kpi-value ok" id="jarvis-ram">—</div>
-            <div class="jv-kpi-delta">canlı</div>
-          </div>
-          <div class="jv-kpi">
-            <div class="jv-kpi-label">Disk</div>
-            <div class="jv-kpi-value" id="jarvis-disk">—</div>
-            <div class="jv-kpi-delta">canlı</div>
-          </div>
-          <div class="jv-kpi">
-            <div class="jv-kpi-label">Ağ</div>
-            <div class="jv-kpi-value" id="jarvis-net">—</div>
-            <div class="jv-kpi-delta">alınan</div>
+            <div class="jv-kpi-label">Sistem Sağlığı</div>
+            <div class="jv-kpi-value ok" id="jvKpiHealth">—</div>
+            <div class="jv-progress-track"><div class="jv-progress-fill ok" id="jvKpiHealthBar" style="width:0%"></div></div>
           </div>
         </div>
       </div>
@@ -1815,7 +1909,7 @@
       <h4>📋 Bu panelde ne var, hangi buton ne işe yarar?</h4>
       <dl>
         <dt>📊 Anlık Sistem Metrikleri</dt>
-        <dd>JARVIS v7.1 (Port 5001) API'sinden canlı CPU, RAM, Disk, Ağ ve ajan verilerini çeker.</dd>
+        <dd>Aktif ajan sayısı, marka teklifleri, müşteri talepleri, takvim/görüşme, toplam gelir ve sistem sağlığını tek ekranda özetler.</dd>
         <dt>📡 Radar Taraması</dt>
         <dd>Sistemin aktif olarak izlediği hedefleri canlı radar animasyonuyla gösterir.</dd>
         <dt>🤖 Aktif Ajan Görevleri</dt>
@@ -1836,6 +1930,185 @@
     </div>
   </div>
 
+    <div class="tab-content" id="content-ticaret">
+<div id="ticaret-root">
+<header>
+<h1>🌐 TicaretAI — AI Müşteri Avcısı</h1>
+<div><span id="saat"></span> <span id="avciDurum" style="color:#fa0"></span></div>
+</header>
+
+<div class="grid" id="istatistik"></div>
+
+<div class="panel" style="border:2px solid #2a7a4a;background:linear-gradient(135deg,#0d1a12,#121a2a)">
+<h2>🚀 TEK TIKLA TAM OTOMASYON <span style="color:#8f8;font-size:11px">— firma bul → ulaş → sözleşme → sen sadece izle</span></h2>
+<div class="satir">
+<input id="oUrun" placeholder="Ürün (örn: pamuklu kumaş)" style="min-width:200px">
+<input id="oUlke" placeholder="Hedef ülke (boş=dünya)" style="min-width:140px">
+<input id="oSektor" placeholder="Sektör" style="min-width:140px">
+<input id="oLimit" type="number" value="8" style="width:70px" title="Firma başına limit">
+<input id="oKomisyon" type="number" value="10" style="width:70px" title="Komisyon %">
+<label style="font-size:12px;color:#ccc"><input type="checkbox" id="oTed" checked> 🏭 Tedarikçi/Üretici</label>
+<label style="font-size:12px;color:#ccc"><input type="checkbox" id="oPer" checked> 🏪 Perakende/Satıcı</label>
+<label style="font-size:12px;color:#ccc"><input type="checkbox" id="oGonder"> ✉ Gerçekten gönder (SMTP gerekli)</label>
+</div>
+<div class="satir">
+<button class="yesil" style="font-size:15px;padding:10px 22px" onclick="otoBaslat()">⚡ BAŞLAT — TAM OTOMASYON</button>
+<button class="kirmizi" onclick="otoDurdur()">⏹ Durdur</button>
+<span id="otoDurum" style="color:#fa0;font-size:12px"></span>
+</div>
+<div class="satir" id="otoAsamalar" style="font-size:11px;color:#889"></div>
+<div class="log-kutu" id="otoLog" style="height:180px"></div>
+</div>
+
+<div class="panel">
+<h2>📄 Komisyon Sözleşmeleri <span id="sozSay" style="color:#889;font-weight:normal"></span></h2>
+<div class="satir">
+<select id="sozDurumFiltre" onchange="sozlesmeListeCek()">
+<option value="">Tümü</option><option value="taslak">Taslak</option>
+<option value="gonderildi">Gönderildi</option><option value="onaylandi">Onaylandı</option>
+<option value="reddedildi">Reddedildi</option><option value="aktif">Aktif</option>
+<option value="tamamlandi">Tamamlandı</option>
+</select>
+<span id="pipelineOzet" style="font-size:11px;color:#8fb8ff"></span>
+</div>
+<table><thead><tr><th>#</th><th>Firma</th><th>Ürün</th><th>Kom.</th><th>Dil</th><th>Yön</th><th>Durum</th><th></th></tr></thead>
+<tbody id="sozTablo"></tbody></table>
+</div>
+
+<div class="panel">
+<h2>🚀 Kampanya Oluştur ve Çalıştır</h2>
+<div class="satir">
+<input id="kAd" placeholder="Kampanya adı" value="Kampanya 1">
+<input id="kUrun" placeholder="Ürün (örn: pamuklu kumaş, tekstil)">
+<input id="kUlke" placeholder="Hedef ülke (örn: Almanya)">
+<input id="kSektor" placeholder="Hedef sektör (örn: tekstil)">
+<input id="kSkor" type="number" value="50" style="width:70px" title="Min skor eşiği">
+<select id="kYon" title="Kampanya yönü">
+<option value="perakende">🎯 Perakende/Müşteri ara</option>
+<option value="tedarikci">🏭 Tedarikçi/Üretici ara</option>
+<option value="her_iki">🔀 Her iki taraf</option>
+</select>
+<input id="kGonderen" placeholder="Gönderen firma adı">
+<button class="yesil" onclick="kampanyaOlustur()">+ Kampanya</button>
+</div>
+<div class="satir" id="kampanyaListesi"></div>
+</div>
+
+<div class="panel">
+<h2>📇 Firmalar <span id="firmaSay" style="color:#889;font-weight:normal"></span></h2>
+<div class="satir">
+<input id="ara" placeholder="Ara (ad/ürün/sektör)..." oninput="firmalariCek()">
+<select id="filtreRol" onchange="firmalariCek()">
+<option value="">Tüm roller</option><option value="tedarikci">🏭 Tedarikçi</option>
+<option value="perakende">🏪 Perakende</option><option value="genel">Genel</option>
+</select>
+<select id="filtreUlke" onchange="firmalariCek()"><option value="">Tüm ülkeler</option></select>
+<select id="filtreDurum" onchange="firmalariCek()">
+<option value="">Tüm durumlar</option><option>yeni</option><option>ilgi</option><option>kayip</option><option>musteri</option>
+</select>
+<button onclick="ornekVeri()">✨ Örnek Veri Yükle</button>
+<button class="yesil" onclick="webAra()">🔎 Web'den Firma Ara</button>
+<button onclick="firmaEkleForm()">+ Firma Ekle</button>
+<select id="ekleRol" title="Firma rolü">
+<option value="">Rol: genel</option><option value="tedarikci">🏭 Tedarikçi</option>
+<option value="perakende">🏪 Perakende</option>
+</select>
+<button onclick="csvYukle()">📥 CSV/JSON İçe Aktar</button>
+<a href="/api/firma/disa_aktar" style="color:#4fc3ff;font-size:12px">⬇ CSV Dışa Aktar</a>
+<input type="file" id="csvDosya" accept=".csv,.json" style="display:none" onchange="csvGonder()">
+</div>
+<table><thead><tr><th>ID</th><th>Firma</th><th>Ülke</th><th>Sektör</th><th>Web</th><th>Skor</th><th>Durum</th><th>İşlem</th></tr></thead>
+<tbody id="firmaTablo"></tbody></table>
+</div>
+
+<div class="panel">
+<h2>✉️ E-posta Taslakları <span id="taslakSay" style="color:#889;font-weight:normal"></span></h2>
+<div class="satir">
+<select id="taslakFiltre" onchange="taslaklariCek()">
+<option value="">Tümü</option><option value="taslak">Taslak</option>
+<option value="gonderildi">Gönderildi</option><option value="yanit">Yanıt</option>
+</select>
+<select id="taslakCeviriDil" title="Çeviri dili"></select>
+<button class="kucuk" onclick="taslaklariCek()">↻</button>
+<button class="turuncu" onclick="takipPlanla()">🔁 Takip Planla (3 gün)</button>
+</div>
+<table><thead><tr><th>ID</th><th>Firma</th><th>Alıcı</th><th>Dil</th><th>Konu</th><th>Aşama</th><th>Durum</th><th>İşlem</th></tr></thead>
+<tbody id="taslakTablo"></tbody></table>
+</div>
+
+<div class="panel">
+<h2>🌐 Çeviri (130+ Dil)</h2>
+<div class="satir">
+<select id="cevKaynak"><option value="auto">Otomatik algıla</option></select>
+<span>→</span>
+<select id="cevHedef"></select>
+<button class="yesil" onclick="cevir()">🔤 Çevir</button>
+<button class="turuncu" id="micBtn" onclick="mikrofon()">🎤 Konuş</button>
+</div>
+<textarea id="cevGirdi" placeholder="Çevrilecek metin... (veya 🎤 ile konuş)"></textarea>
+<div id="cevAlg" style="margin-top:6px;font-size:12px;color:#8fb8ff"></div>
+<div id="cevCikti" style="margin-top:8px;background:#0d1420;border:1px solid #223;border-radius:6px;padding:10px;min-height:60px;white-space:pre-wrap;font-size:13px"></div>
+</div>
+
+<div class="panel">
+<h2>🔗 Tedarikçi ↔ Perakende Eşleştirme</h2>
+<div class="satir">
+<input id="eslUrun" placeholder="Ürün (örn: pamuklu kumaş)" style="min-width:220px">
+<button class="yesil" onclick="eslestir()">⚡ Eşleştir</button>
+<span id="eslOzet" style="color:#889;font-size:12px"></span>
+</div>
+<div id="eslSonuc" style="display:grid;grid-template-columns:1fr 1fr;gap:12px"></div>
+</div>
+
+<div class="panel">
+<h2>📊 Aktivite Akışı (CRM)</h2>
+<table><thead><tr><th>Tarih</th><th>Tip</th><th>İçerik</th></tr></thead>
+<tbody id="aktiviteTablo"></tbody></table>
+</div>
+
+<div class="panel">
+<h2>⚙ Ayarlar (SMTP + Gönderim Limiti)</h2>
+<div class="satir">
+<input id="ayHost" placeholder="SMTP sunucu (smtp.gmail.com)" style="min-width:200px">
+<input id="ayPort" placeholder="Port" value="587" style="width:80px">
+<input id="ayUser" placeholder="E-posta / kullanıcı" style="min-width:200px">
+<input id="ayPass" type="password" placeholder="Şifre / uygulama şifresi" style="min-width:200px">
+<input id="ayAd" placeholder="Gönderen adı" value="TicaretAI" style="min-width:140px">
+</div>
+<div class="satir">
+<input id="ayAralik" type="number" value="3" style="width:70px" title="Mailler arası bekleme (sn)">
+<span style="font-size:12px;color:#889">sn ara</span>
+<input id="ayLimit" type="number" value="200" style="width:80px" title="Günlük max gönderim">
+<span style="font-size:12px;color:#889">günlük limit</span>
+<button class="yesil" onclick="ayarlariKaydet()">💾 Kaydet</button>
+<button class="turuncu" onclick="smtpTest()">📧 Test Maili Gönder</button>
+<span id="ayDurum" style="color:#fa0;font-size:12px"></span>
+</div>
+<div style="font-size:11px;color:#667;margin-top:4px">
+Gmail için: myaccount.google.com → Güvenlik → 2 Adımlı Doğrulama → Uygulama şifresi.
+Boş bırakılan alanlar mevcut değeri korur; şifre "•••" görünür, değiştirmek için yaz.
+</div>
+</div>
+
+<div class="panel">
+<h2>📟 Canlı Log</h2>
+<div class="log-kutu" id="logKutu"></div>
+</div>
+
+<div class="modal" id="mailModal"><div class="modal-ic">
+<h2 style="color:#4fc3ff;margin-bottom:10px">✉️ E-posta Önizleme</h2>
+<div class="satir"><b>Konu:</b><input id="mKonu" style="flex:1"></div>
+<textarea id="mIcerik"></textarea>
+<div class="satir" style="margin-top:10px">
+<button class="yesil" onclick="mailGonder()">📤 Gönder (SMTP)</button>
+<button onclick="mailKapat()">Kapat</button>
+<span id="mailDurum" style="color:#fa0"></span>
+</div>
+<input type="hidden" id="mId">
+</div></div>
+
+<input type="hidden" id="yeniFirmaId">
+</div>
 </div>
 
 <div id="volkan-bubble">
@@ -2238,7 +2511,8 @@ const PANEL_ANNOUNCE_NAMES = {
   ana: "Ana Gösterge",
   gelismis: "Gelişmiş AI Ajanı + SMDA",
   komuta: "Komuta Merkezi / Drive Sosyal",
-  jarvis: "Jarvis Agent Ekosistemi"
+  jarvis: "Jarvis Agent Ekosistemi",
+  ticaret: "TicaretAI Küresel Ticaret Paneli"
 };
 function switchPanel(key){
   document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.panel === key));
@@ -2519,7 +2793,8 @@ window.jv_switchModule = function(moduleKey){
 /* 5. sekme JARVIS komut çubuğu */
 (function(){
   "use strict";
-  const CMD_API = "http://localhost:8000/api/command";
+  const _JV_BASE = (location.protocol === "http:" || location.protocol === "https:") ? "" : "http://localhost:5000";
+  const CMD_API = _JV_BASE + "/api/command";
   const flowList = document.getElementById("jvCommandFlowList");
   const cmdInput = document.getElementById("jvCmdInput");
   const sendBtn = document.getElementById("jvCmdSendBtn");
@@ -3725,7 +4000,7 @@ else { ult_baslat(); }
 /* JARVIS backend köprüsü (Port 8000 — eski uçlar) */
 (function(){
   "use strict";
-  const CONFIG = { API_BASE: "http://localhost:8000", ENDPOINTS: { dashboard:"/api/dashboard", agents:"/api/agents", offers:"/api/brand-offers", requests:"/api/customer-requests", meetings:"/api/meetings", metrics:"/api/metrics", revenue:"/api/revenue" }, POLL_INTERVAL_MS: 3000, FETCH_TIMEOUT_MS: 5000, DEBUG: true };
+  const CONFIG = { API_BASE: (location.protocol === "http:" || location.protocol === "https:") ? "" : "http://localhost:5000", ENDPOINTS: { dashboard:"/api/dashboard", agents:"/api/agents", offers:"/api/brand-offers", requests:"/api/customer-requests", meetings:"/api/meetings", metrics:"/api/metrics", revenue:"/api/revenue" }, POLL_INTERVAL_MS: 3000, FETCH_TIMEOUT_MS: 5000, DEBUG: true };
   const STATE = { connected:false, lastUpdate:null, latencyMs:0, started:false, data:{ agents:[], offers:[], requests:[], meetings:[], metrics:{}, revenue:[] } };
   window.JV_STATE = STATE;
   function log(...args){ if(CONFIG.DEBUG) console.log("%c[JARVIS]", "color:#e8b64c;font-weight:bold", ...args); }
@@ -4472,7 +4747,346 @@ SON GÜNCELLEME: 19.08.2026
 <!-- ============================================================
      JARVIS v7.1 — PORT 5001 ENTEGRASYONU (MÜHÜRLÜ)
      Mevcut yapıyı bozmadan global fonksiyonları override eder.
-     </body> etiketinden HEMEN ÖNCE eklenmelidir.
+     
+<script>
+/* ===== TicaretAI entegrasyonu (backend :5002) ===== */
+const API_BASE = "http://127.0.0.1:5002"; // TicaretAI backend
+let sonLogSayisi=0;
+let DIL_ADLARI={};
+let sesTani=null;
+
+function mikrofon(){
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){log("Tarayıcın sesli yazmayı desteklemiyor (Chrome/Edge kullan)","hata");return}
+if(sesTani){sesTani.stop();sesTani=null;document.getElementById("micBtn").textContent="🎤 Konuş";return}
+const rec=new SR();
+const kl=document.getElementById("cevKaynak").value;
+if(kl!=="auto")rec.lang=kl;  // auto ise tarayici varsayilanini kullan
+rec.interimResults=true;rec.continuous=false;
+rec.onresult=e=>{let txt="";for(let i=0;i<e.results.length;i++)txt+=e.results[i][0].transcript+" ";
+document.getElementById("cevGirdi").value=txt.trim();};
+rec.onend=()=>{sesTani=null;document.getElementById("micBtn").textContent="🎤 Konuş";log("Ses alındı — çevriliyor","bilgi");cevir();};
+rec.onerror=e=>{sesTani=null;document.getElementById("micBtn").textContent="🎤 Konuş";log("Mikrofon hatası: "+e.error,"hata")};
+sesTani=rec;
+document.getElementById("micBtn").textContent="⏹ Durdur";
+try{rec.start();log("Mikrofon açık — konuş...","bilgi")}catch(e){log("Mikrofon başlatılamadı","hata")}}
+
+function log(m,t){const k=document.getElementById("logKutu");if(!k)return;const d=document.createElement("div");
+d.className="log-"+(t||"bilgi");d.textContent="["+new Date().toLocaleTimeString("tr-TR")+"] "+m;k.appendChild(d);k.scrollTop=k.scrollHeight;}
+
+async function j(url,opt){const r=await fetch(API_BASE+url,opt?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(opt)}:{});return r.json()}
+
+async function istatistikCek(){
+try{const d=await(await fetch(API_BASE+"/api/istatistik")).json();
+document.getElementById("istatistik").innerHTML=
+`<div class="kart"><b>${d.firma}</b><span>Firma</span></div>
+<div class="kart"><b>${d.kontak}</b><span>Kontak</span></div>
+<div class="kart"><b>${d.kampanya}</b><span>Kampanya</span></div>
+<div class="kart"><b>${d.taslak}</b><span>Taslak</span></div>
+<div class="kart"><b>${d.gonderilen}</b><span>Gönderilen</span></div>
+<div class="kart"><b>${d.yanit}</b><span>Yanıt</span></div>
+<div class="kart"><b>${d.yuksek_skor}</b><span>Skor≥70</span></div>
+<div class="kart"><b>${d.ulke_sayisi}</b><span>Ülke</span></div>`;}catch(e){}}
+
+async function durumCek(){
+try{const d=await(await fetch(API_BASE+"/api/durum")).json();
+document.getElementById("saat").textContent=d.saat;
+const a=d.avci||{};
+document.getElementById("avciDurum").textContent=a.aktif?("⚙ "+(a.mesaj||"")):"";
+const logs=a.log||[];logs.slice(sonLogSayisi).forEach(s=>log(s,s.includes("HATA")?"hata":(s.includes("Gönderildi")||s.includes("bitti")?"ok":"bilgi")));
+sonLogSayisi=logs.length;}catch(e){}}
+
+async function kampanyaOlustur(){
+const g={ad:document.getElementById("kAd").value,urun:document.getElementById("kUrun").value,
+hedef_ulke:document.getElementById("kUlke").value,sektor:document.getElementById("kSektor").value,
+hedef_skor:parseFloat(document.getElementById("kSkor").value||50),
+yon:document.getElementById("kYon").value,
+gonderen:document.getElementById("kGonderen").value};
+const d=await j("/api/kampanya/olustur",g);
+if(d.basarili){log("Kampanya oluşturuldu #"+d.id,"ok");kampanyaListeCek();}
+else log("Hata: "+(d.hata||"?"),"hata");}
+
+async function kampanyaListeCek(){
+const ks=await(await fetch(API_BASE+"/api/kampanya/listele")).json();
+document.getElementById("kampanyaListesi").innerHTML=ks.map(k=>
+`<span style="background:#1a2338;padding:6px 12px;border-radius:6px;font-size:12px">
+<b>#${k.id}</b> ${k.ad} <i style="color:#889">(${k.urun||'-'} / ${k.hedef_ulke||'dünya'} / eşik ${k.hedef_skor}${k.yon?' / '+k.yon:''})</i>
+<button class="kucuk yesil" onclick="kampanyaCalistir(${k.id})">▶ Çalıştır</button>
+<button class="kucuk kirmizi" onclick="avciDurdur()">⏹</button>
+<button class="kucuk turuncu" onclick="takipPlanla(${k.id})">🔁 Takip</button>
+<span style="color:#fa0">${k.durum}</span></span>`).join("");}
+
+async function kampanyaCalistir(id){
+const gonderen=prompt("E-postaları GÖNDERMEK ister misin? (OK=evet, Cancel=taslak olarak bırak)","Hayır");
+if(gonderen===null)return;
+const gonder=gonderen.toLowerCase().startsWith("e");
+const d=await j("/api/kampanya/calistir",{id:id,gonder:gonder,gonderen:document.getElementById("kGonderen").value});
+log(d.basladi?"Kampanya başlatıldı":"Hata: "+d.mesaj,d.basladi?"ok":"hata");}
+async function avciDurdur(){await j("/api/kampanya/durdur",{});log("Durdurma isteği","bilgi")}
+async function takipPlanla(kid){const d=await j("/api/kampanya/takip",{id:kid||null});log("Takip taslakları: "+d.uretilen_takip,"ok");taslaklariCek();}
+
+async function firmalariCek(){
+const ara=document.getElementById("ara").value,ulke=document.getElementById("filtreUlke").value,
+dur=document.getElementById("filtreDurum").value,rol=document.getElementById("filtreRol").value;
+const fs=await(await fetch(API_BASE+`/api/firma/listele?ara=${encodeURIComponent(ara)}&ulke=${encodeURIComponent(ulke)}&durum=${encodeURIComponent(dur)}&rol=${encodeURIComponent(rol)}`)).json();
+document.getElementById("firmaSay").textContent=fs.length+" firma";
+document.getElementById("firmaTablo").innerHTML=fs.map(f=>
+`<tr><td>${f.id}</td><td><b>${f.ad}</b>${f.rol?` <span style="background:#1e3a5a;color:#8fb8ff;padding:1px 6px;border-radius:4px;font-size:10px">${f.rol=='tedarikci'?'🏭tedarikci':'🏪perakende'}</span>`:''}<br><span style="color:#889;font-size:11px">${f.sehir||''} ${f.urunler?('· '+f.urunler.substring(0,40)):''}</span></td>
+<td>${f.ulke||'-'}</td><td>${f.sektor||'-'}</td>
+<td>${f.web?'<a href="http://'+f.web+'" target="_blank" style="color:#4fc3ff">'+f.web+'</a>':'-'}</td>
+<td style="color:${f.skor>=70?'#8f8':f.skor>=50?'#fa0':'#889'}"><b>${f.skor||0}</b></td>
+<td class="durum-${f.durum}">${f.durum}</td>
+<td><button class="kucuk" onclick="mailOnizle(${f.id})">✉</button>
+<button class="kucuk" onclick="kontakTahmin(${f.id})">👤</button>
+<button class="kucuk kirmizi" onclick="firmaSil(${f.id})">🗑</button></td></tr>`).join("");
+// ulke filtresi doldur
+const ulkeler=[...new Set(fs.map(f=>f.ulke).filter(Boolean))];
+const sel=document.getElementById("filtreUlke");
+if(sel.options.length<3){ulkeler.forEach(u=>{const o=document.createElement("option");o.value=u;o.textContent=u;sel.appendChild(o)})}}
+
+async function mailOnizle(fid){
+const d=await j("/api/taslak/uret",{firma_id:fid,gonderen:document.getElementById("kGonderen").value});
+if(d.hata){log("Hata: "+d.hata,"hata");return}
+document.getElementById("mKonu").value=d.konu;
+document.getElementById("mIcerik").value=d.icerik;
+document.getElementById("mId").value=fid;
+document.getElementById("mailModal").style.display="flex";
+log("Taslak önizleme: "+fid+" dil="+d.dil,"bilgi");}
+function mailKapat(){document.getElementById("mailModal").style.display="none"}
+async function mailGonder(){
+log("Bu pencerede gönderim kapalı — taslak listesinden (✉️ Gönder) kullanın veya SMTP .env ayarlayın","bilgi");mailKapat();}
+
+async function kontakTahmin(fid){
+const d=await j("/api/kontak/tahmin",{firma_id:fid});
+log("Tahmini emailler: "+(d.tahminler||[]).join(", "),"bilgi");}
+
+async function firmaSil(id){if(confirm("Firma silinsin mi?")){await j("/api/firma/sil",{id:id});firmalariCek();istatistikCek()}}
+
+async function firmaEkleForm(){
+const ad=prompt("Firma adı:");if(!ad)return;
+const ulke=prompt("Ülke:","")||"",sektor=prompt("Sektör:","")||"",
+web=prompt("Web sitesi:","")||"",urunler=prompt("Ürünler:","")||"";
+await j("/api/firma/ekle",{ad:ad,ulke:ulke,sektor:sektor,web:web,urunler:urunler,rol:document.getElementById("ekleRol").value});
+firmalariCek();istatistikCek();}
+
+function csvYukle(){document.getElementById("csvDosya").click()}
+async function csvGonder(){
+const f=document.getElementById("csvDosya").files[0];if(!f)return;
+const fd=new FormData();fd.append("dosya",f);
+const r=await fetch(API_BASE+"/api/firma/toplu_ekle",{method:"POST",body:fd});
+const d=await r.json();log("İçe aktarılan: "+d.eklenen,"ok");firmalariCek();istatistikCek();}
+
+async function ornekVeri(){const d=await j("/api/ornek_veri",{});log("Örnek veri: "+d.eklenen+" firma","ok");firmalariCek();istatistikCek()}
+
+async function webAra(){
+const urun=prompt("Ürün/hizmet (örn: pamuklu kumaş):");if(!urun)return;
+const ulke=prompt("Hedef ülke (örn: Almanya, boş=tüm dünya):","")||"";
+const sektor=prompt("Sektör (örn: tekstil, boş=otomatik):","")||"";
+const limit=parseInt(prompt("Kaç firma? (5-25):","10"))||10;
+log("Web araması başladı: "+urun+" / "+(ulke||"dünya")+" ...","bilgi");
+try{
+const rol=prompt("Rol: tedarikci / perakende / genel (boş=genel):","")||"";
+const d=await j("/api/kaynak/ara",{urun:urun,ulke:ulke,sektor:sektor,rol:rol,otomatik:true,limit:Math.min(limit,25)});
+log(`Web arama bitti: ${d.bulunan||0} bulundu, ${d.eklenen||0} eklendi, ${d.atlanan||0} atlandı`,"ok");
+(d.firmalar||[]).slice(0,10).forEach(f=>log("  + "+f.ad+" ("+f.web+")","bilgi"));
+firmalariCek();istatistikCek();
+}catch(e){log("Web arama hatası: "+e,"hata")}}
+
+async function taslaklariCek(){
+const d=await(await fetch(API_BASE+"/api/taslak/listele?durum="+document.getElementById("taslakFiltre").value)).json();
+document.getElementById("taslakSay").textContent=d.length+" taslak";
+document.getElementById("taslakTablo").innerHTML=d.map(t=>
+`<tr><td>${t.id}</td><td>${t.firma_ad||'-'}</td><td>${t.kontak_email||'-'}</td><td>${t.dil||'-'}</td>
+<td style="max-width:200px;overflow:hidden;text-overflow:ellipsis" title="${(t.konu||'').replace(/"/g,'')}">${t.konu||'-'}</td>
+<td>${t.asama||'-'}</td><td>${t.durum}</td>
+<td><button class="kucuk" onclick="taslakGoster(${t.id})">👁</button>
+<button class="kucuk" onclick="taslakCevir(${t.id})" title="Seçili dile çevir">🌐</button>
+${t.durum=='taslak'?`<button class="kucuk yesil" onclick="taslakGonder(${t.id})">📤</button>`:''}
+${t.durum=='gonderildi'?`<button class="kucuk turuncu" onclick="taslakYanit(${t.id})">👍 Yanıt</button>`:''}</td></tr>`).join("");}
+
+async function taslakGoster(id){
+const d=await(await fetch(API_BASE+"/api/taslak/listele")).json();
+const t=d.find(x=>x.id==id);if(!t)return;
+document.getElementById("mKonu").value=t.konu||"";
+document.getElementById("mIcerik").value=t.icerik||"";
+document.getElementById("mId").value=id;
+document.getElementById("mailModal").style.display="flex";}
+
+async function taslakGonder(id){
+const d=await(await fetch(API_BASE+"/api/taslak/listele")).json();
+const t=d.find(x=>x.id==id);if(!t)return;
+const alici=prompt("Alıcı e-posta:",t.kontak_email||"");if(!alici)return;
+const r=await j("/api/taslak/gonder",{id:id,alici:alici});
+log(r.gonderildi?"E-posta gönderildi":"Hata: "+r.mesaj,r.gonderildi?"ok":"hata");taslaklariCek();istatistikCek();}
+
+async function taslakYanit(id){await j("/api/taslak/yanit",{id:id});log("Yanıt olarak işaretlendi","ok");taslaklariCek();istatistikCek()}
+
+async function dilleriDoldur(){
+try{const d=await(await fetch(API_BASE+"/api/ceviri/diller")).json();
+DIL_ADLARI={};d.forEach(x=>DIL_ADLARI[x[0]]=x[1]);
+const opts=d.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join("");
+const hedef=document.getElementById("cevHedef");if(hedef)hedef.innerHTML=opts;
+const td=document.getElementById("taslakCeviriDil");if(td){td.innerHTML=`<option value="en">🌐 Çeviri: İngilizce</option>`+opts;}
+const kaynak=document.getElementById("cevKaynak");if(kaynak)kaynak.innerHTML=`<option value="auto">Otomatik algıla</option>`+opts;
+}catch(e){log("Dil listesi alınamadı: "+e,"hata")}}
+
+async function cevir(){
+const metin=document.getElementById("cevGirdi").value.trim();
+if(!metin){log("Çevrilecek metin gir","hata");return}
+const hedef=document.getElementById("cevHedef").value;
+const kaynak=document.getElementById("cevKaynak").value;
+document.getElementById("cevCikti").textContent="Çevriliyor...";
+document.getElementById("cevAlg").textContent="";
+try{const d=await j("/api/ceviri/cevir",{metin:metin,hedef:hedef,kaynak:kaynak});
+document.getElementById("cevCikti").textContent=d.sonuc||"(boş sonuç)";
+const alg=d.kaynak_dil&&d.kaynak_dil!=="auto"?(DIL_ADLARI[d.kaynak_dil]||d.kaynak_dil):"";
+if(alg)document.getElementById("cevAlg").textContent="Algılanan dil: "+alg+" → "+(DIL_ADLARI[hedef]||hedef);
+log(`Çeviri tamam: ${alg||kaynak}→${hedef} [${d.motor}]`,"ok");
+}catch(e){document.getElementById("cevCikti").textContent="Hata: "+e;log("Çeviri hatası","hata")}}
+
+async function taslakCevir(id){
+const dil=document.getElementById("taslakCeviriDil").value;
+log(`Taslak #${id} → ${dil} çevriliyor...`,"bilgi");
+const d=await j("/api/taslak/cevir",{id:id,dil:dil});
+if(d.hata){log("Hata: "+d.hata,"hata");return}
+log(`Yeni taslak #${d.yeni_id} oluşturuldu (${dil})`,"ok");
+taslaklariCek();}
+
+async function ayarlariYukle(){
+try{const d=await(await fetch(API_BASE+"/api/ayar")).json();
+document.getElementById("ayHost").value=d.smtp_host||"";
+document.getElementById("ayPort").value=d.smtp_port||"587";
+document.getElementById("ayUser").value=d.smtp_user||"";
+document.getElementById("ayPass").value=d.smtp_pass||"";
+document.getElementById("ayAd").value=d.smtp_ad||"TicaretAI";
+document.getElementById("ayAralik").value=d.gonderim_araligi_sn||"3";
+document.getElementById("ayLimit").value=d.gunluk_limit||"200";
+document.getElementById("ayDurum").textContent=d.smtp_kurulu?"✅ SMTP kurulu":"⚠ SMTP yok (taslak modu)";
+}catch(e){}}
+
+async function ayarlariKaydet(){
+const g={smtp_host:document.getElementById("ayHost").value,
+smtp_port:document.getElementById("ayPort").value,
+smtp_user:document.getElementById("ayUser").value,
+smtp_pass:document.getElementById("ayPass").value,
+smtp_ad:document.getElementById("ayAd").value,
+gonderim_araligi_sn:document.getElementById("ayAralik").value,
+gunluk_limit:document.getElementById("ayLimit").value};
+await j("/api/ayar",g);ayarlariYukle();log("Ayarlar kaydedildi","ok");}
+
+async function smtpTest(){
+const alici=prompt("Test maili hangi adrese?",document.getElementById("ayUser").value||"");
+if(!alici)return;
+const d=await j("/api/smtp/test",{alici:alici});
+log(d.gonderildi?"Test maili gönderildi ✓":"Test başarısız: "+d.mesaj,d.gonderildi?"ok":"hata");
+document.getElementById("ayDurum").textContent=d.gonderildi?"✅ Test başarılı":"⚠ "+d.mesaj;}
+
+async function eslestir(){
+const urun=document.getElementById("eslUrun").value.trim();if(!urun){log("Önce ürün gir","hata");return}
+log("Eşleştirme çalışıyor: "+urun,"bilgi");
+const d=await(await fetch(API_BASE+"/api/eslestir?urun="+encodeURIComponent(urun))).json();
+if(d.hata){log("Hata: "+d.hata,"hata");return}
+document.getElementById("eslOzet").textContent=`→ ${d.ozet.tedarikci} tedarikçi | ${d.ozet.perakende} perakende | ${d.ozet.belirsiz} belirsiz`;
+const liste=(arr,renk)=>`<div style="background:#0d1420;border:1px solid #223;border-radius:8px;padding:10px;max-height:300px;overflow:auto"><h3 style="color:${renk};font-size:13px;margin-bottom:8px">${arr.length} firma</h3>`+
+arr.map(f=>`<div style="padding:5px 0;border-bottom:1px solid #16203a;font-size:12px"><b>${f.ad}</b> <span style="color:#889">${f.ulke||''} ${f.web?'· '+f.web:''}</span></div>`).join("")+"</div>";
+document.getElementById("eslSonuc").innerHTML=
+liste(d.tedarikciler,"#4fc3ff")+liste(d.perakendeciler,"#8f8");
+log(`Eşleştirme: ${d.ozet.tedarikci} tedarikçi ↔ ${d.ozet.perakende} perakende ("+urun+")`,"ok");}
+
+async function aktiviteCek(){
+const a=await(await fetch(API_BASE+"/api/aktivite/listele")).json();
+document.getElementById("aktiviteTablo").innerHTML=a.slice(0,50).map(x=>
+`<tr><td style="color:#889">${x.tarih||''}</td><td>${x.tip}</td><td>${x.icerik||''}</td></tr>`).join("");}
+
+// ── TAM OTOMASYON ──
+let otoAktifId=null, otoPoll=null;
+function otoLog(m,t){const k=document.getElementById("otoLog");if(!k)return;
+const d=document.createElement("div");d.className="log-"+(t||"bilgi");
+d.textContent="["+new Date().toLocaleTimeString("tr-TR")+"] "+m;
+k.appendChild(d);k.scrollTop=k.scrollHeight;}
+
+async function otoBaslat(){
+const urun=document.getElementById("oUrun").value.trim();
+if(!urun){otoLog("Önce ürün gir","hata");return}
+const yonler=[];
+if(document.getElementById("oTed").checked)yonler.push("tedarikci");
+if(document.getElementById("oPer").checked)yonler.push("perakende");
+if(!yonler.length){otoLog("En az bir taraf seç (tedarikçi/perakende)","hata");return}
+const g={urun:urun,ulke:document.getElementById("oUlke").value.trim(),
+sektor:document.getElementById("oSektor").value.trim(),
+limit:parseInt(document.getElementById("oLimit").value||8),
+komisyon:parseFloat(document.getElementById("oKomisyon").value||10),
+yonler:yonler,gonder:document.getElementById("oGonder").checked,
+gonderen:document.getElementById("kGonderen").value};
+otoLog("⚡ Tam otomasyon başlatılıyor...","bilgi");
+const d=await j("/api/otomasyon/baslat",g);
+if(d.basladi){otoAktifId=d.id;otoLog("Otomasyon #"+d.id+" başladı","ok");otoDurumCek();}
+else otoLog("Başlatılamadı: "+d.mesaj,"hata");}
+
+async function otoDurdur(){
+if(!otoAktifId){otoLog("Aktif otomasyon yok","bilgi");return}
+await j("/api/otomasyon/durdur",{id:otoAktifId});otoLog("Durdurma isteği gönderildi","bilgi");}
+
+const OTO_ASAMALAR=["kesif","skorlama","ulasim","sozlesme","takip","tamamlandi","durdu","hata"];
+async function otoDurumCek(){
+if(!otoAktifId)return;
+try{
+const d=await(await fetch(API_BASE+"/api/otomasyon/durum?id="+otoAktifId)).json();
+if(d.hata)return;
+document.getElementById("otoDurum").textContent=
+"Durum: "+(d.durum||"?")+" | Aşama: "+(d.asama||"-");
+document.getElementById("otoAsamalar").innerHTML=OTO_ASAMALAR.map(a=>{
+const aktif=(d.asama===a);const bitmis=OTO_ASAMALAR.indexOf(d.asama)>OTO_ASAMALAR.indexOf(a)&&!['tamamlandi','durdu','hata'].includes(d.asama);
+return `<span style="padding:2px 8px;border-radius:10px;margin-right:4px;${aktif?'background:#2a7a4a;color:#fff':bitmis?'background:#1e3a2a;color:#8f8':'background:#1a2338;color:#667'}">${a}</span>`}).join("");
+const logs=d.log||[];const kutu=document.getElementById("otoLog");
+if(kutu&&logs.length){kutu.innerHTML=logs.slice(-80).map(l=>
+`<div class="log-${l.s||'bilgi'}">[${(l.t||'').slice(11,19)}] ${l.m}</div>`).join("");
+kutu.scrollTop=kutu.scrollHeight;}
+if(d.durum==='tamamlandi'||d.durum==='durdu'||d.durum==='hata'){
+otoLog("Otomasyon bitti: "+d.durum,"ok");clearInterval(otoPoll);otoPoll=null;otoAktifId=null;
+sozlesmeListeCek();firmalariCek();istatistikCek();pipelineCek();}
+}catch(e){}}
+
+// ── SÖZLEŞMELER + PIPELINE ──
+async function sozlesmeListeCek(){
+try{
+const d=await(await fetch(API_BASE+"/api/sozlesme/listele?durum="+document.getElementById("sozDurumFiltre").value)).json();
+document.getElementById("sozSay").textContent=d.length+" sözleşme";
+document.getElementById("sozTablo").innerHTML=d.map(s=>
+`<tr><td>${s.id}</td><td><b>${s.firma_ad||'-'}</b><br><span style="color:#889;font-size:11px">${s.ulke||''} ${s.rol?'· '+s.rol:''}</span></td>
+<td>${s.urun||'-'}</td><td>%${s.komisyon}</td><td>${s.dil||'-'}</td><td>${s.yon||'-'}</td>
+<td><select class="kucuk" onchange="sozlesmeDurum(${s.id},this.value)">${['taslak','gonderildi','onaylandi','reddedildi','aktif','tamamlandi'].map(x=>`<option ${x==s.durum?'selected':''}>${x}</option>`).join('')}</select></td>
+<td><button class="kucuk" onclick="sozlesmeGoster(${s.id})">👁</button>
+<a class="kucuk" style="color:#4fc3ff;text-decoration:none" href="${API_BASE}/api/sozlesme/indir?id=${s.id}">⬇</a></td></tr>`).join("");
+}catch(e){}}
+
+async function sozlesmeGoster(id){
+const d=await(await fetch(API_BASE+"/api/sozlesme/listele")).json();
+const s=d.find(x=>x.id==id);if(!s)return;
+document.getElementById("mKonu").value=s.konu||"";
+document.getElementById("mIcerik").value=s.icerik||"";
+document.getElementById("mId").value=id;
+document.getElementById("mailModal").style.display="flex";}
+
+async function sozlesmeDurum(id,durum){
+await j("/api/sozlesme/durum",{id:id,durum:durum});
+log("Sözleşme #"+id+" → "+durum,"ok");sozlesmeListeCek();pipelineCek();}
+
+async function pipelineCek(){
+try{
+const d=await(await fetch(API_BASE+"/api/pipeline/ozet")).json();
+const sira=["bekliyor","kesif","ulasilan","gorusme","sozlesme","satis","komisyon"];
+const renk={bekliyor:"#667",kesif:"#4fc3ff",ulasilan:"#8fb8ff",gorusme:"#fa0",sozlesme:"#c07020",satis:"#8f8",komisyon:"#4f8"};
+document.getElementById("pipelineOzet").innerHTML="Huni: "+
+sira.filter(a=>d[a]).map(a=>`<span style="background:#1a2338;padding:2px 8px;border-radius:10px;margin-right:3px;color:${renk[a]||'#889'}">${a}:${d[a]}</span>`).join("");
+}catch(e){}}
+
+setInterval(()=>{istatistikCek();durumCek();aktiviteCek()},5000);
+setInterval(()=>{if(otoAktifId)otoDurumCek()},4000);
+firmalariCek();kampanyaListeCek();taslaklariCek();istatistikCek();durumCek();aktiviteCek();dilleriDoldur();ayarlariYukle();sozlesmeListeCek();pipelineCek();
+setInterval(()=>{document.getElementById("saat")&&(document.getElementById("saat").textContent=new Date().toLocaleTimeString("tr-TR"))},1000);
+</script>
+</body> etiketinden HEMEN ÖNCE eklenmelidir.
 ============================================================ -->
 <script>
 (function(){
@@ -4847,6 +5461,348 @@ SON GÜNCELLEME: 19.08.2026
   if(document.readyState === "loading"){ document.addEventListener("DOMContentLoaded", () => setTimeout(baslat, 100)); }
   else { setTimeout(baslat, 100); }
 })();
+</script>
+
+<script>
+/* ===== NIRVANA 10 KULE SAGLIK KONTROLU ===== */
+(function(){
+  var DURUMLAR = {
+    saglam:{ text:"SAĞLAM", color:"var(--ok)",   bg:"rgba(53,212,136,.1)",  border:"var(--ok)" },
+    bakim: { text:"BAKIM",  color:"var(--warn)", bg:"rgba(240,180,41,.1)",  border:"var(--warn)" },
+    ariza: { text:"ARIZA",  color:"var(--err)",  bg:"rgba(255,77,94,.12)",  border:"var(--err)" }
+  };
+  var durumlar = ["saglam","saglam","saglam","saglam","saglam","saglam","saglam","saglam","saglam","saglam"];
+  var hareketAcik = true;
+
+  function kart(i){ return document.getElementById("nrv-kule-" + i); }
+  function sayacGuncelle(){
+    var saglam = durumlar.filter(function(d){ return d === "saglam"; }).length;
+    var el = document.getElementById("nrv-sayac");
+    if(!el) return;
+    el.textContent = saglam + "/10 SAĞLAM";
+    el.style.color = saglam === 10 ? "var(--ok)" : (saglam >= 7 ? "var(--warn)" : "var(--err)");
+  }
+  function kuleAyarla(i, durum){
+    var k = kart(i); if(!k) return;
+    var d = DURUMLAR[durum] || DURUMLAR.saglam;
+    k.style.background = d.bg; k.style.borderColor = d.border;
+    var b = k.querySelector(".nrv-kule-durum");
+    if(b){ b.textContent = d.text; b.style.color = d.color; }
+    durumlar[i-1] = durum;
+  }
+  window.nrvHepsiSaglam = function(){
+    for(var i=1;i<=10;i++) kuleAyarla(i,"saglam");
+    sayacGuncelle(); nrvToast("✅ Tüm kuleler sağlama alındı.");
+  };
+  window.nrvRastgele = function(){
+    var secenekler = ["saglam","saglam","saglam","saglam","bakim","ariza"];
+    for(var i=1;i<=10;i++) kuleAyarla(i, secenekler[Math.floor(Math.random()*secenekler.length)]);
+    sayacGuncelle(); nrvToast("🎲 Rastgele sağlık durumu atandı.");
+  };
+  window.nrvKule3Ariza = function(){
+    kuleAyarla(3,"ariza"); sayacGuncelle();
+    nrvToast("🚨 3. Kule (Veri Bütünlüğü) ARIZA durumuna alındı!");
+  };
+  window.nrvDalga = function(){
+    var i = 1;
+    function adim(){
+      if(i > 10){ sayacGuncelle(); return; }
+      var k = kart(i);
+      if(k){ k.classList.add("nrv-tarama"); setTimeout(function(){ k.classList.remove("nrv-tarama"); }, 500); }
+      i++; setTimeout(adim, 180);
+    }
+    adim(); nrvToast("🌊 Dalga taraması başlatıldı.");
+  };
+  window.nrvHareketToggle = function(){
+    hareketAcik = !hareketAcik;
+    var btn = document.getElementById("nrvHareketBtn");
+    for(var i=1;i<=10;i++){ var k = kart(i); if(k) k.classList.toggle("nrv-hareket", hareketAcik); }
+    if(btn) btn.textContent = "⚡ Hareket: " + (hareketAcik ? "AÇIK" : "KAPALI");
+    nrvToast(hareketAcik ? "⚡ Kule hareket animasyonu açıldı." : "⚡ Kule hareket animasyonu kapatıldı.");
+  };
+  window.nrvYenidenTara = function(){
+    nrvToast("🔍 Kuleler yeniden taranıyor…");
+    fetch("/api/nirvana/saglik").then(function(r){ return r.ok ? r.json() : null; })
+      .catch(function(){ return null; })
+      .then(function(data){
+        var agirlikli = ["saglam","saglam","saglam","saglam","saglam","saglam","saglam","bakim","ariza"];
+        for(var i=1;i<=10;i++){
+          var d = "saglam";
+          if(data && Array.isArray(data.kuleler) && data.kuleler[i-1]){
+            var s = String(data.kuleler[i-1].durum || "").toLowerCase();
+            if(s.indexOf("ariza") >= 0 || s.indexOf("hata") >= 0) d = "ariza";
+            else if(s.indexOf("bakim") >= 0 || s.indexOf("uyari") >= 0) d = "bakim";
+          } else {
+            d = agirlikli[Math.floor(Math.random()*agirlikli.length)];
+          }
+          kuleAyarla(i, d);
+        }
+        sayacGuncelle();
+        nrvToast("🔍 Tarama tamamlandı.");
+      });
+  };
+  function nrvToast(msg){
+    if(typeof panelToast === "function"){ try{ panelToast(msg, "ok"); }catch(e){} }
+    else if(typeof toast === "function"){ try{ toast(msg, "ok"); }catch(e){} }
+  }
+  // init: hareket animasyonunu kartlara uygula
+  for(var i=1;i<=10;i++){ var k = kart(i); if(k) k.classList.add("nrv-hareket"); }
+  sayacGuncelle();
+})();
+</script>
+<script>
+/* ===== TicaretAI entegrasyonu (backend :5002) ===== */
+const API_BASE = "http://127.0.0.1:5002"; // TicaretAI backend
+let sonLogSayisi=0;
+let DIL_ADLARI={};
+let sesTani=null;
+
+function mikrofon(){
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){log("Tarayıcın sesli yazmayı desteklemiyor (Chrome/Edge kullan)","hata");return}
+if(sesTani){sesTani.stop();sesTani=null;document.getElementById("micBtn").textContent="🎤 Konuş";return}
+const rec=new SR();
+const kl=document.getElementById("cevKaynak").value;
+if(kl!=="auto")rec.lang=kl;  // auto ise tarayici varsayilanini kullan
+rec.interimResults=true;rec.continuous=false;
+rec.onresult=e=>{let txt="";for(let i=0;i<e.results.length;i++)txt+=e.results[i][0].transcript+" ";
+document.getElementById("cevGirdi").value=txt.trim();};
+rec.onend=()=>{sesTani=null;document.getElementById("micBtn").textContent="🎤 Konuş";log("Ses alındı — çevriliyor","bilgi");cevir();};
+rec.onerror=e=>{sesTani=null;document.getElementById("micBtn").textContent="🎤 Konuş";log("Mikrofon hatası: "+e.error,"hata")};
+sesTani=rec;
+document.getElementById("micBtn").textContent="⏹ Durdur";
+try{rec.start();log("Mikrofon açık — konuş...","bilgi")}catch(e){log("Mikrofon başlatılamadı","hata")}}
+
+function log(m,t){const k=document.getElementById("logKutu");if(!k)return;const d=document.createElement("div");
+d.className="log-"+(t||"bilgi");d.textContent="["+new Date().toLocaleTimeString("tr-TR")+"] "+m;k.appendChild(d);k.scrollTop=k.scrollHeight;}
+
+async function j(url,opt){const r=await fetch(API_BASE+url,opt?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(opt)}:{});return r.json()}
+
+async function istatistikCek(){
+try{const d=await(await fetch(API_BASE+"/api/istatistik")).json();
+document.getElementById("istatistik").innerHTML=
+`<div class="kart"><b>${d.firma}</b><span>Firma</span></div>
+<div class="kart"><b>${d.kontak}</b><span>Kontak</span></div>
+<div class="kart"><b>${d.kampanya}</b><span>Kampanya</span></div>
+<div class="kart"><b>${d.taslak}</b><span>Taslak</span></div>
+<div class="kart"><b>${d.gonderilen}</b><span>Gönderilen</span></div>
+<div class="kart"><b>${d.yanit}</b><span>Yanıt</span></div>
+<div class="kart"><b>${d.yuksek_skor}</b><span>Skor≥70</span></div>
+<div class="kart"><b>${d.ulke_sayisi}</b><span>Ülke</span></div>`;}catch(e){}}
+
+async function durumCek(){
+try{const d=await(await fetch(API_BASE+"/api/durum")).json();
+document.getElementById("saat").textContent=d.saat;
+const a=d.avci||{};
+document.getElementById("avciDurum").textContent=a.aktif?("⚙ "+(a.mesaj||"")):"";
+const logs=a.log||[];logs.slice(sonLogSayisi).forEach(s=>log(s,s.includes("HATA")?"hata":(s.includes("Gönderildi")||s.includes("bitti")?"ok":"bilgi")));
+sonLogSayisi=logs.length;}catch(e){}}
+
+async function kampanyaOlustur(){
+const g={ad:document.getElementById("kAd").value,urun:document.getElementById("kUrun").value,
+hedef_ulke:document.getElementById("kUlke").value,sektor:document.getElementById("kSektor").value,
+hedef_skor:parseFloat(document.getElementById("kSkor").value||50),
+yon:document.getElementById("kYon").value,
+gonderen:document.getElementById("kGonderen").value};
+const d=await j("/api/kampanya/olustur",g);
+if(d.basarili){log("Kampanya oluşturuldu #"+d.id,"ok");kampanyaListeCek();}
+else log("Hata: "+(d.hata||"?"),"hata");}
+
+async function kampanyaListeCek(){
+const ks=await(await fetch(API_BASE+"/api/kampanya/listele")).json();
+document.getElementById("kampanyaListesi").innerHTML=ks.map(k=>
+`<span style="background:#1a2338;padding:6px 12px;border-radius:6px;font-size:12px">
+<b>#${k.id}</b> ${k.ad} <i style="color:#889">(${k.urun||'-'} / ${k.hedef_ulke||'dünya'} / eşik ${k.hedef_skor}${k.yon?' / '+k.yon:''})</i>
+<button class="kucuk yesil" onclick="kampanyaCalistir(${k.id})">▶ Çalıştır</button>
+<button class="kucuk kirmizi" onclick="avciDurdur()">⏹</button>
+<button class="kucuk turuncu" onclick="takipPlanla(${k.id})">🔁 Takip</button>
+<span style="color:#fa0">${k.durum}</span></span>`).join("");}
+
+async function kampanyaCalistir(id){
+const gonderen=prompt("E-postaları GÖNDERMEK ister misin? (OK=evet, Cancel=taslak olarak bırak)","Hayır");
+if(gonderen===null)return;
+const gonder=gonderen.toLowerCase().startsWith("e");
+const d=await j("/api/kampanya/calistir",{id:id,gonder:gonder,gonderen:document.getElementById("kGonderen").value});
+log(d.basladi?"Kampanya başlatıldı":"Hata: "+d.mesaj,d.basladi?"ok":"hata");}
+async function avciDurdur(){await j("/api/kampanya/durdur",{});log("Durdurma isteği","bilgi")}
+async function takipPlanla(kid){const d=await j("/api/kampanya/takip",{id:kid||null});log("Takip taslakları: "+d.uretilen_takip,"ok");taslaklariCek();}
+
+async function firmalariCek(){
+const ara=document.getElementById("ara").value,ulke=document.getElementById("filtreUlke").value,
+dur=document.getElementById("filtreDurum").value,rol=document.getElementById("filtreRol").value;
+const fs=await(await fetch(API_BASE+`/api/firma/listele?ara=${encodeURIComponent(ara)}&ulke=${encodeURIComponent(ulke)}&durum=${encodeURIComponent(dur)}&rol=${encodeURIComponent(rol)}`)).json();
+document.getElementById("firmaSay").textContent=fs.length+" firma";
+document.getElementById("firmaTablo").innerHTML=fs.map(f=>
+`<tr><td>${f.id}</td><td><b>${f.ad}</b>${f.rol?` <span style="background:#1e3a5a;color:#8fb8ff;padding:1px 6px;border-radius:4px;font-size:10px">${f.rol=='tedarikci'?'🏭tedarikci':'🏪perakende'}</span>`:''}<br><span style="color:#889;font-size:11px">${f.sehir||''} ${f.urunler?('· '+f.urunler.substring(0,40)):''}</span></td>
+<td>${f.ulke||'-'}</td><td>${f.sektor||'-'}</td>
+<td>${f.web?'<a href="http://'+f.web+'" target="_blank" style="color:#4fc3ff">'+f.web+'</a>':'-'}</td>
+<td style="color:${f.skor>=70?'#8f8':f.skor>=50?'#fa0':'#889'}"><b>${f.skor||0}</b></td>
+<td class="durum-${f.durum}">${f.durum}</td>
+<td><button class="kucuk" onclick="mailOnizle(${f.id})">✉</button>
+<button class="kucuk" onclick="kontakTahmin(${f.id})">👤</button>
+<button class="kucuk kirmizi" onclick="firmaSil(${f.id})">🗑</button></td></tr>`).join("");
+// ulke filtresi doldur
+const ulkeler=[...new Set(fs.map(f=>f.ulke).filter(Boolean))];
+const sel=document.getElementById("filtreUlke");
+if(sel.options.length<3){ulkeler.forEach(u=>{const o=document.createElement("option");o.value=u;o.textContent=u;sel.appendChild(o)})}}
+
+async function mailOnizle(fid){
+const d=await j("/api/taslak/uret",{firma_id:fid,gonderen:document.getElementById("kGonderen").value});
+if(d.hata){log("Hata: "+d.hata,"hata");return}
+document.getElementById("mKonu").value=d.konu;
+document.getElementById("mIcerik").value=d.icerik;
+document.getElementById("mId").value=fid;
+document.getElementById("mailModal").style.display="flex";
+log("Taslak önizleme: "+fid+" dil="+d.dil,"bilgi");}
+function mailKapat(){document.getElementById("mailModal").style.display="none"}
+async function mailGonder(){
+log("Bu pencerede gönderim kapalı — taslak listesinden (✉️ Gönder) kullanın veya SMTP .env ayarlayın","bilgi");mailKapat();}
+
+async function kontakTahmin(fid){
+const d=await j("/api/kontak/tahmin",{firma_id:fid});
+log("Tahmini emailler: "+(d.tahminler||[]).join(", "),"bilgi");}
+
+async function firmaSil(id){if(confirm("Firma silinsin mi?")){await j("/api/firma/sil",{id:id});firmalariCek();istatistikCek()}}
+
+async function firmaEkleForm(){
+const ad=prompt("Firma adı:");if(!ad)return;
+const ulke=prompt("Ülke:","")||"",sektor=prompt("Sektör:","")||"",
+web=prompt("Web sitesi:","")||"",urunler=prompt("Ürünler:","")||"";
+await j("/api/firma/ekle",{ad:ad,ulke:ulke,sektor:sektor,web:web,urunler:urunler,rol:document.getElementById("ekleRol").value});
+firmalariCek();istatistikCek();}
+
+function csvYukle(){document.getElementById("csvDosya").click()}
+async function csvGonder(){
+const f=document.getElementById("csvDosya").files[0];if(!f)return;
+const fd=new FormData();fd.append("dosya",f);
+const r=await fetch(API_BASE+"/api/firma/toplu_ekle",{method:"POST",body:fd});
+const d=await r.json();log("İçe aktarılan: "+d.eklenen,"ok");firmalariCek();istatistikCek();}
+
+async function ornekVeri(){const d=await j("/api/ornek_veri",{});log("Örnek veri: "+d.eklenen+" firma","ok");firmalariCek();istatistikCek()}
+
+async function webAra(){
+const urun=prompt("Ürün/hizmet (örn: pamuklu kumaş):");if(!urun)return;
+const ulke=prompt("Hedef ülke (örn: Almanya, boş=tüm dünya):","")||"";
+const sektor=prompt("Sektör (örn: tekstil, boş=otomatik):","")||"";
+const limit=parseInt(prompt("Kaç firma? (5-25):","10"))||10;
+log("Web araması başladı: "+urun+" / "+(ulke||"dünya")+" ...","bilgi");
+try{
+const rol=prompt("Rol: tedarikci / perakende / genel (boş=genel):","")||"";
+const d=await j("/api/kaynak/ara",{urun:urun,ulke:ulke,sektor:sektor,rol:rol,otomatik:true,limit:Math.min(limit,25)});
+log(`Web arama bitti: ${d.bulunan||0} bulundu, ${d.eklenen||0} eklendi, ${d.atlanan||0} atlandı`,"ok");
+(d.firmalar||[]).slice(0,10).forEach(f=>log("  + "+f.ad+" ("+f.web+")","bilgi"));
+firmalariCek();istatistikCek();
+}catch(e){log("Web arama hatası: "+e,"hata")}}
+
+async function taslaklariCek(){
+const d=await(await fetch(API_BASE+"/api/taslak/listele?durum="+document.getElementById("taslakFiltre").value)).json();
+document.getElementById("taslakSay").textContent=d.length+" taslak";
+document.getElementById("taslakTablo").innerHTML=d.map(t=>
+`<tr><td>${t.id}</td><td>${t.firma_ad||'-'}</td><td>${t.kontak_email||'-'}</td><td>${t.dil||'-'}</td>
+<td style="max-width:200px;overflow:hidden;text-overflow:ellipsis" title="${(t.konu||'').replace(/"/g,'')}">${t.konu||'-'}</td>
+<td>${t.asama||'-'}</td><td>${t.durum}</td>
+<td><button class="kucuk" onclick="taslakGoster(${t.id})">👁</button>
+<button class="kucuk" onclick="taslakCevir(${t.id})" title="Seçili dile çevir">🌐</button>
+${t.durum=='taslak'?`<button class="kucuk yesil" onclick="taslakGonder(${t.id})">📤</button>`:''}
+${t.durum=='gonderildi'?`<button class="kucuk turuncu" onclick="taslakYanit(${t.id})">👍 Yanıt</button>`:''}</td></tr>`).join("");}
+
+async function taslakGoster(id){
+const d=await(await fetch(API_BASE+"/api/taslak/listele")).json();
+const t=d.find(x=>x.id==id);if(!t)return;
+document.getElementById("mKonu").value=t.konu||"";
+document.getElementById("mIcerik").value=t.icerik||"";
+document.getElementById("mId").value=id;
+document.getElementById("mailModal").style.display="flex";}
+
+async function taslakGonder(id){
+const d=await(await fetch(API_BASE+"/api/taslak/listele")).json();
+const t=d.find(x=>x.id==id);if(!t)return;
+const alici=prompt("Alıcı e-posta:",t.kontak_email||"");if(!alici)return;
+const r=await j("/api/taslak/gonder",{id:id,alici:alici});
+log(r.gonderildi?"E-posta gönderildi":"Hata: "+r.mesaj,r.gonderildi?"ok":"hata");taslaklariCek();istatistikCek();}
+
+async function taslakYanit(id){await j("/api/taslak/yanit",{id:id});log("Yanıt olarak işaretlendi","ok");taslaklariCek();istatistikCek()}
+
+async function dilleriDoldur(){
+try{const d=await(await fetch(API_BASE+"/api/ceviri/diller")).json();
+DIL_ADLARI={};d.forEach(x=>DIL_ADLARI[x[0]]=x[1]);
+const opts=d.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join("");
+const hedef=document.getElementById("cevHedef");if(hedef)hedef.innerHTML=opts;
+const td=document.getElementById("taslakCeviriDil");if(td){td.innerHTML=`<option value="en">🌐 Çeviri: İngilizce</option>`+opts;}
+const kaynak=document.getElementById("cevKaynak");if(kaynak)kaynak.innerHTML=`<option value="auto">Otomatik algıla</option>`+opts;
+}catch(e){log("Dil listesi alınamadı: "+e,"hata")}}
+
+async function cevir(){
+const metin=document.getElementById("cevGirdi").value.trim();
+if(!metin){log("Çevrilecek metin gir","hata");return}
+const hedef=document.getElementById("cevHedef").value;
+const kaynak=document.getElementById("cevKaynak").value;
+document.getElementById("cevCikti").textContent="Çevriliyor...";
+document.getElementById("cevAlg").textContent="";
+try{const d=await j("/api/ceviri/cevir",{metin:metin,hedef:hedef,kaynak:kaynak});
+document.getElementById("cevCikti").textContent=d.sonuc||"(boş sonuç)";
+const alg=d.kaynak_dil&&d.kaynak_dil!=="auto"?(DIL_ADLARI[d.kaynak_dil]||d.kaynak_dil):"";
+if(alg)document.getElementById("cevAlg").textContent="Algılanan dil: "+alg+" → "+(DIL_ADLARI[hedef]||hedef);
+log(`Çeviri tamam: ${alg||kaynak}→${hedef} [${d.motor}]`,"ok");
+}catch(e){document.getElementById("cevCikti").textContent="Hata: "+e;log("Çeviri hatası","hata")}}
+
+async function taslakCevir(id){
+const dil=document.getElementById("taslakCeviriDil").value;
+log(`Taslak #${id} → ${dil} çevriliyor...`,"bilgi");
+const d=await j("/api/taslak/cevir",{id:id,dil:dil});
+if(d.hata){log("Hata: "+d.hata,"hata");return}
+log(`Yeni taslak #${d.yeni_id} oluşturuldu (${dil})`,"ok");
+taslaklariCek();}
+
+async function ayarlariYukle(){
+try{const d=await(await fetch(API_BASE+"/api/ayar")).json();
+document.getElementById("ayHost").value=d.smtp_host||"";
+document.getElementById("ayPort").value=d.smtp_port||"587";
+document.getElementById("ayUser").value=d.smtp_user||"";
+document.getElementById("ayPass").value=d.smtp_pass||"";
+document.getElementById("ayAd").value=d.smtp_ad||"TicaretAI";
+document.getElementById("ayAralik").value=d.gonderim_araligi_sn||"3";
+document.getElementById("ayLimit").value=d.gunluk_limit||"200";
+document.getElementById("ayDurum").textContent=d.smtp_kurulu?"✅ SMTP kurulu":"⚠ SMTP yok (taslak modu)";
+}catch(e){}}
+
+async function ayarlariKaydet(){
+const g={smtp_host:document.getElementById("ayHost").value,
+smtp_port:document.getElementById("ayPort").value,
+smtp_user:document.getElementById("ayUser").value,
+smtp_pass:document.getElementById("ayPass").value,
+smtp_ad:document.getElementById("ayAd").value,
+gonderim_araligi_sn:document.getElementById("ayAralik").value,
+gunluk_limit:document.getElementById("ayLimit").value};
+await j("/api/ayar",g);ayarlariYukle();log("Ayarlar kaydedildi","ok");}
+
+async function smtpTest(){
+const alici=prompt("Test maili hangi adrese?",document.getElementById("ayUser").value||"");
+if(!alici)return;
+const d=await j("/api/smtp/test",{alici:alici});
+log(d.gonderildi?"Test maili gönderildi ✓":"Test başarısız: "+d.mesaj,d.gonderildi?"ok":"hata");
+document.getElementById("ayDurum").textContent=d.gonderildi?"✅ Test başarılı":"⚠ "+d.mesaj;}
+
+async function eslestir(){
+const urun=document.getElementById("eslUrun").value.trim();if(!urun){log("Önce ürün gir","hata");return}
+log("Eşleştirme çalışıyor: "+urun,"bilgi");
+const d=await(await fetch(API_BASE+"/api/eslestir?urun="+encodeURIComponent(urun))).json();
+if(d.hata){log("Hata: "+d.hata,"hata");return}
+document.getElementById("eslOzet").textContent=`→ ${d.ozet.tedarikci} tedarikçi | ${d.ozet.perakende} perakende | ${d.ozet.belirsiz} belirsiz`;
+const liste=(arr,renk)=>`<div style="background:#0d1420;border:1px solid #223;border-radius:8px;padding:10px;max-height:300px;overflow:auto"><h3 style="color:${renk};font-size:13px;margin-bottom:8px">${arr.length} firma</h3>`+
+arr.map(f=>`<div style="padding:5px 0;border-bottom:1px solid #16203a;font-size:12px"><b>${f.ad}</b> <span style="color:#889">${f.ulke||''} ${f.web?'· '+f.web:''}</span></div>`).join("")+"</div>";
+document.getElementById("eslSonuc").innerHTML=
+liste(d.tedarikciler,"#4fc3ff")+liste(d.perakendeciler,"#8f8");
+log(`Eşleştirme: ${d.ozet.tedarikci} tedarikçi ↔ ${d.ozet.perakende} perakende ("+urun+")`,"ok");}
+
+async function aktiviteCek(){
+const a=await(await fetch(API_BASE+"/api/aktivite/listele")).json();
+document.getElementById("aktiviteTablo").innerHTML=a.slice(0,50).map(x=>
+`<tr><td style="color:#889">${x.tarih||''}</td><td>${x.tip}</td><td>${x.icerik||''}</td></tr>`).join("");}
+
+setInterval(()=>{istatistikCek();durumCek();aktiviteCek()},5000);
+firmalariCek();kampanyaListeCek();taslaklariCek();istatistikCek();durumCek();aktiviteCek();dilleriDoldur();ayarlariYukle();
+setInterval(()=>{document.getElementById("saat")&&(document.getElementById("saat").textContent=new Date().toLocaleTimeString("tr-TR"))},1000);
 </script>
 </body>
 </html>

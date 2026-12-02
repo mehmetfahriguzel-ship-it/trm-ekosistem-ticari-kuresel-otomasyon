@@ -16,8 +16,16 @@ from typing import Dict, List, Optional
 import threading
 import time
 
+import sys
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
+
+
 class NirvanaTrendsAgent:
-    def __init__(self, db_path="./data/trm_ticari_analiz.db"):
+    def __init__(self, db_path="./data/sosyal_imece.db"):
         self.db_path = Path(db_path)
         self.running = False
         self.thread = None

@@ -35,7 +35,7 @@ app = Flask(__name__)
 # ============================================
 DATA_DIR = Path(__file__).parent / 'data'
 DATA_DIR.mkdir(parents=True, exist_ok=True)
-DB_PATH = DATA_DIR / 'trm_ticari_analiz.db'
+DB_PATH = DATA_DIR / 'sosyal_imece.db'
 
 # Veritabanı otomatik oluşturma
 import sqlite3
@@ -240,7 +240,7 @@ CORS(app, resources={
 }, supports_credentials=True)
 
 LOG_FILE = 'trm_orchestrator.log'
-PANEL_FILE = 'TRM_EKOSISTEM_TICARI_KURESEL_BESLİ_KONTROL_PANELI.html'
+PANEL_FILE = 'SOSYAL_IMECE_PROJESI_BESLI_KONTROL_PANELI.html'
 SYSTEM_START_TIME = datetime.now()
 
 # ============================================
@@ -1052,7 +1052,7 @@ def register_agent():
                 "id": agent_id,
                 "name": agent_name,
                 "role": data.get("role", "Standard Agent"),
-                "web": data.get("web", "trendurunlermarket.com"),
+                "web": data.get("web", "imece.com"),
                 "status": data.get("status", "active"),
                 "last_heartbeat": datetime.now().isoformat()
             }
@@ -1281,6 +1281,104 @@ def get_system_metrics():
         return jsonify({'success': False, 'error': str(e)}), 500
 
 # ============================================
+# ============================================
+# SOSYAL IMECE KATILIMCI DESTEK AJANI
+# imece_destek_ajani.py tamamen yereldir: ağa çıkmaz, dış model/API çağırmaz,
+# sır dosyalarını (.env, kasa, service-account) okumaz. Biletlere ham telefon /
+# e-posta YAZILMAZ, yalnızca maskelenmiş hali saklanır.
+# ============================================
+try:
+    import imece_destek_ajani as IMECE_DESTEK
+    IMECE_DESTEK_ACTIVE = True
+    print("[OK] Sosyal İmece katılımcı destek ajanı bağlandı")
+except Exception as e:
+    IMECE_DESTEK = None
+    IMECE_DESTEK_ACTIVE = False
+    print(f"[INFO] Sosyal İmece destek ajanı yükleme durumu: {e}")
+
+
+def imece_stats_yayinla():
+    """Sayaçları hem HTTP hem Socket.IO tarafı için üretir; istemci yoksa sessizce geçer."""
+    metrics = IMECE_DESTEK.sayaclar()
+    try:
+        socketio.emit("imece_support_stats", {"success": True, "metrics": metrics})
+    except Exception as emit_hata:
+        print(f"[INFO] imece_support_stats yayını yapılamadı: {emit_hata}")
+    return metrics
+
+
+@app.route('/api/imece/support-stats', methods=['GET'])
+def imece_support_stats():
+    """Panel kartları: Gelen İmece Talepleri / Çözülen Destek Biletleri / Aktif İletişim Ajanları."""
+    if not IMECE_DESTEK_ACTIVE:
+        return jsonify({'success': False, 'error': 'destek ajanı yüklü değil'}), 503
+    try:
+        metrics = imece_stats_yayinla()
+        return jsonify({
+            'success': True,
+            'hizmet': 'sosyal_imece_destek',
+            'kaynak': 'yerel_sqlite',
+            'gelen_imece_talepleri': metrics['gelen_imece_talepleri'],
+            'cozulen_destek_biletleri': metrics['cozulen_destek_biletleri'],
+            'aktif_iletisim_ajanlari': metrics['aktif_iletisim_ajanlari'],
+            'metrics': metrics,
+        })
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+
+@app.route('/api/imece/support/ticket', methods=['POST'])
+def imece_support_ticket():
+    """Gelen mesajı sınıflandırır, yerel veriden hak edişi okur, draft_reply üretir."""
+    if not IMECE_DESTEK_ACTIVE:
+        return jsonify({'success': False, 'error': 'destek ajanı yüklü değil'}), 503
+    veri = request.get_json(silent=True) or {}
+    metin = str(veri.get('message') or veri.get('metin') or '').strip()
+    if not metin:
+        return jsonify({'success': False, 'error': 'message alanı zorunlu'}), 400
+    metin = metin[:2000]
+    try:
+        sonuc = IMECE_DESTEK.bilet_ac(
+            metin,
+            telefon=veri.get('phone') or veri.get('telefon'),
+            eposta=veri.get('email') or veri.get('eposta'),
+            ad=veri.get('name') or veri.get('ad'))
+        imece_stats_yayinla()
+        return jsonify({'success': True, 'durum': 'kaydedildi',
+                        'ticket': sonuc, 'draft_reply': sonuc['draft_reply']})
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+
+@app.route('/api/imece/support/ticket/resolve', methods=['POST'])
+def imece_support_resolve():
+    if not IMECE_DESTEK_ACTIVE:
+        return jsonify({'success': False, 'error': 'destek ajanı yüklü değil'}), 503
+    veri = request.get_json(silent=True) or {}
+    bilet_no = str(veri.get('bilet_no') or '').strip()
+    if not bilet_no:
+        return jsonify({'success': False, 'error': 'bilet_no zorunlu'}), 400
+    try:
+        sonuc = IMECE_DESTEK.bilet_coz(bilet_no, veri.get('not'))
+        imece_stats_yayinla()
+        return jsonify({'success': sonuc['durum'] == 'COZULDU', 'bilet': sonuc})
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+
+@app.route('/api/imece/support/tickets', methods=['GET'])
+def imece_support_tickets():
+    if not IMECE_DESTEK_ACTIVE:
+        return jsonify({'success': False, 'error': 'destek ajanı yüklü değil'}), 503
+    limit = request.args.get('limit', 20, type=int)
+    durum = request.args.get('durum', type=str)
+    try:
+        biletler = IMECE_DESTEK.bilet_liste(limit, durum)
+        return jsonify({'success': True, 'adet': len(biletler), 'biletler': biletler})
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+# ============================================
 # ANA ÇALIŞTIRMA
 # ============================================
 
@@ -1358,7 +1456,7 @@ try:
     def api_rehber_greet():
         return jsonify({
             "success": True,
-            "persona": "Şefkatli Rehber (40-50 Yaş Anaç / Bilge Refah Rehberi)",
+            "persona": "Şefkatli Rehber (40-50 Yaş Anaç / Bilge İmece Rehberi)",
             "welcome_message": ANAC_SELAMLAMA_SABLONLARI[0]
         })
 
@@ -1387,7 +1485,7 @@ try:
     def api_rehber_greet():
         return jsonify({
             "success": True,
-            "persona": "Şefkatli Rehber (40-50 Yaş Anaç / Bilge Refah Rehberi)",
+            "persona": "Şefkatli Rehber (40-50 Yaş Anaç / Bilge İmece Rehberi)",
             "welcome_message": ANAC_SELAMLAMA_SABLONLARI[0]
         })
 

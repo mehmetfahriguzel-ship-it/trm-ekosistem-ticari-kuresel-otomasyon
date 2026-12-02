@@ -1,37 +1,33 @@
-[
-  {
-    "kisi_turu": "İhtiyaç Sahibi",
-    "ad_soyad": "Mehmet Korkmaz",
-    "tc_kimlik": "12345678901",
-    "burs_miktari": 1000.0,
-    "tarih": "2026-10-16"
-  },
-  {
-    "kisi_turu": "İhtiyaç Sahibi",
-    "ad_soyad": "Zeynep Çelik",
-    "tc_kimlik": "23456789012",
-    "burs_miktari": 1000.0,
-    "tarih": "2026-10-16"
-  },
-  {
-    "kisi_turu": "İhtiyaç Sahibi",
-    "ad_soyad": "Ali Yıldız",
-    "tc_kimlik": "34567890123",
-    "burs_miktari": 1000.0,
-    "tarih": "2026-10-16"
-  },
-  {
-    "kisi_turu": "Sosyal Medya Ortağı",
-    "kanal_adi": "TRM Trend TV",
-    "takipci_sayisi": 50000,
-    "destek_miktari": 1500.0,
-    "tarih": "2026-10-16"
-  },
-  {
-    "kisi_turu": "Sosyal Medya Ortağı",
-    "kanal_adi": "Fahri Hoca Akademi",
-    "takipci_sayisi": 35000,
-    "destek_miktari": 1500.0,
-    "tarih": "2026-10-16"
-  }
-]
+{
+    "rapor_tarihi": "2026-11-24 22:32:34",
+    "denetleyen_kurum": "UTEYKDER Derneği Denetim Komitesi",
+    "isleten_kurum": "İR-SA AŞ.",
+    "toplam_islem_sayisi": 3,
+    "son_islemler": [
+        {
+            "ad_soyad": "Fatma Yılmaz",
+            "il": "ankara",
+            "brut_tutar": 50000.0,
+            "katilimci_payi": 64800.0,
+            "irsa_isletme_payi": -14800.0,
+            "odeme_tarihi": "2026-11-24 22:32:34"
+        },
+        {
+            "ad_soyad": "Ayşe Yılmaz",
+            "il": "sanliurfa",
+            "brut_tutar": 100000.0,
+            "katilimci_payi": 40000.0,
+            "irsa_isletme_payi": 60000.0,
+            "odeme_tarihi": "2026-11-24 17:32:33"
+        },
+        {
+            "ad_soyad": "Mehmet Fahri Güzel",
+            "il": "istanbul",
+            "brut_tutar": 100000.0,
+            "katilimci_payi": 40000.0,
+            "irsa_isletme_payi": 60000.0,
+            "odeme_tarihi": "2026-11-24 17:32:33"
+        }
+    ],
+    "durum": "DENETİME UYGUN VE ŞEFFAF"
+}

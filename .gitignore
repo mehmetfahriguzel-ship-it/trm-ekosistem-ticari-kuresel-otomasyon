@@ -32,12 +32,8 @@ tanitim_ses.mp3
 # Secrets
 .streamlit/secrets.toml
 secrets.env
-global_config.json
 *.key
 *.pem
-
-# Geçmiş temizleme aletleri (yerel yedek betikleri, asla depoya girmesin)
-trm-gecmis-temizle/
 
 # Temporary files
 *.tmp
@@ -58,40 +54,16 @@ secrets.env
 *.pickle
 affiliate_scout_output/
 token.pickle
-
-# Harici / üretilmiş ağaçlar (ticari depo kapsamı dışı)
-gstack/
-streamlit_env/
-whatsapp_hata_kayitlari/
-node_modules/
-data_cluster/
-htmlcov/
-.pytest_cache/
-.mypy_cache/
-logs/
-
-# Canlı anahtarlar depoya girmesin
-.env/
-# 2026-10-22 gizli-anahtar temizligi: kimlik dosyalari asla izlenmez
-service_account.json
-**/service_account.json
-trm-drive-key.json
-**/trm-drive-key.json
-robot JSON dosyası.json
-**/robot JSON dosyası.json
-drive-flash-key.json
-**/drive-flash-key.json
-
-# uretilmis kullanim onbellegi (telefon kaydi tutuyor)
-PyWhatKit_DB.txt
-**/PyWhatKit_DB.txt
 # Guvenlik kapisi + iz temizlik ajaninin yerel calisma urunleri: karantina ve
 # iz manifestosu makinede kalir, depoya girmez.
 _imha_kuyrugu/
 _guvenlik_izleri/
-# WhatsApp Cloud API: opt-in defteri kisisel veri, gonderim kaydi ise davranis
-# izi tasir. Ikisi de depoya girmez; sablon defteri (veri icermeyen) izlenir.
-data/whatsapp_opt_in.json
-**/whatsapp_opt_in.json
-data/whatsapp_gonderim_kayitlari.jsonl
-**/whatsapp_gonderim_kayitlari.jsonl
+# Sosyal Imece OSINT koprusu: tarama ciktilari ve denetim kaydi (PII) depoya girmez.
+data/osint/
+Sosyal_Imece/data/osint/
+
+# Guvenli kasa
+99_Guvenli_Kasa/
+
+# Medya
+*.mp4

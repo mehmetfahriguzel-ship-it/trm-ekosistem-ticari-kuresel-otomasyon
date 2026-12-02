@@ -1,0 +1,265 @@
+================================================================
+TİCARETAI + TRM EKOSİSTEM — YAPILAN SON ÇALIŞMALAR
+ANLAŞILIR KULLANIM KILAVUZU
+Tarih: 02.12.2026
+================================================================
+
+Bu dosya, son oturumda yapılan TÜM işleri sade bir dille anlatır.
+Teknik bilmen gereken tek şey: her şeyi tek bir panelden yapacaksın.
+
+
+================================================================
+1. NE YAPILDI? (ÖZET)
+================================================================
+
+Önce iki ayrı sistem vardı:
+
+  a) TicaretAI  → B2B ticaret paneli (firma bulma, e-posta, sözleşme)
+  b) TRM Ekosistem → dev kontrol paneli (ajanlar, sosyal medya, JARVIS)
+
+Şimdi BİRLEŞTİRİLDİ:
+
+  • TicaretAI klasörü, TRM klasörünün İÇİNE taşındı:
+    C:\Users\Habitat\Desktop\trm-ekosistem-ticari-kuresel-otomasyon\TicaretAI
+
+  • TicaretAI'nin paneli, TRM'in büyük paneline 6. SEKMEE olarak
+    gömüldü. Yani artık TEK panel var:
+
+      TRM_EKOSISTEM_TICARI_KURESEL_BESLİ_KONTROL_PANELI.html
+
+  • Ayrı "Ticaret_AI_panel.html" dosyasını açmana gerek yok —
+    içeriği ana panelin içinde.
+
+  • "Tek tıkla tam otomasyon" eklendi: sen bir butona basıyorsun,
+    sistem gerisini yapıyor, sen sadece izliyorsun.
+
+
+================================================================
+2. SİSTEMİ NASIL BAŞLATIRSIN?
+================================================================
+
+TEK YOL — şu dosyaya çift tıkla:
+
+  trm-ekosistem-ticari-kuresel-otomasyon\PANEL_BASLAT.bat
+
+Bu dosya 3 sunucuyu birden açar:
+
+  PORT  NE İŞE YARIYOR
+  -----  ------------------------------------------------
+  5000   Ana panel (tarayıcıda aç: http://127.0.0.1:5000)
+  5001   JARVIS yapay zeka backend'i (panelin JARVIS sekmesi)
+  5002   TicaretAI backend'i (panelin TicaretAI sekmesi)
+
+Panel açılınca ÜSTTE 6 SEKME görürsün:
+
+  1 Ultimate Komuta   2 Ana Gösterge   3 Gelişmiş AI
+  4 Komuta Merkezi    5 JARVIS         6 🌐 TicaretAI  ← YENİ
+
+Ticaret işlerin için hep "6. sekme"yi kullanacaksın.
+
+NOT: Bilgisayarı kapatıp açarsan yine PANEL_BASLAT.bat çalıştır.
+
+
+================================================================
+3. "TEK TIKLA TAM OTOMASYON" NASIL ÇALIŞIR?
+================================================================
+
+6. sekmede en üstte YEŞİL bir kutu var:
+"🚀 TEK TIKLA TAM OTOMASYON"
+
+Yapman gerekenler:
+
+  1) ÜRÜN yaz   → ne satacağın/aradığın (örn: "pamuklu kumaş")
+  2) ÜLKE yaz   → hedef pazar (boş bırakırsan tüm dünya)
+  3) SEKTÖR    → opsiyonel (örn: tekstil)
+  4) LİMİT     → her aramada kaç firma (varsayılan 8)
+  5) KOMİSYON  → yüzde kaç komisyon vereceksin/alacaksın (örn: 10)
+  6) Taraf seç → 🏭 Tedarikçi/Üretici ve/veya 🏪 Perakende/Satıcı
+  7) "✉ Gerçekten gönder" → SADECE SMTP ayarlıysa işaretle
+  8) ⚡ BAŞLAT butonuna bas
+
+Sistem sonra OTOMATİK olarak şu 5 aşamayı sırayla yapar:
+
+  AŞAMA 1 — KEŞİF
+    İnternette (DuckDuckGo) ürününü üreten/toptan satan firmaları
+    VE perakende satan mağazaları arar, Türkiye + yurt dışından
+    bulduklarını veritabanına ekler.
+
+  AŞAMA 2 — SKORLAMA
+    Her firmayı 0-100 puanlar: sektör uyumu, ürün eşleşmesi,
+    ülke, iletişim bilgisi var mı... Yüksek puan = sıcak lead.
+
+  AŞAMA 3 — ULAŞIM
+    Her uygun firmaya KENDİ DİLİNDE e-posta taslağı üretir
+    (Alman firmaya Almanca, İtalyana İtalyanca...).
+    SMTP kuruluysa gerçekten gönderir; değilse "taslak" olarak
+    birikir, sen panelden kopyalayıp gönderirsin.
+
+  AŞAMA 4 — SÖZLEŞME
+    Eşleşen her firma için "Ürün Komisyon Sözleşmesi" taslağı
+    üretir — TR/EN/DE, firmanın diline göre. Komisyon %,
+    taraflar, süre, fesih maddeleri otomatik yazılır.
+
+  AŞAMA 5 — TAKİP
+    Gönderilen maillere 3 gün sonra otomatik "takip" taslağı
+    planlar. (Çoğu satış maili 2.-3. mailde cevaplanır.)
+
+Sırasıyla akan aşama göstergesini panelde canlı görürsün;
+log kutusunda her adım yazar. Bitince "TAMAMLANDI" yazar.
+
+⏹ Durdur butonu: istediğin an durdurabilirsin, kaybolan veri olmaz.
+
+
+================================================================
+4. SENİN İŞİN NE? (İzleme ve Onay)
+================================================================
+
+Sistem "taslak" üretir — SON KARAR SENİN:
+
+  • E-postalar: taslak listesinden 👁 bak → beğenirsen 📤 gönder
+  • Sözleşmeler: 📄 Sözleşmeler tablosunda her satırda durum
+    menüsü var: taslak → gönderildi → onaylandı → aktif →
+    tamamlandı. Doğru durumu seç, huni otomatik ilerler.
+  • Yanıt gelen olursa taslakta "👍 Yanıt" işaretle.
+
+Yani senin rolün: "şu firmayı ara", "şu sözleşmeyi onayla",
+"şu maili gönder" demek. Bulma, yazma, takip planlama onda.
+
+
+================================================================
+5. SÖZLEŞME SİSTEMİ DETAYI
+================================================================
+
+📄 Komisyon Sözleşmeleri paneli:
+  • Her sözleşme firmanın dilinde üretilir
+    (Almanya→Almanca, İtalya→İtalyanca, Türkiye→Türkçe, diğer→İngilizce)
+  • İçinde: taraflar, ürün, komisyon %, süre (1 yıl), fesih (30 gün),
+    yetkili mahkeme maddeleri
+  • 👁 = içeriği panelde gör
+  • ⬇ = .txt dosyası olarak indir (yazdır/imzalat için)
+  • Durum değiştirince firmanın "huni" aşaması da güncellenir
+
+⚠ ÖNEMLİ: Bunlar TASLAK hukuki metinlerdir. Gerçek imzadan önce
+  mutlaka bir avukata/uzmana göster. Panel metni indirip düzenletebilirsin.
+
+
+================================================================
+6. PİPELİNE (HUNİ) TAKİBİ
+================================================================
+
+Her firmanın nerede olduğunu renkli çiplerle görürsün:
+
+  bekliyor → kesif → ulasilan → gorusme → sozlesme → satis → komisyon
+
+Anlamı:
+  kesif     = sistem firmayı buldu
+  ulasilan  = ona e-posta/taslak gönderildi
+  gorusme   = firma yanıtladı, konuşma başladı
+  sozlesme  = sözleşme taslağı hazır/iletildi
+  satis     = sözleşme aktif, satış başladı
+  komisyon  = satış gerçekleşti, komisyon tahakkuk etti
+
+Bu huni sana "nerede tıkanma var" sorusunun cevabını verir:
+örn. çok "ulasilan" var ama "gorusme" yoksa mailler cevaplanmıyor
+demektir → konu satırı/ilgi çekiciliği zayıf.
+
+
+================================================================
+7. SMTP (GERÇEK E-POSTA GÖNDERİMİ)
+================================================================
+
+Panelde "⚙ Ayarlar" bölümü var:
+  • Gmail kullanacaksan: myaccount.google.com → Güvenlik →
+    2 Adımlı Doğrulama → Uygulama şifresi üret → oraya gir
+  • Sonra "📧 Test Maili Gönder" ile dene
+  • "gönderim aralığı" ve "günlük limit" ayarlı — spam'e takılmamak için
+
+SMTP yoksa sistem yine çalışır: her şey taslak birikir,
+sen kopyala-yapıştır gönderirsin. Hiçbir veri kaybolmaz.
+
+
+================================================================
+8. ÇEVİRİ + MİKROFON (BONUS)
+================================================================
+
+6. sekmede ayrıca:
+  • 🌐 Çeviri: 162 dil, otomatik dil algılama, Türkçe dil adı gösterimi
+  • 🎤 Konuş: mikrofonla konuş → yazıya dök → çevir (Chrome/Edge)
+  • Yabancı müşteriden gelen maili yapıştır → Türkçe'ye çevir →
+    cevabı yaz → hedef dile çevir → gönder
+
+
+================================================================
+9. SIK SORULANLAR
+================================================================
+
+S: Panelde "Sunucu hatası" yazıyor?
+C: PANEL_BASLAT.bat çalışmıyor demektir. Çalıştır, 10 sn bekle.
+
+S: TicaretAI sekmesi boş/beyaz?
+C: 5002 portu kapalı — PANEL_BASLAT.bat'ın TicaretAI penceresi
+   açık mı bak. Siyah konsol penceresini KAPATMA.
+
+S: Otomasyon "zaten çalışan var" diyor?
+C: Aynı anda tek otomasyon çalışır. Öncekini ⏹ ile durdur.
+
+S: Firma bulamadı?
+C: İnternet bağlantısı gerekli (DuckDuckGo araması yapar).
+   Ayrıca "Web'den Firma Ara" ile elle de firma ekleyebilirsin.
+
+S: Sözleşme yanlış dilde?
+C: Firmanın "ülke" alanı boşsa İngilizce varsayar. Firma
+   kartından ülkeyi düzelt, sözleşmeyi silip yeniden üret.
+
+
+================================================================
+10. DOSYA HARİTASI (NERDE NE VAR)
+================================================================
+
+trm-ekosistem-ticari-kuresel-otomasyon\
+├── TRM_EKOSISTEM_TICARI_KURESEL_BESLİ_KONTROL_PANELI.html  ← TEK PANEL
+├── PANEL_BASLAT.bat                    ← BUNU ÇALIŞTIR
+├── TicaretAI\
+│   ├── app.py                (backend, port 5002)
+│   ├── tam_otomasyon.py      (tek tık pipeline)
+│   ├── sozlesme_motoru.py    (sözleşme üretici)
+│   ├── veritabani.py         (veritabanı: firmalar/taslaklar/sözleşmeler)
+│   ├── skor_motoru.py        (0-100 puanlama)
+│   ├── email_motoru.py       (13 dilli e-posta şablonları)
+│   ├── kaynak_toplayici.py   (web'den firma bulma)
+│   ├── cevirici.py           (162 dil çeviri)
+│   ├── musteri_avcisi.py     (kampanya motoru)
+│   └── data\ticaret.db       (tüm veriler burada)
+└── jarvis_panel_v7.1.py      (JARVIS, port 5001)
+
+
+================================================================
+11. DÜRÜST SINIRLAMALAR
+================================================================
+
+• Sistem firma BULUR ama "doğrulanmış insan" bulmaz —
+  e-postalar tahmini olabilir, bazıları geri dönebilir (bounce).
+  Bu normaldir.
+
+• Sözleşme taslakları profesyonel hukuki belge DEĞİLDİR —
+  imzadan önce uzmana göster.
+
+• Gerçek satış/komisyon takibi senin onayınla ilerler —
+  sistem "satis/komisyon" aşamasını kendisi işaretlemez,
+  sözleşme durumunu sen güncellersin.
+
+• "Tam otomatik" = bulma + yazma + planlama otomatik;
+  son gönderim onayı ve sözleşme imzası insanda kalır.
+  (Bu senin "ben izleyeyim" istediğin tasarımla birebir uyumlu.)
+
+================================================================
+SON SÖZ
+================================================================
+Günlük kullanımın 3 adım:
+
+  1) PANEL_BASLAT.bat → http://127.0.0.1:5000 aç
+  2) 6. sekme → ürün/ülke gir → ⚡ BAŞLAT
+  3) Log'u izle, sözleşmeleri onayla, mailleri gönder
+
+Gerisi sistemde.
+================================================================

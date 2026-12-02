@@ -1,0 +1,396 @@
+================================================================
+  TICARETAI - KULLANIM KILAVUZU (GUNCEL - TAM SURUM v2)
+  AI Destekli Cift Tarafli Ticaret Asistanı
+  (Uretici/Toptanci <-> Perakende/Musteri Eslesme Sistemi)
+  + SMTP Sihirbazi + 162 Dil Ceviri + Sesli Yazma
+================================================================
+
+KLASOR : C:\Users\Habitat\Desktop\TicaretAI
+SUNUCU : http://localhost:5000
+VERI   : data\ticaret.db (SQLite) | data\ayarlar.json (ayarlar)
+
+================================================================
+ICERIK
+================================================================
+ 1) Sistemin mantigi (2 grup modeli)
+ 2) Baslatma
+ 3) Panel bolumleri (hepsi, guncel)
+ 4) Adim adim kullanim senaryolari
+ 5) Skor sistemi
+ 6) E-posta, ceviri (162 dil), sesli yazma
+ 7) Web'den firma toplama
+ 8) SMTP ayar sihirbazi + gonderim limitleri
+ 9) Dosya yapisi
+10) API referansi (tam liste)
+11) Sik karsilasilan durumlar
+12) Sinirlar ve notlar
+
+================================================================
+1) SISTEMIN MANTIGI - IKI GRUP MODELI
+================================================================
+Sistem iki tarafi yonetir:
+
+  GRUP 1 - TEDARIKCI (rol="tedarikci"):
+    Urun ureticisi, toptanci, ihracatci, distributor, fabrika.
+    Sen onlardan URUN ALACAKSIN (tedarik ariyorsun).
+
+  GRUP 2 - PERAKENDE (rol="perakende"):
+    Urunu nihai tuketiciye satan magaza, online shop,
+    e-ticaret sitesi, bayi, satis noktasi.
+    Sen ona URUN SATACAKSIN (musteri ariyorsun).
+
+Her firmanin "rol" alani vardir. Kampanyaya "yon" secilir:
+  - perakende  -> urun SATMAK icin musteri arama
+                 (e-postalar klasik satis teklifi sablonu)
+  - tedarikci  -> urun TEDARIK etmek icin uretici arama
+                 (e-postalar "tedarik talebi" sablonu:
+                 fiyat listesi + katalog ister)
+  - her_iki    -> iki tarafi da kapsar
+
+================================================================
+2) BASLATMA
+================================================================
+- baslat.bat'a cift tikla -> siyah konsol acilir
+- Tarayicida http://localhost:5000 (veya dosyaya cift tikla)
+- KONSOL PENCERESINI KAPATMA - kapatirsan sunucu durur.
+- Yeniden baslatmada baslat.bat'i tekrar calistir.
+
+================================================================
+3) PANEL BOLUMLERI (üstten alta - GUNCEL)
+================================================================
+[HEADER]  Sistem adi + saat + avci durum gostergesi.
+
+[ISTATISTIK KARTLARI]  Firma / Kontak / Kampanya / Taslak /
+  Gonderilen / Yanit / Skor>=70 / Ulke sayisi. 5 sn'de bir yenilenir.
+
+[KAMPANYA OLUSTUR]
+  - Kampanya adi      : serbest
+  - Urun              : ne sattigin/aradigin (virgulle coklu)
+  - Hedef ulke        : bos = tum dunya
+  - Hedef sektor      : bos = filtresiz
+  - Skor esigi        : varsayilan 50 (30-40 genis, 60+ dar)
+  - Hedef tip (yon)   : Perakende/Musteri | Tedarikci/Uretici |
+                        Her iki taraf
+  - Gonderen firma adi: mail imzasina yazilir
+  - "+ Kampanya" -> listede belirir -> "Calistir"
+      (sorarsa: OK=mail GONDER, Cancel=sadece taslak birak)
+  - Kampanya kartinda: ▶ Calistir | ⏹ Durdur | 🔁 Takip
+
+[FIRMALAR]
+  - Ara kutusu        : ad/urun/sektor icinde anlik arama
+  - Rol filtresi      : Tedarikci / Perakende / Genel
+  - Ulke filtresi     : dinamik dolan ulke listesi
+  - Durum filtresi    : yeni / ilgi / kayip / musteri
+  - "Ornek Veri Yukle": 13 demo firma (rol etiketli, dedupe'li)
+  - "Web'den Firma Ara": arama ile firma toplar (bolum 7)
+  - "+ Firma Ekle"    : yanindaki rol secici ile rol belirle
+  - "CSV/JSON Ice Aktar": kendi lead listen
+      kolonlar: ad, ulke, sehir, sektor, urunler, web, telefon, rol
+      (ayni web sitesi tekrar eklenmez - dedupe)
+  - "CSV Disari Aktar": tum firmalari indirir
+  - Satir rozetleri   : mavi=tedarikci, yesil=perakende
+  - Satir butonlari   : ✉ mail onizle | 👤 e-posta tahmini
+                        | 🗑 sil
+
+[E-POSTA TASLAKLARI]
+  - Filtre            : Tumu / Taslak / Gonderildi / Yanit
+  - Dil secici        : 162 dil - secilen dil butun satirlardaki
+                        🌐 butonlarinin hedefi olur
+  - Satir butonlari   : 👁 onizle | 🌐 cevir (yeni taslak olusturur)
+                        | 📤 gonder | 👍 yanit isaretle
+  - "Takip Planla"    : gonderilmis maillere takip taslagi uretir
+
+[CEVIRI (130+ Dil)]  Bagimsiz ceviri kutusu:
+  - Kaynak dil        : 162 dilli liste veya "Otomatik algila"
+  - Hedef dil         : 162 dilli dropdown
+  - "Cevir"           : metni cevirir
+  - "Konus" (mikrofon): sesli konusma -> yazar + otomatik cevirir
+  - Algilama satiri   : "Algilanan dil: Almanca -> Turkce"
+
+[ESLESTIRME]
+  Urun gir -> "Eslestir":
+  - Sol sutun : urunle ilgili TEDARIKCILER
+  - Sag sutun : urunle ilgili PERAKENDECI/Musteriler
+  - Ustte ozet : kac tedarikci / kac perakende / kac belirsiz
+
+[AYARLAR - SMTP + GONDERIM LIMITI]  (YENI)
+  - SMTP sunucu / port / kullanici / sifre / gonderen adi
+  - "sn ara"        : mailler arasi bekleme suresi (vars. 3 sn)
+                      -> SMTP'nin spam'e dusmesini onler
+  - "gunluk limit"  : gunluk max gonderim (vars. 200)
+                      -> limit dolunca kampanya durur
+  - "Kaydet"        : data\ayarlar.json'a yazar (kalici)
+  - "Test Maili Gonder": ayarlarin calistigini dogrular
+  - Durum gostergesi: "SMTP kurulu" / "SMTP yok (taslak modu)"
+  - Oncelik sirasi : panel ayarlari > .env dosyasi > varsayilan
+  - Sifre "•••" gorunur; degistirmek icin yeniden yaz
+
+[AKTIVITE AKISI]  CRM kaydi: tarih + tip + icerik.
+  Gonderim, takip, ceviri, yanit hepsi burada.
+
+[CANLI LOG]  Kampanya/arama islemlerinin akisi.
+  Kirmizi=HATA, yesil=basari, mavi=bilgi.
+
+================================================================
+4) ADIM ADIM SENARYOLAR
+================================================================
+
+SCENARYO A - Urun SATMAK (musteri bul):
+  1) Web'den Firma Ara -> urun + ulke + rol="perakende"
+  2) Kampanya olustur -> urun + hedef ulke + yon="perakende"
+  3) Calistir (Cancel = sadece taslak) -> her firmaya kendi
+     dilinde satis teklifi taslagi
+  4) Taslaklari kontrol et -> gerekirse 🌐 ile baska dile cevir
+  5) Ayarlar'dan SMTP kur -> "Test Maili" ile dogrula
+  6) 📤 gonder veya toplu kampanya calistir
+  7) Cevap gelirse 👍 Yanıt isaretle -> durum "ilgi"
+  8) "Takip Planla" -> 3. gun takip mailleri hazir
+
+SCENARYO B - Urun TEDARIK etmek (uretici bul):
+  Ayni akis, sadece:
+  - Web aramada rol="tedarikci"
+  - Kampanya yon="tedarikci"
+  -> e-postalar "Tedarik talebi" sablonuyla gider
+
+SCENARYO C - Iki tarafi eslestirmek:
+  1) Tedarikci taraftan firma topla (rol=tedarikci)
+  2) Perakende taraftan firma topla (rol=perakende)
+  3) "Eslestir"e urunu gir -> iki grup yan yana
+  4) Iki ayri kampanya: tedarikcilere alis teklifi,
+     perakendecilere satis teklifi
+
+SCENARYO D - Yabanci mail cevirisi:
+  1) Cevrimbolumu -> metni yapistir veya 🎤 Konus ile soyle
+  2) Kaynak: "Otomatik algila" -> dil kendisi bulunur
+  3) Hedef: Turkce -> "Cevir"
+  4) Panelde algilanan dil Turkce adiyla + ceviri gorunur
+  5) Yanit icin hedef dili secip tekrar cevir
+
+================================================================
+5) SKOR SISTEMI (0-100)
+================================================================
+  Taban                    : 20
+  Sektor uyumu             : max 35  (sektor sozlugu TR/EN)
+  Urun uyumu               : max 30  (urun adi firma verisinde)
+  Hedef ulke               : max 20  (esitse +20, sadece +8)
+  Veri kalitesi            : max 15  (web/telefon/sehir/urunler)
+  Rol uyumu                : max 10  (firma rolu = kampanya yonu)
+  ---------------------------------------------------------
+  >=70 yuksek potansiyel | 50-70 orta | <50 zayif
+
+================================================================
+6) E-POSTA, CEVIRI (162 DIL), SESLI YAZMA
+================================================================
+E-POSTA SABLONLARI:
+  - 13 dilde satis teklifi (SABLONLAR)
+  - 13 dilde tedarik talebi (TEDARIK_SABLONLAR, yon=tedarikci)
+  - Her dilde takip (follow-up) cumleleri
+
+CEVIRI MOTORU (cevirici.py):
+  - 162 dil (DILLER): dunya dilleri + az konusulanlar
+    (Sanskritce, Dogri, Santali, Tamazight, Volofca, Tetumca...)
+  - Birincil: Google Translate ucretsiz endpoint
+  - Yedek   : MyMemory API
+  - 4000 karakterlik parcalara boler (uzun metin kaybi yok)
+  - Otomatik kaynak dil algilama
+
+SESLI YAZMA:
+  - Tarayicinin Web Speech API'si (sunucu gerektirmez)
+  - Chrome/Edge'de calisir; Firefox'ta calismaz
+  - Kaynak dil seciliyse o dilde dinler; "Otomatik algila" ise
+    tarayici varsayilanini kullanir
+  - Ilk kullanimda mikrofon izni sorulur
+
+================================================================
+7) WEB'DEN FIRMA TOPLAMA (kaynak_toplayici.py)
+================================================================
+Panelde "Web'den Firma Ara":
+  1) Urun/hizmet (orn: pamuklu kumas)
+  2) Hedef ulke (bos = tum dunya)
+  3) Sektor (bos = otomatik)
+  4) Kac firma (5-25)
+  5) Rol: tedarikci / perakende / genel
+     -> role gore sorgular degisir:
+        tedarikci : manufacturer / wholesale / uretici / fabrika
+        perakende : retail store / online shop / magaza
+
+Sistem DuckDuckGo HTML aramasi yapar (anahtarsiz):
+  - Elenenler: europages, kompass, alibaba, zoominfo,
+    crunchbase, "Top 100 Companies" gibi dizin sayfalari
+  - Gercek firma domain'leri "web_arama" kaynagi + secilen
+    rol ile eklenir
+  - Ayni web tekrar eklenmez
+
+API: POST /api/kaynak/ara
+  {sorgu:"..."} veya {urun:"...", ulke:"...", rol:"...",
+   sektor:"...", otomatik:true, limit:10}
+
+================================================================
+8) SMTP AYAR SIHIRBAZI + GONDERIM LIMITLERI
+================================================================
+PANELDEN KURULUM (onerilen):
+  Ayarlar bolumunde:
+    smtp_host = smtp.gmail.com   (veya saglayicin sunucusu)
+    smtp_port = 587              (TLS) veya 465 (SSL)
+    smtp_user = senin@mail.com
+    smtp_pass = UYGULAMA SIFRESI
+    smtp_ad   = TicaretAI
+  -> "Kaydet" -> "Test Maili Gonder" -> dogrula
+
+GMAIL ICIN:
+  1) myaccount.google.com -> Guvenlik
+  2) 2 Adimli Dogrulama acik olmali
+  3) "Uygulama sifreleri" -> yeni uygulama sifresi uret
+  4) O sifreyi smtp_pass'e yaz (normal sifre calismaz)
+
+DIGER SAGLAYICILAR:
+  Outlook: smtp.office365.com:587
+  Yandex : smtp.yandex.com:587
+  Ozel   : hosting firmanin SMTP bilgileri
+
+GONDERIM LIMITLERI (spam korumasi):
+  - gonderim_araligi_sn : mailler arasi bekleme (vars. 3 sn)
+    -> 3 sn x 200 mail = ~10 dk'da 200 mail, guvenli hiz
+  - gunluk_limit        : gunluk max gonderim (vars. 200)
+    -> dolunca kampanya "limit" durumunda durur, ertesi gun
+       devam edebilirsin (taslaklar kalir)
+  - Bu degerler data\ayarlar.json'da saklanir, kalicidir.
+
+.env ALTERNATIFI (panel kullanmadan):
+  Proje klasorunde .env dosyasi olustur:
+    SMTP_HOST=smtp.gmail.com
+    SMTP_PORT=587
+    SMTP_USER=senin@mail.com
+    SMTP_PASS=uygulama_sifresi
+    SMTP_AD=TicaretAI
+    GONDERIM_ARALIGI_SN=3
+    GUNLUK_LIMIT=200
+  Oncelik: panel ayarlari > .env > varsayilan.
+
+================================================================
+9) DOSYA YAPISI
+================================================================
+  TicaretAI\
+    app.py                 - Flask sunucu + tum API'ler (:5000)
+    Ticaret_AI_panel.html  - panel arayuzu (tek dosya)
+    veritabani.py          - SQLite sema + sorgular + goc
+    skor_motoru.py         - skor + rol tahmini + dil + e-posta
+    email_motoru.py        - 13 dil satis + 13 dil tedarik sablonu
+    musteri_avcisi.py      - kampanya kuyrugu + takip + limit
+    kaynak_toplayici.py    - DDG web arama + rol bazli sorgular
+    cevirici.py            - 162 dil ceviri + dil algilama
+    ayarlar.py             - SMTP + limit ayarlari (json/.env)
+    baslat.bat             - tek tikla baslatici
+    requirements.txt       - flask, flask-cors, requests
+    README.txt             - kisa aciklama
+    data\ticaret.db         - veritabani (otomatik olusur)
+    data\ayarlar.json      - panelden kaydedilen ayarlar
+    sablonlar\             - (rezerv)
+    sunucu.log             - sunucu ciktisi
+
+================================================================
+10) API REFERANSI (tam liste)
+================================================================
+SISTEM
+  GET  /                          -> panel sayfasi
+  GET  /api/durum                 -> saat + avci durumu + log
+  GET  /api/istatistik            -> sayaclar
+
+AYARLAR
+  GET  /api/ayar                  -> tum ayarlar (sifre maskeli)
+  POST /api/ayar                  -> ayar kaydet (sifre "***"=koru)
+  POST /api/smtp/test             {alici} -> test maili gonder
+
+FIRMALAR
+  POST /api/firma/ekle            {ad,ulke,sehir,sektor,urunler,
+                                  web,telefon,kaynak,notlar,rol}
+  GET  /api/firma/listele?ara=&ulke=&sektor=&durum=&rol=&limit=
+  POST /api/firma/sil             {id}
+  POST /api/firma/skorla          {id,kampanya_id}
+  POST /api/firma/toplu_ekle      JSON liste veya CSV dosya
+                                  (kolonlar: ad,ulke,sehir,sektor,
+                                   urunler,web,telefon,rol)
+  POST /api/firma/durum           {id,durum:yeni/ilgi/kayip/musteri}
+  GET  /api/firma/disa_aktar      -> CSV indir
+  POST /api/ornek_veri            -> 13 demo firma (dedupe'li)
+
+KAMPANYALAR
+  POST /api/kampanya/olustur      {ad,urun,hedef_ulke,hedef_sektor,
+                                  hedef_skor,yon,gonderen}
+  GET  /api/kampanya/listele
+  POST /api/kampanya/calistir     {id,gonder,gonderen}
+  POST /api/kampanya/durdur
+  POST /api/kampanya/takip        {id?} -> takip taslaklari uretir
+
+KONTAKLAR
+  POST /api/kontak/ekle           {firma_id,ad,unvan,email,telefon}
+  GET  /api/kontak/listele?firma_id=
+  POST /api/kontak/tahmin         {firma_id} -> e-posta adaylari
+
+TASLAKLAR / E-POSTA
+  POST /api/taslak/uret           {firma_id,kampanya_id,gonderen,
+                                  dil?,asama?} -> onizleme
+  GET  /api/taslak/listele?durum=
+  POST /api/taslak/gonder         {id,alici?}
+  POST /api/taslak/yanit          {id}
+  POST /api/taslak/cevir          {id,dil} -> yeni taslak olusturur
+
+CEVIRI
+  GET  /api/ceviri/diller         -> 162 dil listesi [[kod,ad],...]
+  POST /api/ceviri/cevir          {metin,hedef,kaynak}
+                                  -> {sonuc,kaynak_dil,motor}
+
+WEB KAYNAK
+  POST /api/kaynak/ara            {sorgu} veya
+                                  {urun,ulke,sektor,rol,otomatik,
+                                   limit}
+
+ESLESTIRME
+  GET  /api/eslestir?urun=&limit= -> {tedarikciler,perakendeciler,
+                                     belirsiz,ozet}
+
+CRM
+  GET  /api/aktivite/listele?firma_id=&kampanya_id=
+
+================================================================
+11) SIK KARSILASILAN DURUMLAR
+================================================================
+  "Sunucu hatasi"       -> baslat.bat calismiyor / konsol kapali.
+  Mail gitmiyor         -> Ayarlar'da SMTP kurulu mu? "Test Maili"
+                           ile dogrula. Degilse taslak birikir.
+  Test maili hata       -> Gmail ise normal sifre degil UYGULAMA
+                           SIFRESI gerekir; 2FA acik olmali.
+  Mail spam'e dusuyor   -> gonderim_araligi_sn degerini artir
+                           (5-10 sn), gunluk limit dusur.
+  Skorlar dusuk         -> esik degerini dusur (30-40) veya firma
+                           verisindeki urun/sektor alanlarini doldur.
+  E-posta tahmini yanlis-> normal; dogrulanmamis tahmindir.
+  "Zaten calisan var"   -> once Durdur'a bas.
+  "Gunluk limit"        -> gunluk_limit doldu; ertesi gun devam
+                           eder (taslaklar kaybolmaz).
+  Web arama bos         -> farkli sorgu dene; bazi urun/ulkelerde
+                           DDG az sonuc verir. CSV ile destekle.
+  Cevviri calismiyor    -> internet gerekir; "hata" motoru donerse
+                           MyMemory yedegi devreye girer.
+  Mikrofon calismiyor   -> sadece Chrome/Edge; izin ver.
+
+================================================================
+12) SINIRLAR VE NOTLAR
+================================================================
+  - Sistem yereldir; internet sadece web arama + ceviri + SMTP
+    icin gerekir. Geri kalan her sey offline calisir.
+  - TradeCalculus'in canli 95M+ sirket veritabani YOK; senin
+    lead listen (web arama + CSV) kullanilir.
+  - E-posta tahminleri dogrulanmamis; bounce orani normaldir.
+  - SMTP'siz gercek gonderim yok; taslak uretir, sen gonderirsin.
+  - SMTP saglayicinin kendi limitleri de vardir (Gmail ~500/gun
+    ucretsiz hesaplarda); gunluk_limit'i ona gore ayarla.
+  - Ceviri motoru ucretsizdir; asiri kullanimda hiz sinirina
+    takilabilir.
+  - Sesli yazma tarayici diline baglidir.
+
+================================================================
+  Sorun olursa: siyah konsoldaki ciktiyi (veya sunucu.log),
+  paneldeki "Canli Log" kutusunu ve Ayarlar'daki durum
+  gostergesini kontrol et.
+================================================================

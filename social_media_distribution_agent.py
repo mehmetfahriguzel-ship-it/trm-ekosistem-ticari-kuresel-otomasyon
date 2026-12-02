@@ -3,7 +3,7 @@
 """
 SOCIAL MEDYA DAĞITIM AJANI (social_media_distribution_agent.py)
 ================================================================
-Trend Ürünler Market + TRM Ticari Ekosistem / UTEYKDER projelerini
+Trend Ürünler Market + Sosyal İmece / UTEYKDER projelerini
 arka planda tarayıp, çapraz platformlarda (Telegram / WhatsApp /
 Facebook / Instagram / TikTok) otonom paylaşım yapan servis.
 
@@ -57,47 +57,6 @@ logging.basicConfig(
 )
 log = logging.getLogger("SMD-Agent")
 
-try:
-    from trm_live_config import load_trm_environment
-    load_trm_environment(ROOT)
-except Exception as _kasa_hata:
-    log.warning("DPAPI kasa okunamadi, yalniz sistem ortam degiskenleri kullanilacak: %s",
-                _kasa_hata)
-
-# WhatsApp'in TEK cikis kapisi: resmî Meta Cloud API sablon gönderici modülü.
-# Bu ajan artik kendi basina graph.facebook.com'e HTTP gitmez; APPROVED sablon,
-# sha256 opt-in defteri ve cift anahtar (dry_run=False VE
-# TRM_WHATSAPP_GONDERIM_IZNI=ACIK) kapilarinin hepsi modülün içindedir.
-# Modul yuklenemezse WhatsApp platformu hicbir sey gondermez (fail-closed) ve
-# eski urllib/toplu metin yoluna geri donus yoktur.
-try:
-    from gonderim_whatsapp import (ALAN_IZIN, IZIN_DEGERI, GonderimHatasi,
-                                   WhatsAppGonderici, numara_maskele,
-                                   numara_normalize)
-    WA_MODUL_AKTIF = True
-    WA_MODUL_HATA = ""
-except Exception as _wa_hata:
-    ALAN_IZIN, IZIN_DEGERI = "TRM_WHATSAPP_GONDERIM_IZNI", "ACIK"
-    GonderimHatasi = None
-    WhatsAppGonderici = None
-    numara_maskele = None
-    numara_normalize = None
-    WA_MODUL_AKTIF = False
-    WA_MODUL_HATA = "%s: %s" % (type(_wa_hata).__name__, _wa_hata)
-    log.warning("gonderim_whatsapp yuklenemedi; WhatsApp gonderimi kapali: %s",
-                WA_MODUL_HATA)
-
-
-def _wa_maske(raw: Any) -> str:
-    """Loglarin gorebileceği tek temsil: maskeli numara. Ham sayi HICBIR YERE
-    yazilmaz. Maskelenemeyen girdi bilincli olarak '***' olur."""
-    if numara_maskele is None or numara_normalize is None:
-        return "***"
-    try:
-        return numara_maskele(numara_normalize(raw))
-    except Exception:
-        return "***"
-
 
 # =====================================================================
 # 0b. ENV. DEGISKENLERI & ANAHTARLAR (Harici config / sistem env.)
@@ -130,19 +89,11 @@ TELEGRAM_BOT_USERNAME = social_accounts.get("telegram", {}).get("bot_username", 
 TELEGRAM_REPORT_CHAT_ID = _env("TELEGRAM_REPORT_CHAT_ID", "")
 TELEGRAM_TARGET_CHANNEL_USERNAME = _env("TELEGRAM_TARGET_CHANNEL", "lanalisovets")
 
-# WhatsApp — resmî Cloud API, tek alici + onayli sablon.
-# WHATSAPP_API_TOKEN / WHATSAPP_PHONE_NUMBER_ID burada OKUNMAZ: okuyucu tek yer
-# gonderim_whatsapp.py'dir (degerler yalniz Authorization basligina gider).
-# Eski WHATSAPP_BROADCAST_NUMBERS virgülle ayrilmis TOPLU liste anahtari
-# BILEREK kaldirildi: cagri basina tek alici ve alici sha256 opt-in defterinde
-# (data/whatsapp_opt_in.json) kayitli olmak zorundadir.
-WHATSAPP_PHONE = social_accounts.get("whatsapp", {}).get("phone", "")
-TRM_SOCIAL_WHATSAPP_SABLON = _env("TRM_SOCIAL_WHATSAPP_SABLON", "").strip()
-TRM_SOCIAL_WHATSAPP_ALICI = _env("TRM_SOCIAL_WHATSAPP_ALICI", "").strip()
-# Onayli sabilonun govde degiskenleri (operatör yazar, içerik tarayicidan
-# HICBIR ZAMAN otomatik üretilmez). Bos liste = 0 degiskenli sablon.
-TRM_SOCIAL_WHATSAPP_PARAMS = [
-    p.strip() for p in _env("TRM_SOCIAL_WHATSAPP_PARAMS", "").split(",") if p.strip()
+# WhatsApp
+WHATSAPP_PHONE = social_accounts.get("whatsapp", {}).get("phone", "+905426235116")
+WHATSAPP_API_TOKEN = _env("WHATSAPP_API_TOKEN", "")
+WHATSAPP_BROADCAST_NUMBERS = [
+    n.strip() for n in _env("WHATSAPP_BROADCAST_NUMBERS", "").split(",") if n.strip()
 ]
 
 # Instagram
@@ -169,14 +120,13 @@ FACEBOOK_PAGE_ID = _env("FACEBOOK_PAGE_ID", "")
 
 # TRM API
 TRM_API_URL = _env("TRM_API_URL", "https://api.trendurunlermarket.com/v1")
-TRM_API_KEY = _env("TRM_API_KEY") or _env("TRM_ENTEGRASYON_API_ANAHTARI")
+TRM_API_KEY = _env("TRM_API_KEY", "TRM_SECURE_TOKEN_2026")
 
 DEFAULT_POST_INTERVAL_SEC = 60 * 30  # 30 dk.
 
 log.info(f"[CONFIG] Sosyal medya hesapları yüklendi:")
 log.info(f"  Telegram: {TELEGRAM_BOT_USERNAME}")
-log.info("  WhatsApp: %s (kapali ise sebep: %s)", _wa_maske(WHATSAPP_PHONE),
-         WA_MODUL_HATA or "modul hazir")
+log.info(f"  WhatsApp: {WHATSAPP_PHONE}")
 log.info(f"  Instagram: {INSTAGRAM_USERNAME}")
 log.info(f"  TikTok: {TIKTOK_USERNAME}")
 log.info(f"  YouTube: {YOUTUBE_CHANNEL_NAME}")
@@ -228,7 +178,7 @@ _UTEYKDER_DUYURU_TEMPLATES: List[Dict[str, Any]] = [
         "code": "saglik-icin-elele",
         "title": "🌸 Sağlık İçin Elele Kampanyası",
         "body": (
-            "TRM Ticari Ekosistem & UTEYKDER olarak “Sağlık İçin Elele” kampanyamızla "
+            "Sosyal İmece & UTEYKDER olarak “Sağlık İçin Elele” kampanyamızla "
             "maddi durumu yetersiz ailelerimizin sağlık hizmetlerine erişimini "
             "destekliyoruz. Bugün bağışta bulunan bir arkadaşımızın hikâyesini "
             "okuyun, bir “kalp” atın, paylaşmayı unutmayın. ❤️"
@@ -243,7 +193,7 @@ _UTEYKDER_DUYURU_TEMPLATES: List[Dict[str, Any]] = [
             "“Duy, Algıla ve Farklı Yaşa” eğitim programımız ile farkındalık "
             "oluşturuyoruz. Engelleri ortadan kaldıran, şefkat temelli bir toplum "
             "için bugün gönüllü olmak için DM / yorum bırakabilirsiniz. Tüm "
-            "TRM Ticari Ekosistem ailesi sizi bekliyor."
+            "Sosyal İmece ailesi sizi bekliyor."
         ),
         "hashtags": ["#DuyAlgilaFarkliYasa", "#Farkindalik", "#UTEYKDER",
                      "#EngelsizYasam", "#SosyalSorumluluk", "#GonulluOl"],
@@ -254,7 +204,7 @@ _UTEYKDER_DUYURU_TEMPLATES: List[Dict[str, Any]] = [
         "body": (
             "Bu ay 42 şehirde 1.200+ ihtiyaç sahibi ailemize gıda, giyim ve "
             "eğitim desteği ulaştırdık. Sıradaki durağınız için takipte kalın; "
-            "hikâyeleri sizlerle paylaşacağız. TRM Ticari Ekosistem ile “hiçbirimiz, "
+            "hikâyeleri sizlerle paylaşacağız. Sosyal İmece ile “hiçbirimiz, "
             "hepimiz kadar güçlü değiliz.” ✊"
         ),
         "hashtags": ["#BirlikteGucluyuz", "#IhtiyacHaritasi", "#SosyalImece",
@@ -265,9 +215,9 @@ _UTEYKDER_DUYURU_TEMPLATES: List[Dict[str, Any]] = [
 _IMECE_DUYURU_TEMPLATES: List[Dict[str, Any]] = [
     {
         "code": "uye-ol",
-        "title": "🌐 TRM Ticari Ekosistem Ailesine Katılın!",
+        "title": "🌐 Sosyal İmece Ailesine Katılın!",
         "body": (
-            "Küresel dayanışma hareketimiz TRM Ticari Ekosistem ailesine bugün katılın! "
+            "Küresel dayanışma hareketimiz Sosyal İmece ailesine bugün katılın! "
             "Fahri üyelik, gönüllü çalışma, komisyonlu gelir modeli ve daha "
             "fazlası için hemen t.me/lanalisovets kanalına üye olun. ✨"
         ),
@@ -280,7 +230,7 @@ _IMECE_DUYURU_TEMPLATES: List[Dict[str, Any]] = [
 class ContentScanner:
     """
     1) Trend Ürünler Market JSON / REST → ürün içerikleri
-    2) UTEYKDER / TRM Ticari Ekosistem statik / JSON duyuruları → CSR içerikleri
+    2) UTEYKDER / Sosyal İmece statik / JSON duyuruları → CSR içerikleri
     """
 
     def __init__(self,
@@ -413,7 +363,7 @@ class ContentScanner:
     def _fetch_imece_announcements(self, limit: int) -> List[PostItem]:
         return [
             PostItem(
-                item_id=f"refah_{t['code']}",
+                item_id=f"imece_{t['code']}",
                 content_type="imece_duyuru",
                 title=t["title"],
                 body=f"{t['title']}\n\n{t['body']}",
@@ -589,73 +539,35 @@ class CrossPostDispatcher:
 
     # ----- WhatsApp ---------------------------------------------------
     def _post_whatsapp(self, item: PostItem) -> Dict[str, Any]:
-        """Eski davranis (KALDIRILDI): WHATSAPP_BROADCAST_NUMBERS listesindeki
-        her numaraya v18.0 URL'ine tip:"text" ile 1500 karakterlik serbest
-        tanitim metni gondermek; hatali sabit "PHONE_NUMBER_ID" yuzunden zaten
-        hicbir zaman calismiyordu ve ham numara sonuc/kayit icine yaziliyordu.
-
-        Yeni sozlesme:
-          * Cagri basina TEK alici: TRM_SOCIAL_WHATSAPP_ALICI. Liste desteklenmez
-            (modul "toplu_yasak" ile reddeder); toplu yayin bu ajanin isi degildir.
-          * Alici data/whatsapp_opt_in.json defterindeki sha256 iziyle kayitli
-            olmak zorundadir; degilse istek Meta'ya HIC gitmez ("opt_in_yok").
-          * Gonderilen tek sey Business Manager'da APPROVED olan sablondur
-            (TRM_SOCIAL_WHATSAPP_SABLON). PENDING/REJECTED/defterde yoksa reddedilir.
-          * item'in basligi/govdesi/_render_caption ciktisi HICBIR ZAMAN sablon
-            degiskenine konmaz: onayli metin degisken mekanizmasiyla atlatilamaz.
-            Degiskenler yalnizca operatörün TRM_SOCIAL_WHATSAPP_PARAMS ile yazdigi
-            sabit listedir (sayi/uzunluk/satir denetimini modul yapar).
-          * Cift anahtar: dry_run=False gonderilir ama modul
-            TRM_WHATSAPP_GONDERIM_IZNI=ACIK olmadikce paketi kuru moda çeker ve
-            sonucu "zorlanmis_kuru: true" ile isaretler.
-          * Sonuc sozlugunde ve logda yalniz MASKELI numara vardir.
-        """
-        if not WA_MODUL_AKTIF:
+        if not WHATSAPP_API_TOKEN or not WHATSAPP_BROADCAST_NUMBERS:
             return {"success": False, "status": "skip_missing_credentials",
-                    "ret_kodu": "modul_yok",
-                    "note": "gonderim_whatsapp.py yuklenemedi: " + WA_MODUL_HATA[:150]}
-        if not TRM_SOCIAL_WHATSAPP_SABLON or not TRM_SOCIAL_WHATSAPP_ALICI:
-            return {"success": False, "status": "skip_missing_credentials",
-                    "ret_kodu": "sablon_ve_alici_zorunlu",
-                    "note": "TRM_SOCIAL_WHATSAPP_SABLON (APPROVED sablon adi) ve "
-                            "TRM_SOCIAL_WHATSAPP_ALICI (tek alici) gerekir; "
-                            "WHATSAPP_BROADCAST_NUMBERS kaldirildi"}
-        alici_maske = _wa_maske(TRM_SOCIAL_WHATSAPP_ALICI)
-        try:
-            sonuc = WhatsAppGonderici().gonder(
-                TRM_SOCIAL_WHATSAPP_ALICI, TRM_SOCIAL_WHATSAPP_SABLON,
-                list(TRM_SOCIAL_WHATSAPP_PARAMS), dil=item.language or "tr",
-                dry_run=False, etiket="sosyal-dagitim")
-        except GonderimHatasi as hata:
-            log.warning("WhatsApp gonderimi kapıdan döndü (%s): %s", alici_maske, hata.kod)
-            return {"success": False, "status": "error", "ret_kodu": hata.kod,
-                    "note": hata.mesaj[:300], "numara_maske": alici_maske,
-                    "sent_count": 0}
-        except Exception as hata:
-            log.error("WhatsApp gonderiminde beklenmeyen hata: %s", type(hata).__name__)
-            return {"success": False, "status": "error", "ret_kodu": "beklenmeyen",
-                    "note": type(hata).__name__, "numara_maske": alici_maske,
-                    "sent_count": 0}
-        gercekten_gitti = bool(sonuc.get("ok")) and sonuc.get("mod") == "gercek"
-        log.info("WhatsApp %s: %s / %s%s", sonuc.get("mod"), alici_maske,
-                 TRM_SOCIAL_WHATSAPP_SABLON,
-                 "" if not sonuc.get("zorlanmis_kuru") else
-                 " (izin kapali: paket cikmadi, kuru modda kaldi)")
-        sebep = str(sonuc.get("sebep") or "")[:300]
-        if TRM_SOCIAL_WHATSAPP_ALICI and TRM_SOCIAL_WHATSAPP_ALICI in sebep:
-            sebep = sebep.replace(TRM_SOCIAL_WHATSAPP_ALICI, alici_maske)
-        return {"success": gercekten_gitti,
-                "status": "ok" if gercekten_gitti else str(sonuc.get("ret_kodu") or "kuru_mod"),
-                "sent_count": 1 if gercekten_gitti else 0,
-                "mod": sonuc.get("mod"),
-                "zorlanmis_kuru": bool(sonuc.get("zorlanmis_kuru")),
-                "numara_maske": sonuc.get("numara_maske") or alici_maske,
-                "sablon": sonuc.get("sablon"),
-                "note": sebep,
-                "post_id": str(sonuc.get("mesaj_id") or ""),
-                "kanit": {"opt_in_kaynagi": sonuc.get("opt_in_kaynagi"),
-                          "sablon_kategori": sonuc.get("sablon_kategori"),
-                          "item_id": item.item_id}}
+                    "note": "WHATSAPP_API_TOKEN / WHATSAPP_BROADCAST_NUMBERS eksik"}
+        body = self._render_caption(item, platform="whatsapp")[:1500]
+        sent_ok = 0
+        errors: List[str] = []
+        for num in WHATSAPP_BROADCAST_NUMBERS:
+            try:
+                r = requests.post(
+                    "https://graph.facebook.com/v18.0/PHONE_NUMBER_ID/messages",
+                    headers={"Authorization": f"Bearer {WHATSAPP_API_TOKEN}",
+                             "Content-Type": "application/json"},
+                    json={
+                        "messaging_product": "whatsapp",
+                        "to": num,
+                        "type": "text",
+                        "text": {"body": body},
+                    }, timeout=20,
+                )
+                if r.status_code // 100 == 2:
+                    sent_ok += 1
+                else:
+                    errors.append(f"{num}:{r.status_code}")
+            except Exception as exc:
+                errors.append(f"{num}:{exc}")
+        return {"success": sent_ok > 0,
+                "status": "ok" if sent_ok else "error",
+                "sent_count": sent_ok,
+                "errors": errors[:3]}
 
     # ----- Facebook ---------------------------------------------------
     def _post_facebook(self, item: PostItem) -> Dict[str, Any]:

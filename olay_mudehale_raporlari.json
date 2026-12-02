@@ -1,0 +1,16 @@
+[
+    {
+        "olay_id": "INC-20261124233607",
+        "zaman": "2026-11-24 23:36:07",
+        "olay_tipi": "VERI_SIZINTI_GIRISIMI",
+        "siddet_seviyesi": "KRITIK",
+        "detay": "DPAPI kasasına dış IP'den 50 başarısız erişim denemesi.",
+        "yapilan_islemler": [
+            "1. Tetikleyici ajan tarafından tespit edildi.",
+            "2. Sistem otomatik olarak Kilitli Mod'a alındı.",
+            "3. Yetkili personele acil bildirim gönderildi.",
+            "4. Olay logları şifreli arşive taşındı."
+        ],
+        "durum": "MUDEHALE_TAMAMLANDI"
+    }
+]

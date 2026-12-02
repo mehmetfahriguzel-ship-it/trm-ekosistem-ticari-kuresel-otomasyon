@@ -174,7 +174,21 @@ class TRMOtomatikPaylasim:
         }
         
         try:
-            response = requests.post(url, json=payload, headers=headers)
+            # Nirvana Emniyet Kalkanı: egress allowlist + DNS + rate-limit + circuit breaker
+            try:
+                import nirvana_emniyet_kalkani as _kalkan
+                _kalkanli = True
+            except Exception:
+                _kalkanli = False
+            if _kalkanli:
+                response = _kalkan.guvenli_istek(
+                    "POST", url, timeout=30, max_deneme=3, dry_run=False,
+                    json=payload, headers=headers)
+                if response is None:
+                    print("❌ Metricool isteği engellendi veya devre kesici açık.")
+                    return False
+            else:
+                response = requests.post(url, json=payload, headers=headers, timeout=30)
             if response.status_code == 200:
                 print("✅ Metricool'a başarıyla yüklendi!")
                 print(f" Yayınlanma zamanı: {yarin.strftime('%d.%m.%Y %H:%M')}")

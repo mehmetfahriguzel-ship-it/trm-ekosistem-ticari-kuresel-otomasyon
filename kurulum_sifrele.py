@@ -1,78 +1,67 @@
 # -*- coding: utf-8 -*-
-"""DPAPI kasasını yerel bir KEY=VALUE kaynağından kurar ya da günceller.
+# TRM KURULUM SİHİRBAZI: ŞİFRELERİ GÜVENLİ KASAYA MÜHÜRLE
+# Bu script, açıkta kalan şifreleri kasaya koyar ve ana dizindeki hassas dosyaları siler.
 
-Bu dosya SIR DEĞERİ TAŞIMAZ ve var olan kasayı silmez: eski sürüm hem sabit
-kodlanmış kırpık anahtarlar içeriyordu hem de gerçek kimliği siliyordu.
-"""
-from __future__ import annotations
-
-import argparse
-import json
+import os
 import sys
 from pathlib import Path
+from dpapi_vault import DPAPIKasa
 
-from core.dpapi_vault import DpapiVaultError, ProtectedLocalVault, parse_env_assignments
+def sil_dosya(dosya_adi):
+    if os.path.isfile(dosya_adi):
+        os.remove(dosya_adi)
+        print(f"[SİLİNDİ] {dosya_adi} güvenli şekilde silindi.")
 
-# Kullanıcı bilinçli olarak "canlı" demeden hiçbir yayılım bayrağı açılmaz.
-KANITLANMASI_GEREKEN = {
-    "TRM_DISTRIBUTION_MODE": {"simulate", "pasif"},
-    "TRM_AUTONOMOUS_DISTRIBUTION_ENABLED": {"0"},
-    "TRM_MAGAZA_API_ENABLED": {"0"},
-    "TRM_STORE_SIMULATE": {"1"},
-}
-
-
-def yukle(kaynak: Path):
-    if not kaynak.is_file() or kaynak.is_symlink():
-        raise DpapiVaultError(f"Kaynak dosya okunamıyor: {kaynak}")
-    return parse_env_assignments(kaynak.read_text(encoding="utf-8", errors="replace"))
-
-
-def setup_dpapi_vault(kaynak: Path, izin_canli=False):
-    values = yukle(kaynak)
-    if not values:
-        raise DpapiVaultError("Kaynak dosyada hiç KEY=VALUE satırı yok")
-    if not izin_canli:
-        # Pasif olmayan yayılım bayrakları atılır; kasadaki eski (pasif) değer kalır.
-        values = {k: v for k, v in values.items()
-                  if k not in KANITLANMASI_GEREKEN or str(v) in KANITLANMASI_GEREKEN[k]}
-    vault = ProtectedLocalVault.from_default_location()
-    if vault.exists():
-        # Operator bu betigi elle bir kaynak dosyayla calistirdigi icin
-        # degerler bilincli: kasada ayni adla duran anahtar guncellenir.
-        rapor = vault.merge(values, backup_tag="kurulum", cakisma="ez")
+def main():
+    print("=" * 60)
+    print("  TRM KURULUM SİHİRBAZI: ŞİFRE MÜHÜRLEME")
+    print("=" * 60)
+    print("\n[DİKKAT] Bu işlem, şifrelerinizi Windows DPAPI ile şifreler.")
+    print("Şifreler sadece BU BİLGİSAYARDA ve SENİN HESABINDA açılır.")
+    print("-" * 60)
+    
+    kasa = DPAPIKasa()
+    
+    # Şifrelenecek alanlar
+    alanlar = [
+        ("TELEGRAM_BOT_TOKEN", "Telegram Bot Token (BotFather'dan)"),
+        ("N8N_WEBHOOK_URL", "n8n Webhook URL'si"),
+        ("METRICOOL_API_KEY", "Metricool API Anahtarı"),
+        ("GOOGLE_SERVICE_ACCOUNT", "Google Cloud Service Account JSON içeriği (veya dosya yolu)"),
+        ("WHATSAPP_API_TOKEN", "WhatsApp Business API Token (Varsa)"),
+        ("DIGER_NOT", "Ekstra not veya şifre (Varsa)")
+    ]
+    
+    print("\nLütfen şifrelerinizi girin. (Boş bırakmak için sadece Enter'a basın)\n")
+    
+    for anahtar, aciklama in alanlar:
+        deger = input(f"{aciklama} [{anahtar}]: ").strip()
+        if deger:
+            kasa.kaydet(anahtar, deger)
+        else:
+            print(f"[ATLA] {anahtar} boş bırakıldı.")
+            
+    print("\n" + "-" * 60)
+    print("[UYARI] Ana dizinde açıkta kalan hassas dosyalar silinecek!")
+    onay = input("Devam etmek için 'EVET' yazın: ").strip().upper()
+    
+    if onay == "EVET":
+        print("\n[TEMİZLİK] Açıkta kalan dosyalar siliniyor...")
+        sil_dosya("api_keys.json")
+        sil_dosya("secrets.env")
+        sil_dosya("config.env")
+        sil_dosya("service_account.json")
+        sil_dosya("metricool_girdi.env")
+        sil_dosya("ceo_access_control.json")
+        
+        print("\n✅ İŞLEM TAMAMLANDI!")
+        print("Artık şifreleriniz sadece '99_Guvenli_Kasa/guvenli_kasa.dat' içinde.")
+        print("Bu dosyayı çalsalar bile, sadece senin bilgisayarın okuyabilir.")
     else:
-        vault.enroll(environment=values)
-        rapor = {"status": "enrolled", "total_environment_keys": len(values)}
-    rapor["anahtar_sayisi_girilen"] = len(values)
-    rapor["anahtar_adlari"] = sorted(values)
-    return rapor
-
-
-def main(argv=None):
-    parser = argparse.ArgumentParser(description="DPAPI kasasını yerel kaynak dosyayla kur/güncelle")
-    parser.add_argument("--kaynak", required=False, help="Yerel KEY=VALUE dosyası (ör. secrets.env)")
-    parser.add_argument("--kanli", action="store_true", help="Yayılım bayraklarınıda kasaya yaz (bilinçli canlı onayı)")
-    parser.add_argument("--durum", action="store_true", help="Yalnızca güvenli kayıt durumunu yaz")
-    args = parser.parse_args(argv)
-    vault = ProtectedLocalVault.from_default_location()
-    if args.durum or not args.kaynak:
-        data = vault.load()
-        print(json.dumps({
-            "enrolled": data is not None,
-            "environment_key_count": len(data["environment"]) if data else 0,
-            "protected_files": sorted((data or {}).get("protected_files_b64", {})) if data else [],
-            "deger_basilmadi": True,
-        }, ensure_ascii=False, indent=2))
-        return 0 if data else 78
-    try:
-        rapor = setup_dpapi_vault(Path(args.kaynak).resolve(), izin_canli=args.kanli)
-        print(json.dumps(rapor, ensure_ascii=False, indent=2))
-        return 0
-    except (DpapiVaultError, OSError) as exc:
-        print(json.dumps({"status": "reddedildi", "error": str(exc)}, ensure_ascii=False, indent=2))
-        return 78
-
+        print("\n[İPTAL] Temizlik işlemi durduruldu. Şifreler kasaya kaydedildi.")
+        
+    print("=" * 60)
+    input("Kapatmak için Enter'a basın...")
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    main()

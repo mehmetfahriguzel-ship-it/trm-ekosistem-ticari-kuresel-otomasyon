@@ -3,6 +3,14 @@ import json
 from datetime import datetime
 from typing import Dict, Any
 
+import sys
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
+
+
 LEDGER_DB = "trm_enterprise_ledger.db"
 
 def init_ledger():

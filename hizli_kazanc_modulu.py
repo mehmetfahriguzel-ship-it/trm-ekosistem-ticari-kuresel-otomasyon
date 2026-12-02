@@ -27,7 +27,7 @@ def _is_safe_https_url(value):
 def create_fallback_affiliate_link(product, campaign_id):
     product_id = str(product.get("product_id") or f"TRM-{campaign_id[:10]}").strip().lower()
     product_id = re.sub(r"[^a-z0-9_-]+", "-", product_id).strip("-") or f"trm-{campaign_id[:10]}"
-    query = urlencode({"ref": FALLBACK_AFFILIATE_REF, "utm_source": "trm_ticari"})
+    query = urlencode({"ref": FALLBACK_AFFILIATE_REF, "utm_source": "sosyal_imece"})
     return f"{FALLBACK_AFFILIATE_BASE}/{quote(product_id, safe='-_')}?{query}"
 
 

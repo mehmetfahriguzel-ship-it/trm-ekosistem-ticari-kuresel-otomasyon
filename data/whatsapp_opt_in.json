@@ -1,0 +1,21 @@
+{
+  "_aciklama": "WhatsApp opt-in defteri. KISISIL VERI dosyasidir ve .gitignore ile depodan dışarıda tutulur. Numaranın kendisi HICBIR ZAMAN yazılmaz: yalnızca sha256('trm-wa-optin:' + E.164 numara) izi ve maskeli gorunum durur.",
+  "_kural": "Meta politikası: alıcıya ilk mesaj ancak açık/onaylanmış bir istek sonrası gönderilir. Onayı belgelenmemiş numarayı bu deftere eklemeyin; gonderim opt_in_yok ile reddedilir.",
+  "_alanlar": {
+    "hash": "iz_deger(numara) çıktısı; 64 karakterlik sha256",
+    "numara_maske": "555 *** ** **33 biçimi, insan okuması için",
+    "ad": "kaydırma kolaylığı, zorunlu değil",
+    "onay_kaynagi": "form | yazili | sozlu | eposta — onayın nereden alındığı",
+    "onay_tarihi": "YYYY-AA-GG"
+  },
+  "_ekleme_yolu": "python gonderim_whatsapp.py --opt-in-ekle 05551112233 --ad \"Ali\" --kaynak form",
+  "kayitlar": [
+    {
+      "hash": "d2486d461d15c7af845fff18177517e545147034753b92afc2b5fd392246dc3c",
+      "numara_maske": "544 *** ** **24",
+      "ad": "Test Muhatap (operator)",
+      "onay_kaynagi": "yazili",
+      "onay_tarihi": "2026-11-04"
+    }
+  ]
+}

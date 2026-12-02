@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-TRM TICARI EKOSISTEMI - Sosyal Tanıtım Ajanı
+SOSYAL İMECE - Sosyal Tanıtım Ajanı
 Odak: Otonom duyuru, raporlama ve tanıtım kuyruğu motoru
 """
 import os

@@ -1,0 +1,273 @@
+================================================================
+TRM EKOSİSTEM — ANA KONTROL PANELİ
+AYRINTILI KULLANIM KILAVUZU
+Dosya: TRM_EKOSISTEM_TICARI_KURESEL_BESLİ_KONTROL_PANELI.html
+Tarih: 02.12.2026
+================================================================
+
+Bu kılavuz panelin TÜM sekmelerini, her bölümünü ve butonunu
+anlatır. Teknik bilgi gerekmez — adım adım izle yeter.
+
+
+================================================================
+0. BAŞLATMA (Her Oturumda Aynı)
+================================================================
+
+  1) Şu dosyaya ÇİFT TIKLA:
+     trm-ekosistem-ticari-kuresel-otomasyon\PANEL_BASLAT.bat
+
+  2) 3 siyah konsol penceresi açılır — BUNLARI KAPATMA:
+       • JARVIS v7.1 Backend   (port 5001)
+       • TicaretAI Backend     (port 5002)
+       • Kontrol Merkezi       (port 5000)  ← senin panelin
+
+  3) Tarayıcıda aç:
+       http://127.0.0.1:5000
+
+  4) Panel KİLİTLİ açılır → ortadaki
+     "🔓 Volkan 001 AI Ajanı BAŞLAT" butonuna bas
+     → sesli karşılama + CEO giriş ekranı gelir → onayla.
+
+  EĞER paneli dosyaya çift tıklarsan da çalışır (API'ler
+  otomatik localhost'a bağlanır) ama sunucuların açık olması
+  şart — PANEL_BASLAT.bat her şeyi halleder.
+
+
+================================================================
+1. SEKME YAPISI — 6 SEKME NE İŞE YARAR?
+================================================================
+
+Üstteki numaralı butonlarla geçiş yaparsın:
+
+  1 🚀 ULTIMATE KOMUTA MERKEZİ  → Genel durum, ajan akışı, SMDA
+  2 📊 ANA GÖSTERGE PANELİ      → Sağlık, osiloskop, telemetri
+  3 🧠 GELİŞMİŞ AI + SMDA       → AI metrikleri, SMDA tam kontrol
+  4 🎛️ KOMUTA MERKEZİ           → Platformlar, medya üretimi, batch
+  5 🤖 J.A.R.V.I.S.             → Ajan ekosistemi, görevler, gelir
+  6 🌐 TİCARETAI                → B2B ticaret otomasyonu (YENİ)
+
+Soldaki Volkan balonu (🤖 VOLKAN 001) her sekmede seni
+sesli/görsel yönlendirir; "Ses Açma/Kapama" butonları panelin
+başında.
+
+
+================================================================
+2. SEKME 1 — ULTIMATE KOMUTA MERKEZİ
+================================================================
+
+EN ÜSTTEKİ "ANA KOMUTA" ekranı. Burada sistemin nabzını
+izlersin:
+
+  • 10 KULE SAĞLIK DURUMU     → Altyapı bloklarının (veritabanı,
+                                 ağ, AI, medya, güvenlik...) durumu
+  • AKIŞ ALANI                → "1200 ajan" canlı akış simülasyonu;
+                                 aktif/kuyrukta kartları, radarı
+  • KARA KUTU                 → Kritik müdahale havuzu; takılan
+                                 işleri buradan müdahale edersin
+  • SESLİ CEO EYLEMLERİ       → Hazır konuşmalar: "durum raporu
+                                 oku", "vardiya kapanış bildirimi"
+  • REA PIPELINE              → AI görev çalıştırma; metni yazıp
+                                 AI'a iş verirsin
+  • 🐉 AKIŞ ALANI canlı sayaçları → Aktif çalışan / kuyrukta
+                                 bekleyen ajan sayıları
+  • ⚠️ ACİL DURUM butonu        → KIRMIZI: "Global Lock" — tüm
+                                 ajanları ve SMDA döngülerini
+                                 ANINDA durdurur (acil fren).
+                                 Tekrar basınca serbest kalır.
+  • 🔊 Ses Açma / 🔇 Ses Kapama → Volkan'ın sesli bildirimleri
+  • 🔓 Volkan 001 BAŞLAT / ⏻ KAPAT → sistemi başlat/kapat
+
+NOT: "1200 ajan" sayısı ekosistemin kapasite gösterimidir;
+gerçek aktif modül sayısı JARVIS sekmesindeki "Aktif Ajan"
+kartında gerçek veriden gelir.
+
+
+================================================================
+3. SEKME 2 — ANA GÖSTERGE PANELİ
+================================================================
+
+Sistemin "hastane monitörü":
+
+  • 🏰 SİSTEMİN 10 KULE SAĞLIK DURUMU  → her modül yeşil/sarı/
+    kırmızı yanar; hangisi bozuksa oradan görürsün
+  • 🛡️ GÜVENLİK KALESİ & DENETİM ZİNCİRİ → güvenlik olayları
+  • 🌐 ÇOK DİLLİ TRAFİK (24s) → kaç dilde ne kadar işlem
+  • 📈 CANLI TELEMETRİ OSİLOSKOPU → CPU/RAM/ağ gibi değerlerin
+    canlı dalga grafiği
+  • ⚙️ SMDA HIZLI KONTROL → Sosyal Medya Dağıtım Ajanı:
+      - "Dry Run" = deneme (gerçek paylaşım YOK, simülasyon)
+      - "Canlı" = gerçek dağıtım başlat (geri alınamaz,
+        Volkan sesli onay ister)
+      - Özel dakika girişiyle döngü sıklığı ayarlanır
+  • 🛠️ HIZLI EYLEMLER → tek tık rapor/durum butonları
+  • 💠 BÜTÜNLEŞİK SAĞLIK ENDEKSİ → genel skor (0-100)
+  • 📡 CANLI MESAJ TRAFİĞİ → son aktiviteler akan liste
+  • 🖥️ JARVIS KONSOL (5001) → JARVIS backend'e bağlanır;
+      sağlık, metrik, telemetri, ajan listesi, CEO giriş
+  • ⚠️ CANLI DAĞITIM ONAYI → canlı moda geçmeden son onay
+  • "Sonuç" alanı → yaptığın işlemin sonucu yazar
+
+
+================================================================
+4. SEKME 3 — GELİŞMİŞ AI + SMDA PANELİ
+================================================================
+
+AI'ın "karnesi" ve SMDA'nın detay kumandası:
+
+  • 🧠 AI MODÜLÜ → hangi AI sağlayıcısının aktif olduğu
+    (Groq/Gemini — anahtarların Windows kasasında kayıtlı)
+  • 🎯 DİL BAŞINA AI DOĞRULUK → her dilde AI başarısı
+  • ⏱️ KONUŞMA SÜRESİ DAĞILIMI → sesli komut süreleri
+  • 📈 AI + SOSYAL OSİLOSKOP (5 kanal) → birleşik canlı grafik
+  • ⚙️ SMDA TAM KONTROL PANELİ → ajanı başlat/durdur/döngü ayarla
+  • 🖥️ SMDA CANLI LOG → ajanın adım adım ne yaptığı
+  • 🛰️ AKTİF İLETİŞİM AJANLARI → çalışan botların listesi
+  • 📅 SMDA DÖNGÜ TAKVİMİ → son 30 günün dağıtım geçmişi
+
+
+================================================================
+5. SEKME 4 — KOMUTA MERKEZİ / DRIVE SOSYAL PANELİ
+================================================================
+
+Dağıtım ve medya üretiminin kontrol odası:
+
+  • 📡 ÜST DÜZEY TELEMETRİ OSİLOSKOPU (8 kanal)
+  • 🌐 ÇOK DİLLİ TRAFİK (merkezi görünüm)
+  • 🗺️ COĞRAFİ YOĞUNLUK → TR / ABD / Almanya harita
+  • 📢 PLATFORM KONTROLÜ → Facebook/Instagram/TikTok/YouTube/
+    WhatsApp/Telegram platformlarını AÇ/KAPAT; seçtiklerine
+    "toplu yayın başlat". (Not: Facebook/Instagram/TikTok
+    anahtarları kasada yok — o platformlar çalışmaz; Metricool
+    ve YouTube aktif.)
+  • 🎬 MEDYA ÜRET → Ses + Görsel + Video üretimi tetikleme
+  • 📊 PLATFORM BAŞARI ORANI → platform bazında başarı barları
+    (barlara tıklayınca Volkan yorum yapar)
+  • 🗂️ SON 20 DAĞITIM BATCH'İ → geçmiş toplu gönderilerin
+    tarih/ürün/sonuç tablosu
+  • 🖥️ CANLI KONSOL → sistem mesaj akışı
+  • 📺 CANLI MEDYA ÖNİZLEME → üretilen görsel/video burada oynar
+
+
+================================================================
+6. SEKME 5 — J.A.R.V.I.S. AGENT ECOSYSTEM
+================================================================
+
+Gerçek işlerin yapıldığı sekme (port 5001 backend):
+
+  • ANLIK SİSTEM METRİKLERİ → CPU/RAM/ajan sayısı kartları
+  • RADAR TARAMASI → sistemin ne taradığını gösterir
+  • AKTİF AJAN GÖREVLERİ → kimin ne yaptığı listesi
+  • MARKA TEKLİFLERİ → gönderilen marka teklifleri
+  • MÜŞTERİ TALEPLERİ → gelen talepler + öncelik
+  • TAKVİM & GÖRÜŞMELER → planlanmış randevular
+  • GELİR AKIŞI (7 GÜN) → günlük gelir grafiği
+  • AJAN KATEGORİ DAĞILIMI → Veri/Sosyal/Altyapı/Diğer
+  • KOMUT AKIŞI (ÇİFT YÖNLÜ) → senin komutların + Volkan'ın
+    yanıtları
+
+  • EN ALTTAKİ KOMUT ÇUBUĞU (sadece bu sekmede görünür):
+      Metin yaz veya 🎤 mikrofonla konuş → Enter.
+      Örnek: /durum, /ajanlar, /rapor
+
+  • CEO YETKİLENDİRME: İlk girişte CEO anahtarı istenir
+    (anahtar Windows kasanda: CEO_API_KEY). Token tarayıcıda
+    saklanır, her seferinde sormaz.
+
+
+================================================================
+7. SEKME 6 — 🌐 TİCARETAI (YENİ — B2B TİCARET)
+================================================================
+
+"Firma bul → e-posta → sözleşme" otomasyonu. Detaylı kullanım
+için ayrıca "TicaretAI_TRM_SonCalismalar_Kilavuzu.txt" var;
+özet:
+
+  • EN ÜSTTEKİ YEŞİL KUTU = TEK TIKLA TAM OTOMASYON
+      Ürün + ülke + komisyon % gir → ⚡ BAŞLAT →
+      sistem firma bulur, skorlar, e-posta taslağı ve
+      komisyon sözleşmesi üretir. Sen log'u izlersin.
+
+  • DİĞER BÖLÜMLER:
+      📇 Firmalar        → liste, ekle, CSV içe/dışa aktar,
+                           "Web'den Firma Ara" ile lead topla
+      🚀 Kampanya        → tek yönlü manuel kampanya (dilersen)
+      ✉️ Taslaklar       → üretilen e-postalar; 👁 gör,
+                           📤 gönder, 🌐 162 dile çevir,
+                           👍 yanıt işaretle, 🔁 takip planla
+      📄 Sözleşmeler     → komisyon sözleşmesi taslakları;
+                           durum menüsü (taslak→onaylandı→
+                           aktif→tamamlandı), ⬇ indir
+      🌐 Çeviri          → 162 dil, otomatik algılama, 🎤 mikrofon
+      🔗 Eşleştirme      → ürün gir → tedarikçi↔perakende
+                           iki grup yan yana
+      📊 Aktivite        → CRM akışı (kim ne zaman ne oldu)
+      ⚙ Ayarlar         → SMTP kurulumu + gönderim limiti
+      📟 Canlı Log       → sistemin son mesajları
+
+  • HUNİ (renkli çipler): bekliyor→kesif→ulasilan→gorusme→
+    sozlesme→satis→komisyon — her firmanın nerede olduğunu
+    gösterir.
+
+
+================================================================
+8. ORTAK ÖZELLİKLER (TÜM SEKMElerde)
+================================================================
+
+  • 📘 KILAVUZ (soru işareti ikonu) → panelin içindeki resmi
+    kullanım kılavuzu; içinde arama + sesli okuma var
+  • 🔍 ARAMA (Ctrl+K) → kılavuzda hızlı arama
+  • Volkan balonu → ekranın köşesinde; sekme değişince sesli
+    "şu an X panelindesiniz" der (ses açıksa)
+  • Her buton/başlık üzerine gelince açıklama balonu çıkar
+    (data-announce) — ne işe yaradığını söyler
+
+
+================================================================
+9. KISA YOL — "BUGÜN NE YAPACAĞIM?"
+================================================================
+
+  SADECE İZLEMEK İSTİYORSAN:
+    PANEL_BASLAT.bat → paneli aç → 1. sekmede akışı izle,
+    sağlık kartları yeşil mi bak, bitti.
+
+  SİSTEMİ KULLANMAK İSTİYORSAN:
+    6. sekme → ürün gir → ⚡ BAŞLAT → log izle →
+    sözleşmeleri onayla → mailleri gönder.
+
+  ACİL DURUM:
+    1. sekmedeki kırmızı ACİL DURUM butonu → her şeyi durdurur.
+
+  SESLİ KUMANDA:
+    5. sekmenin en altındaki komut çubuğu → yaz veya 🎤 konuş.
+
+
+================================================================
+10. SORUN GİDERME
+================================================================
+
+  "Sunucu hatası / bağlanamıyor"
+    → PANEL_BASLAT.bat çalıştır, siyah pencereleri kapatma,
+      10 sn bekle, sayfayı yenile (F5).
+
+  Bir sekme boş/beyaz
+    → O sekmenin backend'i kapalı olabilir:
+      JARVIS sekmesi → 5001 penceresi açık mı?
+      TicaretAI sekmesi → 5002 penceresi açık mı?
+
+  Panel Türkçe karakter bozuk görünürse
+    → PANEL_BASLAT.bat zaten chcp 65001 yapar; yine de
+      bozuksa tarayıcıda Ctrl+F5 ile sert yenile.
+
+  JARVIS "CEO yetkilendirme" istiyor
+    → Normal; CEO_API_KEY Windows kasasında kayıtlı,
+      ilk seferde onay yeterli.
+
+  SMDA "canlı dağıtım" çalışmıyor
+    → Metricool/Youtube anahtarları kasada var; Facebook/
+      Instagram/TikTok anahtarları YOK — o platformlar
+      pasif kalır, sorun değil.
+
+================================================================
+DOSYA: TRM_EKOSISTEM_TICARI_KURESEL_BESLİ_KONTROL_PANELI.html
+Boyut: ~300 KB | Sekme: 6 | Backend: 5000 + 5001 + 5002
+================================================================

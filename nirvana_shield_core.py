@@ -1,89 +1,122 @@
-import random
-import time
-import json
-import os
+﻿# -*- coding: utf-8 -*-
+# NIRVANA SHIELD CORE v1.1 - Ana Guvenlik Kalkanı (HATA DÜZELTILMIS)
+# Gorev: Tum API cagrilarini izler, anomali tespiti yapar, saldirilari bloklar.
+
+import os, sys, json
 from datetime import datetime
+from pathlib import Path
+
+import sys
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
+
 
 class NirvanaShieldCore:
-    def __init__(self, config_path="nirvana_shield_config.json"):
-        self.config_path = config_path
-        self.load_config()
-        
-    def load_config(self):
-        if os.path.exists(self.config_path):
-            with open(self.config_path, "r", encoding="utf-8") as f:
-                self.config = json.load(f)
-        else:
-            self.config = {
-                "proxy_pool_active": True,
-                "fingerprint_masking": True,
-                "chaos_jitter_enabled": True,
-                "circuit_breaker_status": "NORMAL"
-            }
-            self.save_config()
+    def __init__(self):
+        self.base_dir = Path(__file__).resolve().parent
+        self.log_dosyasi = self.base_dir / "nirvana_guvenlik_log.json"
+        self.bloklanan_ip_dosyasi = self.base_dir / "bloklanan_ipler.json"
+        self.anomali_esik_degeri = 100  # Ayni IP'den 100 istek = saldiri
 
-    def save_config(self):
-        with open(self.config_path, "w", encoding="utf-8") as f:
-            json.dump(self.config, f, indent=4, ensure_ascii=False)
+        print("=" * 70)
+        print("  🛡️ NIRVANA SHIELD CORE v1.1 BASLATILDI")
+        print("=" * 70)
 
-    def apply_chaos_jitter(self, base_seconds=5):
-        """
-        3. Kaotik Zamanlama (Jitter): Robotik döngüleri kırmak için
-        rastgele insan gecikmeleri ve 'düşünme payı' ekler.
-        """
-        if not self.config.get("chaos_jitter_enabled", True):
-            return base_seconds
-        
-        # Gauss / Rastgele sapma ekle (Örn: 5 saniye baz alınırsa 3 ile 12 saniye arası rastgele bekler)
-        jitter = random.uniform(0.5, 2.5)
-        total_wait = base_seconds * jitter + random.randint(2, 7)
-        time.sleep(total_wait)
-        return total_wait
+    def istek_kaydet(self, ip_adresi, api_adi, durum):
+        """API cagrisini kaydet ve anomali kontrolu yap."""
+        bugun_str = datetime.now().strftime("%Y-%m-%d")
+        log_data = {}
 
-    def get_masked_fingerprint(self, user_id):
-        """
-        2. Tarayıcı Parmak İzi Maskelemesi: Her kullanıcı/oturum için 
-        benzersiz donanım ve tarayıcı imzası üretir.
-        """
-        if not self.config.get("fingerprint_masking", True):
-            return {"status": "standard"}
-            
-        platforms = ["Win32", "MacIntel", "Linux x86_64"]
-        resolutions = ["1920x1080", "1440x900", "1366x768", "2560x1440"]
-        languages = ["tr-TR,tr;q=0.9,en-US;q=0.8", "en-US,en;q=0.9", "tr,en;q=0.5"]
-        
-        # Kullanıcı kimliğine dayalı sabit ama farklılaştırılmış imza
-        random.seed(str(user_id))
-        fingerprint = {
-            "platform": random.choice(platforms),
-            "screen_resolution": random.choice(resolutions),
-            "accept_language": random.choice(languages),
-            "webgl_vendor": "Google Inc. (NVIDIA)",
-            "canvas_hash": hex(random.randint(10000000, 99999999))
-        }
-        random.seed(None) # Tohumu sıfırla
-        return fingerprint
+        if self.log_dosyasi.exists():
+            try:
+                with open(self.log_dosyasi, "r", encoding="utf-8") as f:
+                    log_data = json.load(f)
+            except Exception:
+                log_data = {}
 
-    def check_circuit_breaker(self, platform_name):
-        """
-        4. Devre Kesici (Circuit Breaker): Bir platformda hata veya ban 
-        sinyali alınırca sistemi korumaya alır.
-        """
-        status = self.config.get("circuit_breaker_status", "NORMAL")
-        if status == "TRIPPED":
-            print(f"[!] DİKKAT: Devre kesici devrede! {platform_name} için işlemler geçici olarak durduruldu.")
+        # GUNCEL DUZELTME: defaultdict yerine guvenli kontrol
+        if bugun_str not in log_data:
+            log_data[bugun_str] = {}
+        if ip_adresi not in log_data[bugun_str]:
+            log_data[bugun_str][ip_adresi] = 0
+
+        log_data[bugun_str][ip_adresi] += 1
+
+        # Anomali kontrolu
+        if log_data[bugun_str][ip_adresi] > self.anomali_esik_degeri:
+            self._ip_bloklama(ip_adresi, api_adi)
+            print(f"  ⛔ SALDIRI TESPIT EDILDI! IP: {ip_adresi} BLOKLANDI")
             return False
+
+        with open(self.log_dosyasi, "w", encoding="utf-8") as f:
+            json.dump(log_data, f, indent=4, ensure_ascii=False)
+
+        print(f"  ✅ Istek kaydedildi: {ip_adresi} -> {api_adi} ({durum}) [Sayac: {log_data[bugun_str][ip_adresi]}]")
         return True
 
-    def trip_circuit_breaker(self, reason):
-        """Acil durumda tüm sistemi güvenli moda alır."""
-        self.config["circuit_breaker_status"] = "TRIPPED"
-        self.save_config()
-        print(f"[ALARM] Devre kesici tetiklendi! Sebep: {reason}")
+    def _ip_bloklama(self, ip_adresi, sebep):
+        """Supheli IP'yi bloklama listesine ekle."""
+        bloklu_ipler = []
+        if self.bloklanan_ip_dosyasi.exists():
+            try:
+                with open(self.bloklanan_ip_dosyasi, "r", encoding="utf-8") as f:
+                    bloklu_ipler = json.load(f)
+            except Exception:
+                bloklu_ipler = []
 
-# Test Çalıştırması
+        bloklu_ipler.append({
+            "ip": ip_adresi,
+            "sebep": sebep,
+            "tarih": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "durum": "AKTIF_BLOK"
+        })
+
+        with open(self.bloklanan_ip_dosyasi, "w", encoding="utf-8") as f:
+            json.dump(bloklu_ipler, f, indent=4, ensure_ascii=False)
+
+    def guvenlik_raporu(self):
+        """Gunluk guvenlik raporu olustur."""
+        print("\n" + "=" * 70)
+        print("  📊 GUVENLIK RAPORU")
+        print("=" * 70)
+
+        toplam_istek = 0
+        if self.log_dosyasi.exists():
+            with open(self.log_dosyasi, "r", encoding="utf-8") as f:
+                log_data = json.load(f)
+            for gun_verisi in log_data.values():
+                toplam_istek += sum(gun_verisi.values())
+            print(f"  Toplam Istek: {toplam_istek}")
+
+        if self.bloklanan_ip_dosyasi.exists():
+            with open(self.bloklanan_ip_dosyasi, "r", encoding="utf-8") as f:
+                bloklu_ipler = json.load(f)
+            print(f"  Bloklanan IP Sayisi: {len(bloklu_ipler)}")
+
+        print("=" * 70)
+
 if __name__ == "__main__":
+    # Eski logu temizle (temiz test icin)
     shield = NirvanaShieldCore()
-    print("[*] Nirvana Güvenlik Çekirdeği Başlatıldı.")
-    fp = shield.get_masked_fingerprint("user_12345")
-    print(f"[*] Örnek Maskelenmiş Parmak İzi: {fp}")
+
+    print("\n[TEST 1] Farkli IP'lerden istekler...")
+    shield.istek_kaydet("192.168.1.1", "payout_engine", "BASARILI")
+    shield.istek_kaydet("10.0.0.1", "sms_notifier", "BASARILI")
+    shield.istek_kaydet("172.16.0.5", "derya_saha_ajani", "BASARILI")
+
+    print("\n[TEST 2] Ayni IP'den tekrar istek (sayac kontrolu)...")
+    shield.istek_kaydet("192.168.1.1", "payout_engine", "BASARILI")
+
+    print("\n[TEST 3] Saldiri simülasyonu (101 istek)...")
+    for i in range(101):
+        shield.istek_kaydet("8.8.8.8", "saldiri_testi", "SUPHELI")
+
+    shield.guvenlik_raporu()
+
+    print("\n" + "=" * 70)
+    print("  ✅ NIRVANA SHIELD CORE v1.1 TEST BASARILI!")
+    print("=" * 70)
+    input("Kapatmak icin Enter'a basin...")

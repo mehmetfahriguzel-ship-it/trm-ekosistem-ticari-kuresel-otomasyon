@@ -3,7 +3,7 @@
 
 """
 TRM Ana Aktör Motoru & Volkan Sesli Komuta Sunucusu
-TRM Ticari Ekosistem projesi için tüm ajanları birleştiren ve otonom operasyon yürüten ana motor
+Sosyal İmece projesi için tüm ajanları birleştiren ve otonom operasyon yürüten ana motor
 """
 
 import json

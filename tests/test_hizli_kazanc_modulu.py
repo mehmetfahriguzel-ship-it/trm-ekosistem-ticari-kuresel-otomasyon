@@ -64,13 +64,13 @@ class HizliKazancTests(unittest.TestCase):
                 queue_db=db_path,
                 mode="live",
                 scraper=scraper,
-                affiliate_tag="trm-01",
+                affiliate_tag="imece-01",
                 gateway=gateway,
             ).kampanya_uret_ve_kuyruga_ekle()
 
         scraper.fetch_trends.assert_called_once_with()
         self.assertEqual(result["gorevler"][0]["payload"]["affiliate_link_draft"],
-                         "https://shop.example/product/1?tag=trm-01")
+                         "https://shop.example/product/1?tag=imece-01")
 
     def test_repeated_campaign_is_not_added_twice(self):
         with tempfile.TemporaryDirectory() as directory:

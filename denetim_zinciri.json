@@ -1,0 +1,26 @@
+[
+    {
+        "zaman": "2026-11-24 23:26:13",
+        "aktor": "TRMHumanAuditorAgent",
+        "islem_tipi": "KATILIMCI_ONAY",
+        "detay": "Fatma Yılmaz (ID: 5) sisteme kabul edildi.",
+        "onceki_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+        "kendi_hash": "52b2a22cb1183cdf5ca99b4eb69026e3d45db11590f2dafbb56053c25bf15806"
+    },
+    {
+        "zaman": "2026-11-24 23:26:13",
+        "aktor": "payout_engine",
+        "islem_tipi": "ODEME_DAGITIM",
+        "detay": "Ankara iline 64.800 TL hak ediş dağıtıldı.",
+        "onceki_hash": "52b2a22cb1183cdf5ca99b4eb69026e3d45db11590f2dafbb56053c25bf15806",
+        "kendi_hash": "9ac46085f4d8fc1f1e1175a04e0da1435154a4a73f9e867b068ffff53883a9a8"
+    },
+    {
+        "zaman": "2026-11-24 23:26:14",
+        "aktor": "nirvana_shield_core",
+        "islem_tipi": "IP_BLOK",
+        "detay": "8.8.8.8 IP'si saldırı nedeniyle blokladı.",
+        "onceki_hash": "9ac46085f4d8fc1f1e1175a04e0da1435154a4a73f9e867b068ffff53883a9a8",
+        "kendi_hash": "5e22e0b6ea9b0541fe8c5acaa49f6b866506470a11c0b9bab1a4ddc05b835af6"
+    }
+]

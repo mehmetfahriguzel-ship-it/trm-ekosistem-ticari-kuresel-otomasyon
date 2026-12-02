@@ -1,0 +1,19 @@
+[
+    {
+        "zaman": "2026-11-24 23:29:56",
+        "zaman_damgasi": "20261124_232956",
+        "dosya_adi": "trm_sosyal_imece_yedek_20261124_232956.zip",
+        "boyut_mb": 0.0,
+        "hash": "3fa254e5dd286138d96f22f95841cc9d1b4d5619010c8c7dd29ad61a554e451c",
+        "durum": "BASARILI"
+    },
+    {
+        "zaman": "2026-11-28 12:31:18",
+        "zaman_damgasi": "20261128_123118",
+        "dosya_adi": "tam_yedek_20261128_123118.zip",
+        "boyut_mb": 1.16,
+        "hash": "3f8a5c16202c6a6b263c4f8c1272cc65f6d5e92b08eac03024cc30c4da949044",
+        "durum": "BASARILI",
+        "not": "395 dosya, 4 atlandı"
+    }
+]
