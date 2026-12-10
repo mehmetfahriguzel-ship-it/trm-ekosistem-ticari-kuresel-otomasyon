@@ -118,8 +118,8 @@ def _is_bitir(job, durum, ozet=""):
 
 
 # ── İŞ ÇALIŞTIRICILAR ────────────────────────────────────────
-def _calistir_script(job, script, argumanlar=None):
-    """Python scriptini iş klasörüne loglayarak çalıştırır."""
+def _calistir_script_ret(job, script, argumanlar=None):
+    """Scripti calistirir, returncode dondurur (is durumunu DEGISTIRMEZ)."""
     logyol = os.path.join(IS_KOK, job["id"], "log.txt")
     try:
         proc = subprocess.Popen(
@@ -132,11 +132,17 @@ def _calistir_script(job, script, argumanlar=None):
                 if job["durum"] == "durduruldu":
                     proc.kill(); break
         proc.wait(timeout=5)
-        _is_bitir(job, "tamamlandi" if proc.returncode == 0 else "hata",
-                  f"script bitti rc={proc.returncode}")
+        return proc.returncode
     except Exception as e:
         _log_yaz(job["id"], f"HATA: {e}")
-        _is_bitir(job, "hata", str(e)[:200])
+        return -1
+
+
+def _calistir_script(job, script, argumanlar=None):
+    """Python scriptini iş klasörüne loglayarak çalıştırır."""
+    rc = _calistir_script_ret(job, script, argumanlar)
+    _is_bitir(job, "tamamlandi" if rc == 0 else "hata",
+              f"script bitti rc={rc}")
 
 
 def _is_calistir(job, komut):
@@ -152,8 +158,20 @@ def _is_calistir(job, komut):
                 kaynak = os.path.join(BASE, kaynak)
             cikti = os.path.join(IS_KOK, job["id"], "cikti", "demo.html")
             _log_yaz(job["id"], f"Demo üretiliyor: {kaynak} -> {cikti}")
-            _calistir_script(job, os.path.join(DEMO, "demo_uret.py"),
-                             [kaynak, cikti])
+            rc = _calistir_script_ret(job, os.path.join(DEMO, "demo_uret.py"),
+                                      [kaynak, cikti])
+            if rc == 0 and os.path.exists(cikti):
+                try:
+                    import shutil
+                    masaustu = os.path.join(os.path.expanduser("~"), "Desktop")
+                    hedef = os.path.join(masaustu, "SON_DEMO.html")
+                    shutil.copy2(cikti, hedef)
+                    _log_yaz(job["id"], f"Masaüstüne kopyalandı: {hedef}")
+                    job["ozet"] = f"demo hazır -> {hedef}"
+                except Exception as e:
+                    _log_yaz(job["id"], f"Masaüstü kopyalama hatası: {e}")
+            _is_bitir(job, "tamamlandi" if rc == 0 else "hata",
+                      job.get("ozet") or f"script bitti rc={rc}")
         else:
             # gunluk is tipleri -> script eslesmesi
             eslesme = {t[0]: t[2] for t in GUNLUK_ISLER}
