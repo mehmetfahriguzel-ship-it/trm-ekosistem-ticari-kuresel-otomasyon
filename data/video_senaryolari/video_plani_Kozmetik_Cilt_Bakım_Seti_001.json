@@ -1,0 +1,45 @@
+{
+  "format": "Shorts",
+  "urun": "Kozmetik Cilt Bakım Seti",
+  "kategori": "bakım",
+  "durum": "ready_for_render",
+  "olusturma": "2026-11-28T14:10:48",
+  "sahneler": [
+    {
+      "saniye": "0-3",
+      "bolum": "hook",
+      "metin": "Markettekiyle aynı ama yarı fiyatına",
+      "gorsel_prompt": "Kozmetik Cilt Bakım Seti — hook sahnesi, 9:16, profesyonel ışık"
+    },
+    {
+      "saniye": "3-8",
+      "bolum": "problem",
+      "metin": "Marketteki temizlik/bakım ürünleri ya aşırı kimyasal ya da etkisiz.",
+      "gorsel_prompt": "Kozmetik Cilt Bakım Seti — problem sahnesi, 9:16, profesyonel ışık"
+    },
+    {
+      "saniye": "8-18",
+      "bolum": "solution",
+      "metin": "Çözüm: Kozmetik Cilt Bakım Seti. Konsantre formül; az miktarda daha uzun süre kullanım, cilt dostu içerik. Sadece 450.00.",
+      "gorsel_prompt": "Kozmetik Cilt Bakım Seti — solution sahnesi, 9:16, profesyonel ışık"
+    },
+    {
+      "saniye": "18-25",
+      "bolum": "proof",
+      "metin": "Kanıt: Önce/sonra kullanımı + içerik listesi şeffaflığı.",
+      "gorsel_prompt": "Kozmetik Cilt Bakım Seti — proof sahnesi, 9:16, profesyonel ışık"
+    },
+    {
+      "saniye": "25-30",
+      "bolum": "cta",
+      "metin": "Sepete ekle, link aşağıda Bugün alın, yarın kargo → https://www.trendurunlermarket.com/cilt-bakim-seti",
+      "gorsel_prompt": "Kozmetik Cilt Bakım Seti — cta sahnesi, 9:16, profesyonel ışık"
+    }
+  ],
+  "metin": "Markettekiyle aynı ama yarı fiyatına Marketteki temizlik/bakım ürünleri ya aşırı kimyasal ya da etkisiz. Çözüm: Kozmetik Cilt Bakım Seti. Konsantre formül; az miktarda daha uzun süre kullanım, cilt dostu içerik. Sadece 450.00. Kanıt: Önce/sonra kullanımı + içerik listesi şeffaflığı. Sepete ekle, link aşağıda Bugün alın, yarın kargo → https://www.trendurunlermarket.com/cilt-bakim-seti",
+  "cta_link": "https://www.trendurunlermarket.com/cilt-bakim-seti",
+  "uyumlu_moduller": [
+    "short_video_synthesizer.py (script alani)",
+    "uretim_motoru.py (gorsel_prompt -> kling)"
+  ]
+}

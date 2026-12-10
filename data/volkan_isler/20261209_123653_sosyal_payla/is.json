@@ -1,0 +1,13 @@
+{
+ "id": "20261209_123653_sosyal_payla",
+ "tip": "sosyal_paylas",
+ "baslik": "Otonom: sosyal_paylas",
+ "durum": "hata",
+ "olusturma": "2026-12-09 12:36:53",
+ "bitis": "2026-12-09 12:36:54",
+ "parametre": {
+  "script": "C:\\Users\\Habitat\\Desktop\\sosyal_imece_kuresel_ekosistem\\metricool_yayinci.py"
+ },
+ "son_adim": "basladi",
+ "ozet": "script bitti rc=1"
+}

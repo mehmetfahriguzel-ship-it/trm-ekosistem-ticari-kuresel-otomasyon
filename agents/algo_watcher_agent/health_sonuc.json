@@ -1,0 +1,33 @@
+{
+  "zaman": "2026-12-05T22:01:10",
+  "saglikli": true,
+  "moduller": [
+    {
+      "modul": "browser_spoofer_agent.py",
+      "var": true,
+      "syntax_ok": true,
+      "import_ok": true,
+      "dogrulama_ok": true,
+      "hatalar": [],
+      "saglikli": true
+    },
+    {
+      "modul": "organic_warmup_agent.py",
+      "var": true,
+      "syntax_ok": true,
+      "import_ok": true,
+      "dogrulama_ok": true,
+      "hatalar": [],
+      "saglikli": true
+    },
+    {
+      "modul": "human_engagement_simulator.py",
+      "var": true,
+      "syntax_ok": true,
+      "import_ok": true,
+      "dogrulama_ok": true,
+      "hatalar": [],
+      "saglikli": true
+    }
+  ]
+}

@@ -1,6 +1,12 @@
 # SHIELD_AGENT.py
 import time
 import random
+import sys
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
 
 class ShieldAgent:
     def __init__(self, agent_id="SHIELD_NODE_DEFAULT"):

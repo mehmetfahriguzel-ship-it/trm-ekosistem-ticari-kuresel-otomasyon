@@ -1,3 +1,9 @@
+import sys
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
 # SENTIMENT_TREND_AGENT.py
 class SentimentTrendAgent:
     def __init__(self):

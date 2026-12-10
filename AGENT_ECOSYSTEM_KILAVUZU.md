@@ -19,7 +19,7 @@ Bu sistem, 1200+ ajan ekosisteminiz için tamamen yerel çalışan bir yönetim 
 
 ```bash
 # Proje dizinine gidin
-cd C:\Users\Habitat\Desktop\sosyal_imece
+cd C:\Users\Habitat\Desktop\sosyal_imece_kuresel_ekosistem
 
 # Sanal ortam oluşturun
 python -m venv .venv

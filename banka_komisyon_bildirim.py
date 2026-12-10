@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+import sys
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
 """
 TRM Banka Komisyon Bildirim Sistemi v5.2
 Manuel/webhook ile komisyon takibi ve Telegram+Discord bildirimi.

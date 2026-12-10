@@ -1,0 +1,13 @@
+{
+ "id": "20261209_120452_cevap_takip",
+ "tip": "cevap_takip",
+ "baslik": "Otonom: cevap_takip",
+ "durum": "tamamlandi",
+ "olusturma": "2026-12-09 12:04:52",
+ "bitis": "2026-12-09 12:04:55",
+ "parametre": {
+  "script": "C:\\Users\\Habitat\\Desktop\\sosyal_imece_kuresel_ekosistem\\TicaretAI\\cevap_takip.py"
+ },
+ "son_adim": "basladi",
+ "ozet": "script bitti rc=0"
+}

@@ -1,0 +1,4 @@
+{"tip": "istek", "method": "GET", "url": "https://api.telegram.org/", "egress": true, "sebep": "allowlist", "dry_run": true, "ts": "2026-11-28T12:05:32.807680"}
+{"tip": "istek", "method": "GET", "url": "https://ornek-kotu-site.xyz/", "egress": false, "sebep": "allowlist disi hedef: ornek-kotu-site.xyz", "dry_run": true, "ts": "2026-11-28T12:05:32.840267"}
+{"tip": "istek", "method": "GET", "url": "https://api.telegram.org/", "egress": true, "sebep": "allowlist", "dry_run": false, "ts": "2026-11-28T12:13:58.156682"}
+{"tip": "istek", "method": "GET", "url": "https://ornek-kotu-site.xyz/", "egress": false, "sebep": "allowlist disi hedef: ornek-kotu-site.xyz", "dry_run": false, "ts": "2026-11-28T12:13:59.128522"}

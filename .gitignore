@@ -67,3 +67,21 @@ Sosyal_Imece/data/osint/
 
 # Medya
 *.mp4
+
+# Local secrets & runtime data
+api_keys.json
+TicaretAI/data/
+Nirvana/Bio Rezonans Cihazı Şema ve Malzeme Listesi/Devinin Yaptığı*/
+data/nirvana_emniyet/yedek/
+*.db-shm
+*.db-wal
+*.db-journal
+
+# Arsivlenmis git deposu ve kisisel/buyuk dosyalar
+_git_arsiv/
+UTEYKDER_FAHRI_UYE_ARSIVI/
+UTEYKDER_UYE_BELGELER/
+data/avatars/
+SadTalker/
+.vendor/
+cloudflared.exe

@@ -1,0 +1,23 @@
+# Ortam değişkenleri (ASLA paylaşma!)
+.env
+.env.local
+.env.*.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+
+# Arşiv ve raporlar (kişisel veriler)
+arsiv/
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,5 @@
+[2026-12-09 12:05:47] İş başlatıldı: DERYA: baglanti testi: hicbir islem yapma, sadece tamam oldugunu so (tip=derya)
+[2026-12-09 12:05:47] DERYA ajanına sevk edildi: baglanti testi: hicbir islem yapma, sadece tamam oldugunu soyle ve bitir
+[2026-12-09 12:05:47] DERYA durum: clarifying (adım 0)
+[2026-12-09 12:06:02] DERYA durum: waiting (adım 1)
+[2026-12-09 12:07:51] Sunucu yeniden başladı — iş yarım kaldı olarak işaretlendi

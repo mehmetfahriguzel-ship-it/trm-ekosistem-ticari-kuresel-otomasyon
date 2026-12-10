@@ -1,0 +1,265 @@
+================================================================================
+        SOSYAL İMECE — BEŞLİ KONTROL PANELİ  ·  KULLANIM KILAVUZU
+================================================================================
+Dosya : SOSYAL_IMECE_PROJESI_BESLI_KONTROL_PANELI.html
+Sunucu: kontrol_merkezi.py  (Flask, varsayılan port 5000)
+Tarih : Aralık 2026
+================================================================================
+
+İÇİNDEKİLER
+  1) Paneli Nasıl Açarım?
+  2) Genel Kurallar (Ses, Kilit, Kısayollar)
+  3) SEKME 1 — 🚀 Ultimate Komuta Merkezi
+  4) SEKME 2 — 📊 Ana Gösterge Paneli
+  5) SEKME 3 — 🧠 Gelişmiş AI + SMDA Paneli
+  6) SEKME 4 — 🎛️ Komuta Merkezi / Drive Sosyal Paneli
+  7) SEKME 5 — 🤖 J.A.R.V.I.S. Agent Ecosystem
+  8) SEKME 6 — 🛒 TicaretAI Müşteri Avcısı
+  9) Canlı Monitör (Ayrı Pencere)
+ 10) Sık Karşılaşılan Sorunlar
+================================================================================
+
+
+1) PANELİ NASIL AÇARIM?
+--------------------------------------------------------------------------------
+YÖNTEM A — Sunucu ile (ÖNERİLEN, tüm özellikler çalışır):
+  1) sosyal_imece klasöründe  PANEL_BASLAT.bat  dosyasına çift tıklayın
+  2) Tarayıcıda  http://127.0.0.1:5000  açın
+  NOT: TRM paneli de aynı portu (5000) kullanır. TRM sunucusu açıksa
+       Sosyal İmece  http://127.0.0.1:5003  adresinden çalışır.
+
+YÖNTEM B — Dosyaya çift tıklama (file://):
+  Panel açılır ve tüm sekmeler görünür; ancak API gerektiren özellikler
+  (SMDA, monitör, metrikler, TicaretAI verileri) ancak arka planda
+  Sosyal İmece sunucusu çalışıyorsa veri çeker. Sunucu yoksa kartlar
+  boş/varsayılan değer gösterir — panel çökmez.
+
+ÖNEMLİ: Değişikliklerin görünmesi için tarayıcıda  Ctrl + F5  (hard
+refresh) yapın. Eski sürüm cache'de kalabilir.
+
+
+2) GENEL KURALLAR
+--------------------------------------------------------------------------------
+• AÇILIŞ KİLİDİ: Panel açıldığında tüm butonlar kilitlidir. Önce
+  "🔓 Volkan 001 AI Ajanı BAŞLAT" butonuna basın; sistem hazır olunca
+  butonlar aktifleşir. Kapatmak için "⏻ KAPAT".
+
+• SESLİ YARDIMCI (Volkan):
+  - "🔊 Ses Açma" butonuna basın → tarayıcı mikrofon/oturum izni ister,
+    izin verin. Sonrasında Volkan önemli olayları sesli bildirir
+    (başarı/hata/sonuç) ve sekme değişimlerinde anons yapar.
+  - "🔇 Ses Kapama" ile susturulur.
+  - Tarayıcı sesi engellerse site ayarlarından ses iznini açın.
+
+• KLAVYE KISAYOLLARI (input dışındayken):
+    1 → Ultimate Komuta     4 → Komuta Merkezi
+    2 → Ana Gösterge        5 → JARVIS Ekosistemi
+    3 → Gelişmiş AI+SMDA    6 → TicaretAI
+  Diğer tuşlar: Enter/Escape gibi kılavuz gezintisi için
+  "▲ Önceki / ▼ Sonraki" butonları da kullanılabilir.
+
+• SAĞ ALT KÖŞE: "📡 Canlı Hareketlilik" ve "🖥 Monitörü Masaüstünde Aç"
+  butonları Hızlı Eylemler kartındadır (artık sabit köşede değildir).
+
+
+3) SEKME 1 — 🚀 ULTIMATE KOMUTA MERKEZİ
+--------------------------------------------------------------------------------
+En üstteki genel bakış sekmesi. İçerik:
+
+  🏰 Sistemin 10 Kule Sağlık Durumu
+     NIRVANA kulesinin (1-10) sağlık raporu; /api/nirvana/saglik
+     verisini gösterir. "🔍 Yeniden Tara" ile taze rapor çekilir.
+
+  🛡️ Güvenlik Kalesi & Denetim Zinciri
+  ⚖️ Yasal Uyumluluk & Protokol
+     Emniyet kalkanı ve uyum denetim AI ajanlarının durumunu izler.
+
+  🧠 İl Bazlı Yoksulluk + %20 Refah Payı
+  💳 Ödeme Yöntemi & 55+ Emekli Havuzu
+     Sosyal İmece dağıtım havuzlarının analitik görünümü.
+
+  🌐 Çok Dilli Trafik (Son 24s)
+  📈 Canlı Telemetri Osiloskopu
+     Anlık CPU/RAM/WhatsApp hızı/AI skoru gibi metriklerin
+     canlı grafiksel gösterimi (5 sn'de bir yenilenir).
+
+  🧠 AI Modülü / 🎯 Dil Başına AI Doğruluk
+  ⏱️ Konuşma Süresi Dağılımı
+  📈 AI + Sosyal Osiloskop (5 Kanal)
+     AI doğruluk oranları ve kanal bazlı performans.
+
+  💠 Bütünleşik Sağlık Endeksi
+     Tek bir skorla sistemin genel sağlık durumu.
+
+
+4) SEKME 2 — 📊 ANA GÖSTERGE PANELİ
+--------------------------------------------------------------------------------
+Sistemin "kokpit" ekranı. Üstte hızlı eylemler, altta detay kartları:
+
+  🛠️ Hızlı Eylemler
+     • WhatsApp Köprüsü Test  → köprü bağlantısını dener
+     • 🔄 Yenile              → tüm verileri tazeler
+     • 📋 Logları Görüntüle   → konuşma loglarını açar
+     • 📡 Canlı Hareketlilik  → canlı monitör döngüsünü başlatır/durdurur
+     • 🖥 Monitörü Masaüstünde Aç → monitörü ayrı pencerede açar
+
+  📥 Gelen İmece Talepleri / ✅ Çözülen Destek Biletleri
+  🛰️ Aktif İletişim Ajanları
+     Destek bilet istatistikleri ve aktif iletişim ajanı sayısı.
+
+  📡 Canlı Mesaj Trafiği & Son Aktiviteler
+     Son gelen mesajlar ve sistem aktivitelerinin akan listesi.
+
+  ⚠️ Canlı Dağıtım Onayı
+     SMDA gerçek dağıtım için onay kapısı. "Evet, Yayınla" gerçek
+     (geri alınamaz) gönderim yapar; "Vazgeç" iptal eder.
+     Test için "SMDA Test (Dry Run)" kullanın — hiçbir şey göndermez.
+
+  🏰 10 Kule + 🛡️ Güvenlik Kalesi + 📅 SMDA Döngü Takvimi
+     Gelişmiş sekmedeki yapıların özet görünümleri.
+
+
+5) SEKME 3 — 🧠 GELİŞMİŞ AI + SMDA PANELİ
+--------------------------------------------------------------------------------
+Sosyal Medya Dağıtım Ajanı (SMDA) kontrol merkezi:
+
+  ⚙️ SMDA Hızlı Kontrol
+     • SMDA Test (Dry Run) → dağıtımı simüle eder, gerçek gönderim YOK
+     • Canlı Dağıtım ⚠️    → gerçek gönderim (onay ister)
+
+  ⚙️ SMDA Tam Kontrol Paneli
+     • Başlat / Durdur       → SMDA döngüsünü kontrol eder
+     • Dry-Run Test         → güvenli deneme
+     • Özel dakika girişi   → döngü aralığını kendiniz belirlersiniz
+
+  🖥️ SMDA Canlı Log
+     Dağıtım işlemlerinin anlık log akışı.
+
+  📅 SMDA Döngü Takvimi (Son 30 Gün)
+     Geçmiş dağıtım döngülerinin takvimi.
+
+  📢 Platform Kontrolü
+     Hangi platformların (Telegram, WhatsApp, Facebook, Instagram,
+     TikTok, YouTube, Bloglar) aktif olduğunu açıp kapatır.
+     "Hepsine Yayınla" seçili platformlara toplu gönderim başlatır.
+
+  🎬 Medya Üret (Ses + Görsel + Video)
+     Metinden ses (gTTS mp3), görsel ve video üretimi.
+     "📺 Canlı Medya" üretilen medyayı önizler.
+
+  📊 Platform Başarı Oranı
+  🗂️ Son 20 Dağıtım Batch'i
+     Geçmiş toplu dağıtımların tarih/adet/sonuç tablosu.
+
+  👑 CEO Yönetim Paneli — Erişim Onayı
+     Sisteme girmek isteyen kullanıcıları onaylama/reddetme,
+     pasife alma, oturum kapatma. CEO işlemleri için CEO_API_KEY
+     gerekir (üçlü onay butonları: onayla / pasif / çıkar).
+
+  🖥️ Canlı Konsol
+     Sistem mesajlarının aktığı konsol ekranı.
+
+
+6) SEKME 4 — 🎛️ KOMUTA MERKEZİ / DRIVE SOSYAL PANELİ
+--------------------------------------------------------------------------------
+Drive tabanlı sosyal medya operasyonu:
+
+  🐉 AKIŞ ALANI (Çalışan Ajanlar) — 1200 Ajan Canlı Akış & Radar
+     1200 ajanın canlı akışını ve radarı gösterir.
+     • 🔄 Ajanların Akışlarını Sıfırla
+     • 🎲 Ajanlara Rasgele Görev Ver
+     • 🔀 Bekleme Kuyruğunu Karıştır
+
+  🧠 REA Pipeline — AI Görev Çalıştırma
+     "🧠 AI Görevi Çalıştır" ile metin komutu girilir:
+     uzun görevler (>300 karakter veya "acil"/"kod" etiketi) çift
+     aşamalı REA hattından, kısalar DIRECT hattından geçer.
+     Tahmini süre ve batch ID döner.
+
+  🎙️ Sesli CEO Bildirimli Eylemler
+     Hazır konuşmalar: sistem durum raporu, ajan kapasite özeti,
+     vardiya kapanış bildirimi — tek tıkla sesli okunur.
+
+  Anlık Sistem Metrikleri / Radar Taraması
+  Aktif Ajan Görevleri / Marka Teklifleri / Müşteri Talepleri
+  Takvim & Görüşmeler / Gelir Akışı (7 Gün)
+  Ajan Kategori Dağılımı / Komut Akışı (Çift Yönlü)
+     JARVIS dashboard verilerinin komuta görünümü.
+
+  🚨 ACİL DURUM
+     Sistemi güvenli modda durdurur.
+
+
+7) SEKME 5 — 🤖 J.A.R.V.I.S. AGENT ECOSYSTEM
+--------------------------------------------------------------------------------
+JARVIS agent ekosisteminin tam arayüzü:
+
+  • Üstte komut çubuğu (jvCmdBar): "Volkan'a komut yazın"
+    örn: /durum, /ajanlar, /rapor → Enter veya 📨 GÖNDER
+  • 🎤 mikrofon düğmesiyle sesli komut
+  • "🔍 Hepsini İncele / ✅ Hepsi İncelendi" ile gelen talepleri
+    toplu işaretleme
+  • "🗑 Temizle" geçmişi sıfırlar
+  • Alt kısımda ajan kartları, teklifler, talepler, takvim,
+    gelir akışı ve komut akışı listeleri
+  • JARVIS köprüsü (Port 5001/8000 servisleri) çalışıyorsa canlı
+    veri; değilse demo modda açılır — panel çökmez.
+
+
+8) SEKME 6 — 🛒 TİCARETAI MÜŞTERİ AVCISI
+--------------------------------------------------------------------------------
+TRM paneliyle birebir aynı TicaretAI ekranı (iframe ile gömülü,
+/ticaret/panel.html):
+
+  📊 İstatistik kartları      → firma/kontak/kampanya/taslak sayıları
+  🚀 TEK TIKLA TAM OTOMASYON → ürün+ülke gir → firma bul → ulaş →
+                               sözleşme; "✉ Gerçekten gönder" işaretli
+                               ise SMTP ile gerçek e-posta atar
+  📄 Komisyon Sözleşmeleri    → taslak/gönderildi/onaylandı durumları
+  📇 Firmalar                 → ekle, web'den ara, CSV/JSON içe aktar,
+                               dışa aktar, sil, rol filtrele
+  ✉️ E-posta Taslakları       → 12+ dilde taslak, çeviri, takip planı,
+                               SMTP test, "yanit" işaretleme
+  📈 Aktivite Akışı           → mini CRM günlüğü
+  🎤 Mikrofon                 → sesli firma/arama komutları
+  Ayarlar                     → SMTP bilgileri (şifre "***" olarak
+                               maskelenir, boş bırakılırsa korunur)
+
+  ÖNEMLİ: Sekmeye ilk tıkladığınızda sunucu otomatik tespit edilir
+  (port 5000 veya 5003). Sunucu kapalıysa "TicaretAI sunucusu
+  bulunamadı" mesajı çıkar — PANEL_BASLAT.bat çalıştırın.
+  E-posta gerçekten göndermek için Ayarlar'dan SMTP girin
+  (örn. Gmail: smtp.gmail.com / 587 / uygulama şifresi).
+
+
+9) CANLI MONİTÖR (AYRI PENCERE)
+--------------------------------------------------------------------------------
+"📡 Canlı Hareketlilik" veya "🖥 Monitörü Masaüstünde Aç" →
+http://127.0.0.1:5000/canli_monitor adresini ayrı pencerede açar.
+Gerçek iş döngüsü adımlarını (ürün_veri → analiz → sağlık → durum)
+ve olay akışını gösterir; 4 saniyede bir kendini yeniler.
+
+
+10) SIK KARŞILAŞILAN SORUNLAR
+--------------------------------------------------------------------------------
+• Sekme/panel görünmüyor        → Ctrl+F5 (hard refresh)
+• Butonlar tıklanmıyor          → Önce "🔓 Volkan 001 AI Ajanı BAŞLAT"
+• Panel bomboş/varsayılan değer → Sunucu çalışmıyor; PANEL_BASLAT.bat
+• :5000'de TRM paneli açılıyor  → TRM sunucusu açık; SI için :5003
+• TicaretAI boş ekran           → PANEL_BASLAT.bat çalışıyor mu?
+                                  Sekmeye tekrar tıklayın (tekrar yoklar)
+• Ses çalışmıyor                → "🔊 Ses Açma"ya basıp tarayıcı izni verin
+• WhatsApp/Telegram gitmiyor    → köprü servisi (Port 8000) çalışmalı;
+                                  "WhatsApp Köprüsü Test" ile deneyin
+• JARVIS verileri demo          → Port 5001/8000 servisleri kapalı;
+                                  normaldir, panel yine de açılır
+• 400/500 hataları              → F12 → Console/Network sekmesindeki
+                                  kırmızı hatayı not edin
+
+================================================================================
+Ek Notlar:
+  • API anahtarları asla HTML içine yazılmaz; DPAPI kasa veya ortam
+    değişkenleri kullanılır (99_Guvenli_Kasa).
+  • CEO işlemleri CEO_API_KEY gerektirir.
+  • Bu panel tamamen yereldir (127.0.0.1) — internete açık değildir.
+================================================================================

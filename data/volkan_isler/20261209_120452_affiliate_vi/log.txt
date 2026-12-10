@@ -1,0 +1,4 @@
+[2026-12-09 12:04:52] İş başlatıldı: Otonom: affiliate_video (tip=affiliate_video)
+[2026-12-09 12:04:52] Zamanlayıcı tetikledi (11:00)
+zaten var: C:\Users\Habitat\Desktop\sosyal_imece_kuresel_ekosistem\TicaretAI\data\affiliate_videolari\sampuan_500ml_20261209.mp4
+[2026-12-09 12:04:58] İş tamamlandi: script bitti rc=0

@@ -1,0 +1,13 @@
+{
+ "id": "20261209_120452_is_ilani",
+ "tip": "is_ilani",
+ "baslik": "Otonom: is_ilani",
+ "durum": "tamamlandi",
+ "olusturma": "2026-12-09 12:04:52",
+ "bitis": "2026-12-09 12:04:53",
+ "parametre": {
+  "script": "C:\\Users\\Habitat\\Desktop\\sosyal_imece_kuresel_ekosistem\\TicaretAI\\is_ilani_topla.py"
+ },
+ "son_adim": "basladi",
+ "ozet": "script bitti rc=0"
+}

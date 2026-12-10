@@ -68,5 +68,5 @@ with open("data/ariz_ped_rss_feed.xml", "w", encoding="utf-8") as f:
     f.write(rss_icerik)
 
 print("✅ Mükemmel! RSS dosyası 'data' klasörüne kusursuz formatla kaydedildi.")
-print("📂 Konum: C:\\Users\\Habitat\\Desktop\\trm-ekosistem-ticari-kuresel-otomasyon\\data\\ariz_ped_rss_feed.xml")
+print("📂 Konum: C:\\Users\\Habitat\\Desktop\\sosyal_imece_kuresel_ekosistem\\data\\ariz_ped_rss_feed.xml")
 print("\n💡 SON ADIM: Bu dosyayı alıp GitHub'daki deponuza sürükleyip bırakın ve 'Commit changes' deyin. Hepsi bu!")

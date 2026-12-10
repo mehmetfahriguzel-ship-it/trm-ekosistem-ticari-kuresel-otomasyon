@@ -1,0 +1,45 @@
+{
+  "format": "Shorts",
+  "urun": "Protein Tozu 1kg",
+  "kategori": "genel",
+  "durum": "ready_for_render",
+  "olusturma": "2026-11-28T14:10:48",
+  "sahneler": [
+    {
+      "saniye": "0-3",
+      "bolum": "hook",
+      "metin": "Gözünüzle görün: Protein Tozu 1kg nasıl çalışıyor",
+      "gorsel_prompt": "Protein Tozu 1kg — hook sahnesi, 9:16, profesyonel ışık"
+    },
+    {
+      "saniye": "3-8",
+      "bolum": "problem",
+      "metin": "İhtiyaç duyulan ürünü güvenilir, uygun fiyatlı ve hızlı kargo ile bulmak zor.",
+      "gorsel_prompt": "Protein Tozu 1kg — problem sahnesi, 9:16, profesyonel ışık"
+    },
+    {
+      "saniye": "8-18",
+      "bolum": "solution",
+      "metin": "Çözüm: Protein Tozu 1kg. Doğrulanmış tedarikçi + şeffaf fiyat + kolay iade ile risksiz alışveriş. Sadece 550.00.",
+      "gorsel_prompt": "Protein Tozu 1kg — solution sahnesi, 9:16, profesyonel ışık"
+    },
+    {
+      "saniye": "18-25",
+      "bolum": "proof",
+      "metin": "Kanıt: Gerçek ürün videosu + müşteri puanı + iade garantisi.",
+      "gorsel_prompt": "Protein Tozu 1kg — proof sahnesi, 9:16, profesyonel ışık"
+    },
+    {
+      "saniye": "25-30",
+      "bolum": "cta",
+      "metin": "Açıklamadaki linkten ulaşın Bugün alın, yarın kargo → https://www.trendurunlermarket.com/protein-tozu",
+      "gorsel_prompt": "Protein Tozu 1kg — cta sahnesi, 9:16, profesyonel ışık"
+    }
+  ],
+  "metin": "Gözünüzle görün: Protein Tozu 1kg nasıl çalışıyor İhtiyaç duyulan ürünü güvenilir, uygun fiyatlı ve hızlı kargo ile bulmak zor. Çözüm: Protein Tozu 1kg. Doğrulanmış tedarikçi + şeffaf fiyat + kolay iade ile risksiz alışveriş. Sadece 550.00. Kanıt: Gerçek ürün videosu + müşteri puanı + iade garantisi. Açıklamadaki linkten ulaşın Bugün alın, yarın kargo → https://www.trendurunlermarket.com/protein-tozu",
+  "cta_link": "https://www.trendurunlermarket.com/protein-tozu",
+  "uyumlu_moduller": [
+    "short_video_synthesizer.py (script alani)",
+    "uretim_motoru.py (gorsel_prompt -> kling)"
+  ]
+}

@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
 """
 TRM Monitor v5.0 - Madde 16: Gercek zamanli log sistemi, hata paneli,
 servis saglik kontrolu, alarm sistemi.

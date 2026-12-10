@@ -1,0 +1,45 @@
+{
+  "format": "Shorts",
+  "urun": "Doğal Bal 1kg",
+  "kategori": "mutfak",
+  "durum": "ready_for_render",
+  "olusturma": "2026-11-28T14:10:48",
+  "sahneler": [
+    {
+      "saniye": "0-3",
+      "bolum": "hook",
+      "metin": "Bu fırsat uzun sürmez: Doğal Bal 1kg",
+      "gorsel_prompt": "Doğal Bal 1kg — hook sahnesi, 9:16, profesyonel ışık"
+    },
+    {
+      "saniye": "3-8",
+      "bolum": "problem",
+      "metin": "Pazardan alınan ürünlerin içeriği ve kaynağı belirsiz; sağlıklı beslenmek zor.",
+      "gorsel_prompt": "Doğal Bal 1kg — problem sahnesi, 9:16, profesyonel ışık"
+    },
+    {
+      "saniye": "8-18",
+      "bolum": "solution",
+      "metin": "Çözüm: Doğal Bal 1kg. Organik sertifikalı, kaynağı bilinen doğal ürün; kontrollü üretim zinciri. Sadece 320.00.",
+      "gorsel_prompt": "Doğal Bal 1kg — solution sahnesi, 9:16, profesyonel ışık"
+    },
+    {
+      "saniye": "18-25",
+      "bolum": "proof",
+      "metin": "Kanıt: Sertifika bilgisi + üretici detayı + müşteri yorumları.",
+      "gorsel_prompt": "Doğal Bal 1kg — proof sahnesi, 9:16, profesyonel ışık"
+    },
+    {
+      "saniye": "25-30",
+      "bolum": "cta",
+      "metin": "Link profilde 👆 Bugün alın, yarın kargo → https://www.trendurunlermarket.com/dogal-bal",
+      "gorsel_prompt": "Doğal Bal 1kg — cta sahnesi, 9:16, profesyonel ışık"
+    }
+  ],
+  "metin": "Bu fırsat uzun sürmez: Doğal Bal 1kg Pazardan alınan ürünlerin içeriği ve kaynağı belirsiz; sağlıklı beslenmek zor. Çözüm: Doğal Bal 1kg. Organik sertifikalı, kaynağı bilinen doğal ürün; kontrollü üretim zinciri. Sadece 320.00. Kanıt: Sertifika bilgisi + üretici detayı + müşteri yorumları. Link profilde 👆 Bugün alın, yarın kargo → https://www.trendurunlermarket.com/dogal-bal",
+  "cta_link": "https://www.trendurunlermarket.com/dogal-bal",
+  "uyumlu_moduller": [
+    "short_video_synthesizer.py (script alani)",
+    "uretim_motoru.py (gorsel_prompt -> kling)"
+  ]
+}

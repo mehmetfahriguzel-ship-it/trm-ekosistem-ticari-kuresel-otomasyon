@@ -11,7 +11,7 @@ echo ✅ Eski surecler temizlendi
 echo.
 
 echo [2/2] Streamlit uygulamasi baslatiliyor...
-cd /d "C:\Users\Habitat\Desktop\sosyal_imece"
+cd /d "C:\Users\Habitat\Desktop\sosyal_imece_kuresel_ekosistem"
 streamlit run app.py
 
 pause

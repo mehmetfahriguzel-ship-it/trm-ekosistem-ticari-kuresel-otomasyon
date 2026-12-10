@@ -1,0 +1,131 @@
+{
+  "timestamp": "2026-11-28T12:16:11.519735",
+  "ajan": "nirvana_uyum_denetim",
+  "kritik_dosyalar": {
+    "panel_html": true,
+    "backend": true
+  },
+  "flask_rota_sayisi": 44,
+  "panel_endpoint_sayisi": 28,
+  "eslesen_endpoint": [
+    "/ai/test",
+    "/api/agents",
+    "/api/brand-offers",
+    "/api/customer-requests",
+    "/api/dashboard",
+    "/api/meetings",
+    "/api/metrics",
+    "/api/nirvana/saglik",
+    "/api/revenue",
+    "/api/system/start",
+    "/api/system/stop",
+    "/ceo/active-sessions",
+    "/ceo/approve-all-pending",
+    "/ceo/approve-login",
+    "/ceo/close-all-sessions",
+    "/ceo/force-logout",
+    "/ceo/passive-user",
+    "/ceo/pending-requests",
+    "/health",
+    "/logs/conversation",
+    "/metrics/multilang",
+    "/metrics/realtime",
+    "/panel/social/run",
+    "/panel/volkan/speak",
+    "/social/media/generate",
+    "/social/stop-loop",
+    "/volkan/speak",
+    "/webhook/test"
+  ],
+  "eksik_endpoint": [],
+  "bat_sorunlari": [],
+  "json_sorunlari": [],
+  "allowlist_uyumsuz_hostlar": [
+    {
+      "host": "console.cloud.google.com",
+      "allowlist": false,
+      "onem": "bilgi"
+    },
+    {
+      "host": "docs.docker.com",
+      "allowlist": false,
+      "onem": "bilgi"
+    },
+    {
+      "host": "example.com",
+      "allowlist": false,
+      "onem": "bilgi"
+    },
+    {
+      "host": "fb.com",
+      "allowlist": false,
+      "onem": "bilgi"
+    },
+    {
+      "host": "git-scm.com",
+      "allowlist": false,
+      "onem": "bilgi"
+    },
+    {
+      "host": "heroku.com",
+      "allowlist": false,
+      "onem": "bilgi"
+    },
+    {
+      "host": "myaccount.google.com",
+      "allowlist": false,
+      "onem": "bilgi"
+    },
+    {
+      "host": "nssm.cc",
+      "allowlist": false,
+      "onem": "bilgi"
+    },
+    {
+      "host": "ornek-kotu-site.xyz",
+      "allowlist": false,
+      "onem": "bilgi"
+    },
+    {
+      "host": "partners.viber.com",
+      "allowlist": false,
+      "onem": "bilgi"
+    },
+    {
+      "host": "proxy1.nirvana-network.internal",
+      "allowlist": false,
+      "onem": "bilgi"
+    },
+    {
+      "host": "proxy2.nirvana-network.internal",
+      "allowlist": false,
+      "onem": "bilgi"
+    },
+    {
+      "host": "proxy3.nirvana-network.internal",
+      "allowlist": false,
+      "onem": "bilgi"
+    },
+    {
+      "host": "railway.app",
+      "allowlist": false,
+      "onem": "bilgi"
+    },
+    {
+      "host": "render.com",
+      "allowlist": false,
+      "onem": "bilgi"
+    },
+    {
+      "host": "schemas.microsoft.com",
+      "allowlist": false,
+      "onem": "bilgi"
+    },
+    {
+      "host": "www.w3.org",
+      "allowlist": false,
+      "onem": "bilgi"
+    }
+  ],
+  "durum": "UYUMLU"
+}

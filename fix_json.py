@@ -19,4 +19,4 @@ def fix_jsons(root_dir):
                             with open(filepath, 'w', encoding='utf-8') as fw: json.dump({}, fw, indent=4, ensure_ascii=False)  
                 except: pass  
 print('--- JSON Mutabakat Taramasi Tamamlandi ---')  
-fix_jsons(r'C:\Users\Habitat\Desktop\trm-ekosistem-ticari-kuresel-otomasyon') 
+fix_jsons(r'C:\Users\Habitat\Desktop\sosyal_imece_kuresel_ekosistem') 

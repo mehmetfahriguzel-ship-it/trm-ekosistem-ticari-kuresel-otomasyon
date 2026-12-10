@@ -1,0 +1,45 @@
+{
+  "format": "Shorts",
+  "urun": "Nemlendirici Krem 50ml",
+  "kategori": "bakım",
+  "durum": "ready_for_render",
+  "olusturma": "2026-11-28T14:10:48",
+  "sahneler": [
+    {
+      "saniye": "0-3",
+      "bolum": "hook",
+      "metin": "Stoklar tükenmeden Nemlendirici Krem 50ml elinizde olsun",
+      "gorsel_prompt": "Nemlendirici Krem 50ml — hook sahnesi, 9:16, profesyonel ışık"
+    },
+    {
+      "saniye": "3-8",
+      "bolum": "problem",
+      "metin": "Marketteki temizlik/bakım ürünleri ya aşırı kimyasal ya da etkisiz.",
+      "gorsel_prompt": "Nemlendirici Krem 50ml — problem sahnesi, 9:16, profesyonel ışık"
+    },
+    {
+      "saniye": "8-18",
+      "bolum": "solution",
+      "metin": "Çözüm: Nemlendirici Krem 50ml. Konsantre formül; az miktarda daha uzun süre kullanım, cilt dostu içerik. Sadece 180.00.",
+      "gorsel_prompt": "Nemlendirici Krem 50ml — solution sahnesi, 9:16, profesyonel ışık"
+    },
+    {
+      "saniye": "18-25",
+      "bolum": "proof",
+      "metin": "Kanıt: Önce/sonra kullanımı + içerik listesi şeffaflığı.",
+      "gorsel_prompt": "Nemlendirici Krem 50ml — proof sahnesi, 9:16, profesyonel ışık"
+    },
+    {
+      "saniye": "25-30",
+      "bolum": "cta",
+      "metin": "Sepete ekle, link aşağıda Stoklar sınırlı — acele edin → https://www.trendurunlermarket.com/nemlendirici-krem",
+      "gorsel_prompt": "Nemlendirici Krem 50ml — cta sahnesi, 9:16, profesyonel ışık"
+    }
+  ],
+  "metin": "Stoklar tükenmeden Nemlendirici Krem 50ml elinizde olsun Marketteki temizlik/bakım ürünleri ya aşırı kimyasal ya da etkisiz. Çözüm: Nemlendirici Krem 50ml. Konsantre formül; az miktarda daha uzun süre kullanım, cilt dostu içerik. Sadece 180.00. Kanıt: Önce/sonra kullanımı + içerik listesi şeffaflığı. Sepete ekle, link aşağıda Stoklar sınırlı — acele edin → https://www.trendurunlermarket.com/nemlendirici-krem",
+  "cta_link": "https://www.trendurunlermarket.com/nemlendirici-krem",
+  "uyumlu_moduller": [
+    "short_video_synthesizer.py (script alani)",
+    "uretim_motoru.py (gorsel_prompt -> kling)"
+  ]
+}

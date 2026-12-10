@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TicaretAI — Çevrimdışı Panel</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#070b14;color:#dfe8f5;font-family:'Segoe UI',Arial,sans-serif;font-size:14px}
+  .wrap{max-width:1200px;margin:0 auto;padding:18px}
+  .top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+  .top h1{font-size:20px;color:#4fc3ff}
+  .badge{background:#1b2a44;color:#8fd3ff;border:1px solid #2a4a77;border-radius:20px;padding:4px 12px;font-size:12px}
+  .badge.off{background:#3a1d1d;color:#ff9d9d;border-color:#7a3a3a}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px}
+  .card{background:#0e1524;border:1px solid #1e2c48;border-radius:10px;padding:14px}
+  .card .n{font-size:26px;font-weight:700;color:#4fc3ff}
+  .card .l{font-size:12px;color:#8fa3c0;margin-top:4px}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  .tabs button{background:#0e1524;border:1px solid #1e2c48;color:#8fa3c0;padding:8px 16px;border-radius:8px;cursor:pointer;font-size:13px}
+  .tabs button.on{background:#16324f;color:#4fc3ff;border-color:#2a6aa0}
+  table{width:100%;border-collapse:collapse;background:#0e1524;border-radius:10px;overflow:hidden}
+  th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #1e2c48;font-size:13px}
+  th{background:#12203a;color:#8fd3ff;font-size:12px;text-transform:uppercase}
+  tr:hover td{background:#14233c}
+  .pill{padding:2px 10px;border-radius:12px;font-size:11px;font-weight:600}
+  .p-yeni{background:#1d3a5f;color:#7fd0ff}.p-iletisim{background:#3a3013;color:#ffd97f}
+  .p-teklif{background:#2a1d4a;color:#c9a8ff}.p-kazanildi{background:#1d3a24;color:#8fe6a8}
+  .p-kaybedildi{background:#3a1d1d;color:#ff9d9d}
+  input,select,textarea{background:#0a101d;border:1px solid #1e2c48;color:#dfe8f5;border-radius:8px;padding:8px 10px;font-size:13px;width:100%}
+  textarea{min-height:110px;resize:vertical;font-family:Consolas,monospace}
+  .btn{background:#1a4a80;color:#fff;border:none;border-radius:8px;padding:9px 18px;cursor:pointer;font-size:13px;font-weight:600}
+  .btn:hover{background:#2560a8}
+  .btn2{background:#22314d;color:#a8c4e8;border:1px solid #2a4a77}
+  .btn2:hover{background:#2a4060}
+  .btn-sm{padding:4px 10px;font-size:12px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .row>*{flex:1;min-width:140px}
+  .panel{background:#0e1524;border:1px solid #1e2c48;border-radius:10px;padding:16px;margin-bottom:14px}
+  .panel h3{color:#8fd3ff;font-size:14px;margin-bottom:10px}
+  .note{background:#1b2a44;border-left:3px solid #4fc3ff;padding:10px 14px;border-radius:0 8px 8px 0;font-size:13px;color:#a8c4e8;margin-bottom:14px}
+  .log{max-height:220px;overflow-y:auto;font-family:Consolas,monospace;font-size:12px;color:#7f95b8}
+  .log div{padding:3px 0;border-bottom:1px solid #16233c}
+  .empty{color:#5f7396;text-align:center;padding:24px;font-size:13px}
+  .score{font-weight:700}
+  .sc-high{color:#8fe6a8}.sc-mid{color:#ffd97f}.sc-low{color:#ff9d9d}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>🤝 TicaretAI — Küresel Ticaret Avcısı</h1>
+    <span class="badge off">⚡ ÇEVRİMDIŞI MOD — canlı sunucu kapalı, yerel verilerle çalışıyor</span>
+    <span class="badge">Veriler: tarayıcı belleği (localStorage)</span>
+  </div>
+
+  <div class="note">Canlı TicaretAI sunucusu (port 5003/5002) çalışmadığı için bu panel <b>çevrimdışı demo modunda</b> açıldı. Firma ekleme, taslak üretimi ve raporlar çalışır; veriler bu tarayıcıda saklanır. Sunucu açıldığında ana panel sekmesi otomatik olarak canlı sürüme geçer.</div>
+
+  <div class="grid" id="statsGrid"></div>
+
+  <div class="tabs">
+    <button data-t="firmalar" class="on">🏢 Firmalar</button>
+    <button data-t="taslaklar">✉️ E-posta Taslakları</button>
+    <button data-t="kampanyalar">📣 Kampanyalar</button>
+    <button data-t="rapor">📊 Raporlar</button>
+    <button data-t="ayarlar">⚙️ Ayarlar</button>
+  </div>
+
+  <div id="tabFirmalar" class="panel">
+    <h3>Potansiyel Firma Havuzu</h3>
+    <div class="row">
+      <input id="fSearch" placeholder="Firma / ülke / sektör ara…" oninput="renderFirmalar()">
+      <select id="fDurum" onchange="renderFirmalar()">
+        <option value="">Tüm durumlar</option>
+        <option>Yeni</option><option>İletişim</option><option>Teklif</option><option>Kazanıldı</option><option>Kaybedildi</option>
+      </select>
+      <select id="fSkor" onchange="renderFirmalar()">
+        <option value="">Tüm skorlar</option><option value="80">Skor ≥ 80</option><option value="60">Skor ≥ 60</option>
+      </select>
+    </div>
+    <div id="firmaTable"></div>
+  </div>
+
+  <div id="tabTaslaklar" class="panel" style="display:none">
+    <h3>E-posta Taslağı Oluştur</h3>
+    <div class="row">
+      <select id="tFirma"></select>
+      <select id="tTip">
+        <option value="tanitim">Tanıtım / İlk Temas</option>
+        <option value="takip">Takip (Follow-up)</option>
+        <option value="teklif">Teklif Sunumu</option>
+      </select>
+      <input id="tKonu" placeholder="Konu (opsiyonel)">
+    </div>
+    <textarea id="tGovde" placeholder="Taslak burada üretilecek…"></textarea>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" onclick="taslakUret()">⚙️ Taslak Üret</button>
+      <button class="btn btn2" onclick="taslakKaydet()">💾 Taslaklara Kaydet</button>
+      <button class="btn btn2" onclick="taslakKopyala()">📋 Kopyala</button>
+    </div>
+    <h3 style="margin-top:16px">Kayıtlı Taslaklar</h3>
+    <div id="taslakListe"></div>
+  </div>
+
+  <div id="tabKampanyalar" class="panel" style="display:none">
+    <h3>Kampanya Oluştur (Çevrimdışı Plan)</h3>
+    <div class="row">
+      <input id="kAd" placeholder="Kampanya adı (örn: Alman Perakende Seferi)">
+      <select id="kUlke"><option>Almanya</option><option>Hollanda</option><option>İngiltere</option><option>Fransa</option><option>ABD</option><option>Brezilya</option><option>Katar</option></select>
+      <select id="kHedef"><option>Toptan Alıcı</option><option>Distribütör</option><option>Zincir Mağaza</option><option>E-ihracat</option></select>
+    </div>
+    <button class="btn" onclick="kampanyaOlustur()">🚀 Kampanya Planı Oluştur</button>
+    <div id="kampanyaListe" style="margin-top:14px"></div>
+  </div>
+
+  <div id="tabRapor" class="panel" style="display:none">
+    <h3>Haftalık Satış / Pazarlama Raporu</h3>
+    <div id="raporIcerik"></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn btn2" onclick="raporGoster()">🔄 Yenile</button>
+      <button class="btn btn2" onclick="csvIndir()">⬇️ CSV İndir</button>
+    </div>
+  </div>
+
+  <div id="tabAyarlar" class="panel" style="display:none">
+    <h3>Çevrimdışı Mod Bilgileri</h3>
+    <p style="color:#8fa3c0;font-size:13px;line-height:1.7">
+      • Bu panel sunucu olmadan çalışır; veriler yalnızca bu tarayıcıda saklanır.<br>
+      • Canlı AI taslak üretimi, e-posta gönderimi ve gerçek firma taraması için <b>Kontrol Merkezi sunucusu</b> gerekir.<br>
+      • Sunucu açıldığında ana panel otomatik olarak canlı TicaretAI'ye geçer (10 sn içinde).<br>
+      • Verileri sıfırlamak için aşağıdaki düğmeyi kullanın.
+    </p>
+    <button class="btn" style="background:#7a3a3a;margin-top:12px" onclick="verileriSifirla()">🗑 Tüm Yerel Verileri Sil</button>
+  </div>
+</div>
+
+<script>
+const LS_KEY = "ticaretai_offline_v1";
+const ORNEK = [
+  {firma:"Metro AG",ulke:"Almanya",sektor:"Perakende Zinciri",skor:92,durum:"Yeni",not:"40+ ülke, gıda+ev eşyası"},
+  {firma:"Carrefour",ulke:"Fransa",sektor:"Zincir Mağaza",skor:88,durum:"Yeni",not:"Avrupa lideri, franchise modeli"},
+  {firma:"Ahold Delhaize",ulke:"Hollanda",sektor:"Perakende",skor:85,durum:"İletişim",not:"Albert Heijn, bol.com grubu"},
+  {firma:"Tesco PLC",ulke:"İngiltere",sektor:"Zincir Mağaza",skor:83,durum:"Yeni",not:"Dünyanın 3. büyük perakendecisi"},
+  {firma:"REWE Group",ulke:"Almanya",sektor:"Perakende",skor:80,durum:"Teklif",not:"Yayıncı da, güçlü marka"},
+  {firma:"Migros Ticaret",ulke:"Türkiye",sektor:"Perakende",skor:78,durum:"İletişim",not:"Yerel köprü firma"},
+  {firma:"Coop Italia",ulke:"İtalya",sektor:"Kooperatif Perakende",skor:75,durum:"Yeni",not:"7.000+ mağaza"},
+  {firma:"ICA Gruppen",ulke:"İsveç",sektor:"Perakende",skor:72,durum:"Yeni",not:"Nordik pazar giriş kapısı"},
+  {firma:"Spar International",ulke:"Hollanda",sektor:"Franchise Perakende",skor:70,durum:"Teklif",not:"Global franchise ağı"},
+  {firma:"Kesko",ulke:"Finlandiya",sektor:"Perakende",skor:68,durum:"Yeni",not:"K-Group, Baltık erişimi"},
+  {firma:"Aldi Süd",ulke:"Almanya",sektor:"Diskont",skor:65,durum:"Yeni",not:"Sert fiyat politikası"},
+  {firma:"Lidl / Schwarz",ulke:"Almanya",sektor:"Diskont",skor:62,durum:"Kaybedildi",not:"Fiyat odaklı, zor pazar"},
+  {firma:"Runa Redir",ulke:"Brezilya",sektor:"E-ihracat",skor:60,durum:"Yeni",not:"LATAM köprüsü"}
+];
+function yukle(){
+  try{ const d = JSON.parse(localStorage.getItem(LS_KEY)); if(d && d.firmalar) return d; }catch(e){}
+  return {firmalar: ORNEK.slice(), taslaklar: [], kampanyalar: [], log: []};
+}
+let DB = yukle();
+function kaydet(){ localStorage.setItem(LS_KEY, JSON.stringify(DB)); }
+function logEkle(m){ DB.log.unshift(new Date().toLocaleTimeString("tr-TR")+" — "+m); DB.log = DB.log.slice(0,100); kaydet(); }
+
+function skorClass(s){ return s>=80?"sc-high":s>=60?"sc-mid":"sc-low"; }
+function durumPill(d){
+  const map={"Yeni":"p-yeni","İletişim":"p-iletisim","Teklif":"p-teklif","Kazanıldı":"p-kazanildi","Kaybedildi":"p-kaybedildi"};
+  return '<span class="pill '+(map[d]||"p-yeni")+'">'+d+'</span>';
+}
+function renderStats(){
+  const f=DB.firmalar, t=DB.taslaklar, k=DB.kampanyalar;
+  const kaz = f.filter(x=>x.durum==="Kazanıldı").length;
+  const avg = f.length? Math.round(f.reduce((a,b)=>a+b.skor,0)/f.length):0;
+  document.getElementById("statsGrid").innerHTML = [
+    [f.length,"Toplam Firma"],[f.filter(x=>x.durum==="Yeni").length,"Yeni Potansiyel"],
+    [t.length,"Taslak"],[k.length,"Kampanya"],[avg,"Ort. Skor"],[kaz,"Kazanılan"]
+  ].map(x=>'<div class="card"><div class="n">'+x[0]+'</div><div class="l">'+x[1]+'</div></div>').join("");
+}
+function renderFirmalar(){
+  const q=(document.getElementById("fSearch").value||"").toLowerCase();
+  const d=document.getElementById("fDurum").value, s=parseInt(document.getElementById("fSkor").value||"0");
+  const liste = DB.firmalar.filter(f=>
+    (!q || (f.firma+" "+f.ulke+" "+f.sektor).toLowerCase().includes(q)) &&
+    (!d || f.durum===d) && f.skor>=s);
+  document.getElementById("firmaTable").innerHTML = liste.length ?
+    '<table><tr><th>Firma</th><th>Ülke</th><th>Sektör</th><th>Skor</th><th>Durum</th><th>Not</th><th></th></tr>'+
+    liste.map((f,i)=>{const idx=DB.firmalar.indexOf(f);return '<tr><td><b>'+f.firma+'</b></td><td>'+f.ulke+'</td><td>'+f.sektor+'</td>'+
+      '<td class="score '+skorClass(f.skor)+'">'+f.skor+'</td><td>'+durumPill(f.durum)+'</td><td style="color:#8fa3c0">'+(f.not||"")+'</td>'+
+      '<td><button class="btn btn2 btn-sm" onclick="durumDegistir('+idx+')">Durum ▸</button> <button class="btn btn-sm" style="background:#3a1d1d" onclick="firmaSil('+idx+')">✕</button></td></tr>';}).join("")+"</table>"
+    : '<div class="empty">Firma bulunamadı.</div>';
+  const sel=document.getElementById("tFirma");
+  sel.innerHTML = DB.firmalar.map((f,i)=>'<option value="'+i+'">'+f.firma+' ('+f.ulke+', skor '+f.skor+')</option>').join("");
+}
+function durumDegistir(i){
+  const d=["Yeni","İletişim","Teklif","Kazanıldı","Kaybedildi"];
+  const cur=DB.firmalar[i].durum;
+  DB.firmalar[i].durum = d[(d.indexOf(cur)+1)%d.length];
+  logEkle(DB.firmalar[i].firma+" durumu → "+DB.firmalar[i].durum);
+  kaydet(); renderFirmalar(); renderStats();
+}
+function firmaSil(i){ if(confirm("'"+DB.firmalar[i].firma+"' silinsin mi?")){ DB.firmalar.splice(i,1); kaydet(); renderFirmalar(); renderStats(); logEkle("Firma silindi"); } }
+function taslakUret(){
+  const i=parseInt(document.getElementById("tFirma").value);
+  const f=DB.firmalar[i]; if(!f) return;
+  const tip=document.getElementById("tTip").value, konu=document.getElementById("tKonu").value.trim();
+  const sablon = {
+    tanitim:"Konu: Sosyal İmece Küresel Ekosistem — "+f.ulke+" pazarı için iş birliği fırsatı\n\nSayın "+f.firma+" Yetkilisi,\n\nSosyal İmece Küresel Ekosistem olarak "+f.ulke+" pazarında "+f.sektor.toLowerCase()+" sektöründe faaliyet gösteren firmanızla iş birliği yapmak istiyoruz. Skorunuz "+f.skor+"/100 olarak değerlendirildi.\n\nSize özel hazırladığımız ürün/servis teklifimizi paylaşmak için 15 dakikalık bir online toplantı öneriyoruz.\n\nSaygılarımızla,\nSosyal İmece Ekosistemi Ekibi",
+    takip:"Konu: Teklifimiz hakkında kısa hatırlatma\n\nSayın "+f.firma+" Yetkilisi,\n\nÖnceki iletişimimizde paylaştığımız teklifimiz hakkında bilginizi almak isteriz. "+f.ulke+" pazarındaki büyüme hedefleriniz doğrultusunda size özel koşullar hazırlayabiliriz.\n\nUygun bir zaman diliminde kısa bir görüşme için müsait misiniz?\n\nSaygılarımızla,\nSosyal İmece Ekosistemi Ekibi",
+    teklif:"Konu: Resmi teklif sunumumuz — "+f.firma+"\n\nSayın "+f.firma+" Yetkilisi,\n\nDeğerli değerlendirmeniz doğrultusunda "+f.ulke+" için hazırladığımız resmi teklifi ekte sunuyoruz. Teklifimiz fiyatlandırma, teslimat takvimi ve satış sonrası destek koşullarını kapsamaktadır.\n\nSorularınız için her zaman ulaşabilirsiniz.\n\nSaygılarımızla,\nSosyal İmece Ekosistemi Ekibi"
+  }[tip];
+  document.getElementById("tGovde").value = konu ? "Konu: "+konu+"\n\n"+sablon.split("\n").slice(1).join("\n") : sablon;
+  logEkle("Taslak üretildi: "+f.firma+" ("+tip+")");
+}
+function taslakKaydet(){
+  const g=document.getElementById("tGovde").value.trim(); if(!g){alert("Önce taslak üretin.");return;}
+  const i=parseInt(document.getElementById("tFirma").value);
+  DB.taslaklar.unshift({firma:DB.firmalar[i].firma, tip:document.getElementById("tTip").value, tarih:new Date().toLocaleString("tr-TR"), metin:g});
+  kaydet(); renderTaslaklar(); logEkle("Taslak kaydedildi: "+DB.firmalar[i].firma);
+}
+function taslakKopyala(){ const g=document.getElementById("tGovde"); g.select(); document.execCommand("copy"); alert("Kopyalandı."); }
+function taslakSil(i){ DB.taslaklar.splice(i,1); kaydet(); renderTaslaklar(); }
+function renderTaslaklar(){
+  document.getElementById("taslakListe").innerHTML = DB.taslaklar.length ?
+    DB.taslaklar.map((t,i)=>'<div class="panel" style="margin-bottom:10px"><b>'+t.firma+'</b> <span style="color:#5f7396">· '+t.tip+' · '+t.tarih+'</span><pre style="white-space:pre-wrap;font-size:12px;color:#a8c4e8;margin-top:8px;font-family:inherit">'+t.metin.replace(/</g,"&lt;")+'</pre><button class="btn btn-sm" style="background:#3a1d1d" onclick="taslakSil('+i+')">Sil</button></div>').join("")
+    : '<div class="empty">Henüz taslak yok. Firmalar sekmesinden taslak üretin.</div>';
+}
+function kampanyaOlustur(){
+  const ad=document.getElementById("kAd").value.trim()||("Kampanya-"+Date.now());
+  const ulke=document.getElementById("kUlke").value, hedef=document.getElementById("kHedef").value;
+  const aday=DB.firmalar.filter(f=>f.ulke.toLowerCase().includes(ulke.toLowerCase().slice(0,3))||f.skor>=75).slice(0,5);
+  const k={ad,ulke,hedef,tarih:new Date().toLocaleString("tr-TR"),hedefler:aday.map(f=>f.firma)};
+  DB.kampanyalar.unshift(k); kaydet(); renderKampanyalar(); renderStats();
+  logEkle("Kampanya oluşturuldu: "+ad+" ("+aday.length+" hedef firma)");
+}
+function renderKampanyalar(){
+  document.getElementById("kampanyaListe").innerHTML = DB.kampanyalar.length ?
+    DB.kampanyalar.map(k=>'<div class="panel" style="margin-bottom:10px"><b>'+k.ad+'</b> <span style="color:#5f7396">· '+k.ulke+' · '+k.hedef+' · '+k.tarih+'</span><div style="margin-top:6px;color:#a8c4e8;font-size:13px">Hedef firmalar: '+(k.hedefler.join(", ")||"—")+'</div></div>').join("")
+    : '<div class="empty">Henüz kampanya yok.</div>';
+}
+function raporGoster(){
+  const f=DB.firmalar;
+  const durumSay={}; f.forEach(x=>durumSay[x.durum]=(durumSay[x.durum]||0)+1);
+  const ulkeSay={}; f.forEach(x=>ulkeSay[x.ulke]=(ulkeSay[x.ulke]||0)+1);
+  const top=[...f].sort((a,b)=>b.skor-a.skor).slice(0,5);
+  document.getElementById("raporIcerik").innerHTML =
+    '<div class="row"><div class="card"><div class="n">'+f.length+'</div><div class="l">Toplam firma</div></div>'+
+    '<div class="card"><div class="n">'+(durumSay["Kazanıldı"]||0)+'</div><div class="l">Kazanılan</div></div>'+
+    '<div class="card"><div class="n">'+DB.taslaklar.length+'</div><div class="l">Taslak</div></div></div>'+
+    '<h3 style="margin:10px 0 6px">Durum Dağılımı</h3><div style="color:#a8c4e8;font-size:13px">'+
+    Object.entries(durumSay).map(e=>e[0]+": "+e[1]).join(" · ")+'</div>'+
+    '<h3 style="margin:12px 0 6px">Ülke Dağılımı</h3><div style="color:#a8c4e8;font-size:13px">'+
+    Object.entries(ulkeSay).map(e=>e[0]+": "+e[1]).join(" · ")+'</div>'+
+    '<h3 style="margin:12px 0 6px">En Yüksek Skorlu 5 Firma</h3><table><tr><th>Firma</th><th>Ülke</th><th>Skor</th><th>Durum</th></tr>'+
+    top.map(x=>'<tr><td>'+x.firma+'</td><td>'+x.ulke+'</td><td class="score '+skorClass(x.skor)+'">'+x.skor+'</td><td>'+durumPill(x.durum)+'</td></tr>').join("")+"</table>";
+}
+function csvIndir(){
+  const satir=["Firma;Ulke;Sektor;Skor;Durum;Not"];
+  DB.firmalar.forEach(f=>satir.push([f.firma,f.ulke,f.sektor,f.skor,f.durum,(f.not||"").replace(/;/g,",")].join(";")));
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob(["\ufeff"+satir.join("\n")],{type:"text/csv;charset=utf-8"}));
+  a.download="ticaretai_firmalar.csv"; a.click();
+}
+function verileriSifirla(){ if(confirm("Tüm yerel veriler silinsin mi?")){ localStorage.removeItem(LS_KEY); location.reload(); } }
+
+const TAB_IDS = {firmalar:"tabFirmalar", taslaklar:"tabTaslaklar", kampanyalar:"tabKampanyalar", rapor:"tabRapor", ayarlar:"tabAyarlar"};
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("on")); b.classList.add("on");
+  Object.values(TAB_IDS).forEach(id=>document.getElementById(id).style.display="none");
+  document.getElementById(TAB_IDS[b.dataset.t]).style.display="";
+  if(b.dataset.t==="rapor") raporGoster();
+});
+renderStats(); renderFirmalar(); renderTaslaklar(); renderKampanyalar();
+</script>
+</body>
+</html>

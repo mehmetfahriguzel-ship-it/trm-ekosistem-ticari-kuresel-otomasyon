@@ -87,7 +87,7 @@ def _calistir(oid, urun, ulke, sektor, limit, komisyon, yonler, gonder, gonderen
                               f"{r['eklenen']} eklendi ({rol})")
                 except Exception as e:
                     _log(oid, f"  ⚠ arama hatası '{s}': {e}", "hata")
-                time.sleep(1)
+                time.sleep(4)
         _log(oid, f"Keşif bitti: {toplam_eklenen} yeni firma eklendi", "ok")
 
         # ── AŞAMA 2: SKOR + KAMPANYALAR ──────────────────

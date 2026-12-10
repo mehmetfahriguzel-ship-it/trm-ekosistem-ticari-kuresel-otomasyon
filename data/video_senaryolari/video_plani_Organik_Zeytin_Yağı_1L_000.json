@@ -1,0 +1,45 @@
+{
+  "format": "Shorts",
+  "urun": "Organik Zeytin Yağı 1L",
+  "kategori": "mutfak",
+  "durum": "ready_for_render",
+  "olusturma": "2026-11-28T14:10:48",
+  "sahneler": [
+    {
+      "saniye": "0-3",
+      "bolum": "hook",
+      "metin": "Organik Zeytin Yağı 1L kullananların 94%'i memnun",
+      "gorsel_prompt": "Organik Zeytin Yağı 1L — hook sahnesi, 9:16, profesyonel ışık"
+    },
+    {
+      "saniye": "3-8",
+      "bolum": "problem",
+      "metin": "Pazardan alınan ürünlerin içeriği ve kaynağı belirsiz; sağlıklı beslenmek zor.",
+      "gorsel_prompt": "Organik Zeytin Yağı 1L — problem sahnesi, 9:16, profesyonel ışık"
+    },
+    {
+      "saniye": "8-18",
+      "bolum": "solution",
+      "metin": "Çözüm: Organik Zeytin Yağı 1L. Organik sertifikalı, kaynağı bilinen doğal ürün; kontrollü üretim zinciri. Sadece 250.00.",
+      "gorsel_prompt": "Organik Zeytin Yağı 1L — solution sahnesi, 9:16, profesyonel ışık"
+    },
+    {
+      "saniye": "18-25",
+      "bolum": "proof",
+      "metin": "Kanıt: Sertifika bilgisi + üretici detayı + müşteri yorumları.",
+      "gorsel_prompt": "Organik Zeytin Yağı 1L — proof sahnesi, 9:16, profesyonel ışık"
+    },
+    {
+      "saniye": "25-30",
+      "bolum": "cta",
+      "metin": "Açıklamadaki linkten ulaşın Fırsatı kaçırmayın → https://www.trendurunlermarket.com/organik-zeytinyagi",
+      "gorsel_prompt": "Organik Zeytin Yağı 1L — cta sahnesi, 9:16, profesyonel ışık"
+    }
+  ],
+  "metin": "Organik Zeytin Yağı 1L kullananların 94%'i memnun Pazardan alınan ürünlerin içeriği ve kaynağı belirsiz; sağlıklı beslenmek zor. Çözüm: Organik Zeytin Yağı 1L. Organik sertifikalı, kaynağı bilinen doğal ürün; kontrollü üretim zinciri. Sadece 250.00. Kanıt: Sertifika bilgisi + üretici detayı + müşteri yorumları. Açıklamadaki linkten ulaşın Fırsatı kaçırmayın → https://www.trendurunlermarket.com/organik-zeytinyagi",
+  "cta_link": "https://www.trendurunlermarket.com/organik-zeytinyagi",
+  "uyumlu_moduller": [
+    "short_video_synthesizer.py (script alani)",
+    "uretim_motoru.py (gorsel_prompt -> kling)"
+  ]
+}

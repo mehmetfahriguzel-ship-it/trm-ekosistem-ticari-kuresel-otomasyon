@@ -124,7 +124,9 @@ def api_kampanya_durdur():
 
 @app.route("/api/kampanya/takip", methods=["POST"])
 def api_kampanya_takip():
-    n = avci.takip_planla(kampanya_id=(request.json or {}).get("id") or None)
+    g = request.json or {}
+    n = avci.takip_planla(kampanya_id=g.get("id") or None,
+                          gun=g.get("gun") or 3)
     return jsonify({"basarili": True, "uretilen_takip": n})
 
 # ── kontaklar ──
@@ -488,6 +490,60 @@ def api_firma_pipeline():
         return jsonify({"hata": "geçersiz aşama"}), 400
     db.firma_pipeline_guncelle(fid, asama)
     return jsonify({"basarili": True})
+
+
+# ── panel arsivleme / kalici sifirlama ──
+PANEL_TABLOLAR = {
+    "firma":     ("firmalar",    "firma"),
+    "taslak":    ("taslaklar",   "taslak"),
+    "sozlesme":  ("sozlesmeler", "sozlesme"),
+    "aktivite":  ("aktiviteler", "aktivite"),
+    "kampanya":  ("kampanyalar", "kampanya"),
+    "kontak":    ("kontaklar",   "kontak"),
+    "otomasyon": ("otomasyon",   "otomasyon"),
+}
+
+def _panel_kayitlari(hedef):
+    tablo, _ = PANEL_TABLOLAR[hedef]
+    c = db.baglan()
+    rows = [dict(r) for r in c.execute("SELECT * FROM " + tablo).fetchall()]
+    c.close()
+    return rows
+
+@app.route("/api/panel_arsivle", methods=["POST"])
+def api_panel_arsivle():
+    """Paneldeki kayitlari JSON dosyasina arsivler (DB'ye dokunmaz)."""
+    g = request.json or {}
+    hedef = g.get("hedef", "")
+    if hedef not in PANEL_TABLOLAR:
+        return jsonify({"hata": "Gecersiz panel"}), 400
+    rows = _panel_kayitlari(hedef)
+    arsiv_dizin = os.path.join(BASE, "arsiv")
+    os.makedirs(arsiv_dizin, exist_ok=True)
+    simdi = datetime.now()
+    ad = hedef + "_" + simdi.strftime("%Y%m%d_%H%M%S") + ".json"
+    yol = os.path.join(arsiv_dizin, ad)
+    icerik = {"panel": hedef, "kayit_sayisi": len(rows),
+              "arsiv_tarihi": simdi.strftime("%Y-%m-%d %H:%M:%S"),
+              "kayitlar": rows}
+    with open(yol, "w", encoding="utf-8") as f:
+        json.dump(icerik, f, ensure_ascii=False, indent=2)
+    return jsonify({"basarili": True, "dosya": "arsiv/" + ad,
+                    "kayit": len(rows)})
+
+@app.route("/api/panel_sifirla", methods=["POST"])
+def api_panel_sifirla():
+    """Paneldeki TUM kayitlari DB'den KALICI olarak siler."""
+    g = request.json or {}
+    hedef = g.get("hedef", "")
+    if hedef not in PANEL_TABLOLAR:
+        return jsonify({"hata": "Gecersiz panel"}), 400
+    tablo, _ = PANEL_TABLOLAR[hedef]
+    c = db.baglan()
+    n = c.execute("SELECT COUNT(*) FROM " + tablo).fetchone()[0]
+    c.execute("DELETE FROM " + tablo)
+    c.commit(); c.close()
+    return jsonify({"basarili": True, "silinen": n})
 
 if __name__ == "__main__":
     print("="*60)

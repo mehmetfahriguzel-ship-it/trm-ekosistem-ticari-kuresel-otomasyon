@@ -1,0 +1,45 @@
+{
+  "format": "Shorts",
+  "urun": "Şampuan 500ml",
+  "kategori": "bakım",
+  "durum": "ready_for_render",
+  "olusturma": "2026-11-28T14:10:48",
+  "sahneler": [
+    {
+      "saniye": "0-3",
+      "bolum": "hook",
+      "metin": "Şampuan 500ml 10 saniyede kanıtlıyor",
+      "gorsel_prompt": "Şampuan 500ml — hook sahnesi, 9:16, profesyonel ışık"
+    },
+    {
+      "saniye": "3-8",
+      "bolum": "problem",
+      "metin": "Marketteki temizlik/bakım ürünleri ya aşırı kimyasal ya da etkisiz.",
+      "gorsel_prompt": "Şampuan 500ml — problem sahnesi, 9:16, profesyonel ışık"
+    },
+    {
+      "saniye": "8-18",
+      "bolum": "solution",
+      "metin": "Çözüm: Şampuan 500ml. Konsantre formül; az miktarda daha uzun süre kullanım, cilt dostu içerik. Sadece 95.00.",
+      "gorsel_prompt": "Şampuan 500ml — solution sahnesi, 9:16, profesyonel ışık"
+    },
+    {
+      "saniye": "18-25",
+      "bolum": "proof",
+      "metin": "Kanıt: Önce/sonra kullanımı + içerik listesi şeffaflığı.",
+      "gorsel_prompt": "Şampuan 500ml — proof sahnesi, 9:16, profesyonel ışık"
+    },
+    {
+      "saniye": "25-30",
+      "bolum": "cta",
+      "metin": "Sepete ekle, link aşağıda Bugün alın, yarın kargo → https://www.trendurunlermarket.com/sampuan",
+      "gorsel_prompt": "Şampuan 500ml — cta sahnesi, 9:16, profesyonel ışık"
+    }
+  ],
+  "metin": "Şampuan 500ml 10 saniyede kanıtlıyor Marketteki temizlik/bakım ürünleri ya aşırı kimyasal ya da etkisiz. Çözüm: Şampuan 500ml. Konsantre formül; az miktarda daha uzun süre kullanım, cilt dostu içerik. Sadece 95.00. Kanıt: Önce/sonra kullanımı + içerik listesi şeffaflığı. Sepete ekle, link aşağıda Bugün alın, yarın kargo → https://www.trendurunlermarket.com/sampuan",
+  "cta_link": "https://www.trendurunlermarket.com/sampuan",
+  "uyumlu_moduller": [
+    "short_video_synthesizer.py (script alani)",
+    "uretim_motoru.py (gorsel_prompt -> kling)"
+  ]
+}

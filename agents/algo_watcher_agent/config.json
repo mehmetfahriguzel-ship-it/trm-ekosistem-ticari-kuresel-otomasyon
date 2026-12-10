@@ -1,0 +1,45 @@
+{
+  "ajan_adi": "Algoritma Takip ve Uyum Ajanı",
+  "izleme": {
+    "aralik_saniye": 300,
+    "kaynaklar": [
+      "logs/ajan_hatalari.jsonl",
+      "logs/platform_engelleri.jsonl",
+      "agents/"
+    ],
+    "izlenen_hata_turleri": [
+      "rate_limit",
+      "challenge",
+      "captcha",
+      "selector_miss",
+      "session_drop",
+      "login_wall",
+      "shadowban_suphesi"
+    ]
+  },
+  "davranis_sinirlari": {
+    "max_islem_dakika": 12,
+    "min_jitter_saniye": 1,
+    "max_jitter_saniye": 4,
+    "max_ardisik_hata": 3,
+    "oturum_kopma_esigi": 2
+  },
+  "yedek": {
+    "saklanan_yedek_sayisi": 5,
+    "yedek_dizini": "agents/algo_watcher_agent/backups"
+  },
+  "guncelleme": {
+    "calisma_modu": "safe_queue",
+    "mod_secenekleri": ["safe_queue", "auto_apply"],
+    "guvenli_parametre_sinirleri": {
+      "max_islem_dakika": 20,
+      "max_jitter_saniye": 8
+    },
+    "otomatik_rollback": true
+  },
+  "hedef_moduller": [
+    "browser_spoofer_agent.py",
+    "organic_warmup_agent.py",
+    "human_engagement_simulator.py"
+  ]
+}

@@ -1,4 +1,4 @@
-$projectRoot = "C:\Users\Habitat\Desktop\SOSYAL İMECE"
+$projectRoot = "C:\Users\Habitat\Desktop\sosyal_imece_kuresel_ekosistem"
 $pythonwCmd = Get-Command pythonw -ErrorAction SilentlyContinue
 $pythonCmd = Get-Command python -ErrorAction SilentlyContinue
 

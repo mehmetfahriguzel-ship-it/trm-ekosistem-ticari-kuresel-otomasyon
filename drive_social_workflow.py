@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
 """
 TRM FULL OTOMASYON - DRIVE-SOSYAL MEDYA IS AKISI
 Google Drive'dan urun verilerini ceker, sosyal medyada paylasir

@@ -1,7 +1,7 @@
 # FIX.py — Kökten temizleyici. Dosyayı aç, çöpü sil, doğru ada kaydet.
 import os, re, shutil
 
-KLSOR = r"C:\Users\Habitat\Desktop\sosyal_imece"
+KLSOR = r"C:\Users\Habitat\Desktop\sosyal_imece_kuresel_ekosistem"
 
 # 1) Mevcut HTML'i bul (hangi adda olursa olsun)
 candidates = [f for f in os.listdir(KLSOR) if f.lower().endswith(".html") and "sosyal" in f.lower()]

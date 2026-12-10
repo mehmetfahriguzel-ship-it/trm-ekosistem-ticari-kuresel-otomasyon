@@ -20,7 +20,7 @@ Teknik bilmen gereken tek şey: her şeyi tek bir panelden yapacaksın.
 Şimdi BİRLEŞTİRİLDİ:
 
   • TicaretAI klasörü, TRM klasörünün İÇİNE taşındı:
-    C:\Users\Habitat\Desktop\trm-ekosistem-ticari-kuresel-otomasyon\TicaretAI
+    C:\Users\Habitat\Desktop\sosyal_imece_kuresel_ekosistem\TicaretAI
 
   • TicaretAI'nin paneli, TRM'in büyük paneline 6. SEKMEE olarak
     gömüldü. Yani artık TEK panel var:

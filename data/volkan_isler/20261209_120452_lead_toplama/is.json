@@ -1,0 +1,13 @@
+{
+ "id": "20261209_120452_lead_toplama",
+ "tip": "lead_toplama",
+ "baslik": "Otonom: lead_toplama",
+ "durum": "hata",
+ "olusturma": "2026-12-09 12:04:52",
+ "bitis": "2026-12-09 12:07:51",
+ "parametre": {
+  "script": "C:\\Users\\Habitat\\Desktop\\sosyal_imece_kuresel_ekosistem\\TicaretAI\\potansiyel_musteri_topla.py"
+ },
+ "son_adim": "basladi",
+ "ozet": "sunucu yeniden başladı — iş yarım kaldı"
+}

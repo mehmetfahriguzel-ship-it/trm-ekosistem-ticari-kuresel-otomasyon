@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 TRM J.A.R.V.I.S. KÖPRÜ SUNUCUSU (Port 5002)
-TRM_EKOSISTEM_TICARI_KURESEL_BESLİ_KONTROL_PANELI.html için backend.
+SOSYAL_İMECE_KURESEL_EKOSİSTEM_ KONTROL_PANELI.html için backend.
 access_control.py ile tam entegre, DPAPI/Şema referanslarını korur.
 """
 
@@ -29,7 +29,7 @@ except ImportError:
 
 # --- Proje Yolları (Dinamik Çözümleme) ---
 ROOT = Path(__file__).resolve().parent
-HTML_FILE = ROOT / "TRM_EKOSISTEM_TICARI_KURESEL_BESLİ_KONTROL_PANELI.html"
+HTML_FILE = ROOT / "SOSYAL_İMECE_KURESEL_EKOSİSTEM_ KONTROL_PANELI.html"
 LOG_FILE = ROOT / "trm_orchestrator.log"
 DB_FILE = ROOT / "trm_dashboard.db"  # Varsayılan SQLite yolu
 ACCESS_MODULE_PATH = ROOT / "access_control.py"
@@ -140,7 +140,7 @@ def serve_panel():
     """TRM Beşli Kontrol Paneli HTML'ini sun"""
     if HTML_FILE.exists():
         return send_from_directory(ROOT, HTML_FILE.name)
-    return jsonify({"error": "TRM_EKOSISTEM_TICARI_KURESEL_BESLİ_KONTROL_PANELI.html bulunamadı."}), 404
+    return jsonify({"error": "SOSYAL_İMECE_KURESEL_EKOSİSTEM_ KONTROL_PANELI.html bulunamadı."}), 404
 
 @app.route('/api/trm/status', methods=['GET'])
 def api_status():

@@ -5,7 +5,7 @@ import sys
 from datetime import datetime
 
 # Dosyalarının olduğu klasör yolu
-SOURCE = r"C:\Users\Habitat\Desktop\SOSYAL İMECE"
+SOURCE = r"C:\Users\Habitat\Desktop\sosyal_imece_kuresel_ekosistem"
 # Yedeklerin gideceği klasör yolu
 DEST = r"E:\YEDEK_IMECE"
 

@@ -1,0 +1,14 @@
+[2026-12-09 12:04:52] İş başlatıldı: Otonom: cevap_takip (tip=cevap_takip)
+[2026-12-09 12:04:52] Zamanlayıcı tetikledi (09:30)
+CEVAP TAKIP RAPORU — 09.12.2026 12:04
+=======================================================
+
+Taranan alici: 58 | Bulunan cevap: 1
+Yeni isaretlenen: 0 | Onceki: 1
+
+[eski] info@sopama.de
+   Konu: Re: Zuverlassige Trockenfrüchte und Nüsse-Lieferanten fur Sie - M. Fahri Guzel - Bagimsiz 
+   Tarih: Tue, 8 Dec 2026 14:34:00 +0100
+
+
+[2026-12-09 12:04:55] İş tamamlandi: script bitti rc=0

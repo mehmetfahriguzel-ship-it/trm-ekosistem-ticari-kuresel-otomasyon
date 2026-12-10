@@ -1,0 +1,13 @@
+{
+ "id": "20261209_120452_takip_maili",
+ "tip": "takip_maili",
+ "baslik": "Otonom: takip_maili",
+ "durum": "tamamlandi",
+ "olusturma": "2026-12-09 12:04:52",
+ "bitis": "2026-12-09 12:04:52",
+ "parametre": {
+  "script": "C:\\Users\\Habitat\\Desktop\\sosyal_imece_kuresel_ekosistem\\TicaretAI\\takip_otomatik.py"
+ },
+ "son_adim": "basladi",
+ "ozet": "script bitti rc=0"
+}

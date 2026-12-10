@@ -1,0 +1,45 @@
+{
+  "format": "Shorts",
+  "urun": "Akilli Dus Basligi",
+  "kategori": "genel",
+  "durum": "ready_for_render",
+  "olusturma": "2026-11-28T14:10:48",
+  "sahneler": [
+    {
+      "saniye": "0-3",
+      "bolum": "hook",
+      "metin": "Akilli Dus Basligi gerçekten işe yarıyor mu?",
+      "gorsel_prompt": "Akilli Dus Basligi — hook sahnesi, 9:16, profesyonel ışık"
+    },
+    {
+      "saniye": "3-8",
+      "bolum": "problem",
+      "metin": "İhtiyaç duyulan ürünü güvenilir, uygun fiyatlı ve hızlı kargo ile bulmak zor.",
+      "gorsel_prompt": "Akilli Dus Basligi — problem sahnesi, 9:16, profesyonel ışık"
+    },
+    {
+      "saniye": "8-18",
+      "bolum": "solution",
+      "metin": "Çözüm: Akilli Dus Basligi. Doğrulanmış tedarikçi + şeffaf fiyat + kolay iade ile risksiz alışveriş. Sadece 499.9.",
+      "gorsel_prompt": "Akilli Dus Basligi — solution sahnesi, 9:16, profesyonel ışık"
+    },
+    {
+      "saniye": "18-25",
+      "bolum": "proof",
+      "metin": "Kanıt: Gerçek ürün videosu + müşteri puanı + iade garantisi.",
+      "gorsel_prompt": "Akilli Dus Basligi — proof sahnesi, 9:16, profesyonel ışık"
+    },
+    {
+      "saniye": "25-30",
+      "bolum": "cta",
+      "metin": "Sepete ekle, link aşağıda Bugün alın, yarın kargo",
+      "gorsel_prompt": "Akilli Dus Basligi — cta sahnesi, 9:16, profesyonel ışık"
+    }
+  ],
+  "metin": "Akilli Dus Basligi gerçekten işe yarıyor mu? İhtiyaç duyulan ürünü güvenilir, uygun fiyatlı ve hızlı kargo ile bulmak zor. Çözüm: Akilli Dus Basligi. Doğrulanmış tedarikçi + şeffaf fiyat + kolay iade ile risksiz alışveriş. Sadece 499.9. Kanıt: Gerçek ürün videosu + müşteri puanı + iade garantisi. Sepete ekle, link aşağıda Bugün alın, yarın kargo",
+  "cta_link": null,
+  "uyumlu_moduller": [
+    "short_video_synthesizer.py (script alani)",
+    "uretim_motoru.py (gorsel_prompt -> kling)"
+  ]
+}

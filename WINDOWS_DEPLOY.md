@@ -22,13 +22,13 @@ Bu rehber, Sosyal İmece projesini Windows işletim sisteminde arka planda 7/24 
 
 Proje dosyalarının doğru dizinde olduğundan emin olun:
 ```
-C:\Users\Habitat\Desktop\SOSYAL _İMECE\
+C:\Users\Habitat\Desktop\sosyal_imece_kuresel_ekosistem\
 ```
 
 ### 2. Sanal Ortam Oluşturma (Önerilir)
 
 ```cmd
-cd "C:\Users\Habitat\Desktop\SOSYAL _İMECE"
+cd "C:\Users\Habitat\Desktop\sosyal_imece_kuresel_ekosistem"
 python -m venv venv
 venv\Scripts\activate
 ```
@@ -96,8 +96,8 @@ Bu yöntem:
    - **Yeni** butonuna tıklayın
    - **Programı başlat** seçeneğini seçin
    - **Program/komut dosyası**: `wscript.exe`
-   - **Bağımsız değişkenleri ekle**: `"C:\Users\Habitat\Desktop\SOSYAL _İMECE\start_background.vbs"`
-   - **Başla**: `C:\Users\Habitat\Desktop\SOSYAL _İMECE\`
+   - **Bağımsız değişkenleri ekle**: `"C:\Users\Habitat\Desktop\sosyal_imece_kuresel_ekosistem\start_background.vbs"`
+   - **Başla**: `C:\Users\Habitat\Desktop\sosyal_imece_kuresel_ekosistem\`
    - **Tamam**'a tıklayın
 6. **Koşullar** sekmesine gidin:
    - **Bilgisayar AC gücüne bağlıyken görevi başlat** seçeneğini işaretleyin (isteğe bağlı)
@@ -119,7 +119,7 @@ Bu yöntem:
 7. Oluşturduğunuz değere çift tıklayın
 8. **Değer verisi** olarak şunu yazın:
    ```
-   wscript.exe "C:\Users\Habitat\Desktop\SOSYAL _İMECE\start_background.vbs"
+   wscript.exe "C:\Users\Habitat\Desktop\sosyal_imece_kuresel_ekosistem\start_background.vbs"
    ```
 9. **Tamam**'a tıklayın
 10. Kayıt defteri düzenleyicisini kapatın

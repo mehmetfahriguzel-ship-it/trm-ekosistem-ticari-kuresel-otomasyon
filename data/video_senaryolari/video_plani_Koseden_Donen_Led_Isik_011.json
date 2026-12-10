@@ -1,0 +1,45 @@
+{
+  "format": "Shorts",
+  "urun": "Koseden Donen Led Isik",
+  "kategori": "genel",
+  "durum": "ready_for_render",
+  "olusturma": "2026-11-28T14:10:48",
+  "sahneler": [
+    {
+      "saniye": "0-3",
+      "bolum": "hook",
+      "metin": "Markettekiyle aynı ama yarı fiyatına",
+      "gorsel_prompt": "Koseden Donen Led Isik — hook sahnesi, 9:16, profesyonel ışık"
+    },
+    {
+      "saniye": "3-8",
+      "bolum": "problem",
+      "metin": "İhtiyaç duyulan ürünü güvenilir, uygun fiyatlı ve hızlı kargo ile bulmak zor.",
+      "gorsel_prompt": "Koseden Donen Led Isik — problem sahnesi, 9:16, profesyonel ışık"
+    },
+    {
+      "saniye": "8-18",
+      "bolum": "solution",
+      "metin": "Çözüm: Koseden Donen Led Isik. Doğrulanmış tedarikçi + şeffaf fiyat + kolay iade ile risksiz alışveriş. Sadece 299.5.",
+      "gorsel_prompt": "Koseden Donen Led Isik — solution sahnesi, 9:16, profesyonel ışık"
+    },
+    {
+      "saniye": "18-25",
+      "bolum": "proof",
+      "metin": "Kanıt: Gerçek ürün videosu + müşteri puanı + iade garantisi.",
+      "gorsel_prompt": "Koseden Donen Led Isik — proof sahnesi, 9:16, profesyonel ışık"
+    },
+    {
+      "saniye": "25-30",
+      "bolum": "cta",
+      "metin": "Link profilde 👆 Fırsatı kaçırmayın",
+      "gorsel_prompt": "Koseden Donen Led Isik — cta sahnesi, 9:16, profesyonel ışık"
+    }
+  ],
+  "metin": "Markettekiyle aynı ama yarı fiyatına İhtiyaç duyulan ürünü güvenilir, uygun fiyatlı ve hızlı kargo ile bulmak zor. Çözüm: Koseden Donen Led Isik. Doğrulanmış tedarikçi + şeffaf fiyat + kolay iade ile risksiz alışveriş. Sadece 299.5. Kanıt: Gerçek ürün videosu + müşteri puanı + iade garantisi. Link profilde 👆 Fırsatı kaçırmayın",
+  "cta_link": null,
+  "uyumlu_moduller": [
+    "short_video_synthesizer.py (script alani)",
+    "uretim_motoru.py (gorsel_prompt -> kling)"
+  ]
+}

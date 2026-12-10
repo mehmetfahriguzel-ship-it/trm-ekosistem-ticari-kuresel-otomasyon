@@ -13,7 +13,7 @@ import json
 import shutil
 from datetime import datetime
 
-KLSOR = r"C:\Users\Habitat\Desktop\sosyal_imece"
+KLSOR = r"C:\Users\Habitat\Desktop\sosyal_imece_kuresel_ekosistem"
 print("=" * 70)
 print("🚀 KESIN COZUM BASLATILIYOR")
 print("=" * 70)

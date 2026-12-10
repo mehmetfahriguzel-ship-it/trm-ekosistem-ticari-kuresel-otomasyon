@@ -1,6 +1,11 @@
 import time
 import sys
 import os
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
 
 def mobil_dugum_baslat():
     print("==================================================")

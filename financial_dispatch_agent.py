@@ -1,3 +1,9 @@
+import sys
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
 # FINANCIAL_DISPATCH_AGENT.py (Gercek Dagitim Motoru)
 class FinancialDispatchAgent:
     def __init__(self):

@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+import sys
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
 """
 TRM Nirvana v3.0 - SatÄ±Å Alarm Paneli
 Panel Ã¼zerinden satÄ±Å alarm ve uyarÄ±larÄ±nÄ± gÃ¶sterir

@@ -1,7 +1,7 @@
 import os
 import re
 
-KLSOR = r"C:\Users\Habitat\Desktop\sosyal_imece"
+KLSOR = r"C:\Users\Habitat\Desktop\sosyal_imece_kuresel_ekosistem"
 html_file = os.path.join(KLSOR, "SOSYAL_IMECE_PROJESI_BESLI_KONTROL_PANELI.html")
 py_file = os.path.join(KLSOR, "kontrol_merkezi.py")
 

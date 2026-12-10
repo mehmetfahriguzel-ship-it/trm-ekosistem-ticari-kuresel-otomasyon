@@ -1,0 +1,54 @@
+async function sozlesmeListeCek(){
+try{
+const d=await(await fetch(API_BASE+"/api/sozlesme/listele?durum="+document.getElementById("sozDurumFiltre").value)).json();
+document.getElementById("sozSay").textContent=d.length+" sözleşme";
+document.getElementById("sozTablo").innerHTML=d.map(s=>
+`<tr><td>${s.id}</td><td><b>${s.firma_ad||'-'}</b><br><span style="color:#889;font-size:11px">${s.ulke||''} ${s.rol?'· '+s.rol:''}</span></td>
+<td>${s.urun||'-'}</td><td>%${s.komisyon}</td><td>${s.dil||'-'}</td><td>${s.yon||'-'}</td>
+<td><select class="kucuk" onchange="sozlesmeDurum(${s.id},this.value)">${['taslak','gonderildi','onaylandi','reddedildi','aktif','tamamlandi'].map(x=>`<option ${x==s.durum?'selected':''}>${x}</option>`).join('')}</select></td>
+<td><button class="kucuk" onclick="sozlesmeGoster(${s.id})">👁</button>
+<a class="kucuk" style="color:#4fc3ff;text-decoration:none" href="${API_BASE}/api/sozlesme/indir?id=${s.id}">⬇</a></td></tr>`).join("");
+}catch(e){}}
+
+async function sozlesmeGoster(id){
+const d=await(await fetch(API_BASE+"/api/sozlesme/listele")).json();
+const s=d.find(x=>x.id==id);if(!s)return;
+document.getElementById("mKonu").value=s.konu||"";
+document.getElementById("mIcerik").value=s.icerik||"";
+document.getElementById("mId").value=id;
+document.getElementById("mailModal").style.display="flex";}
+
+async function sozlesmeDurum(id,durum){
+await j("/api/sozlesme/durum",{id:id,durum:durum});
+log("Sözleşme #"+id+" → "+durum,"ok");sozlesmeListeCek();pipelineCek();}
+
+async function pipelineCek(){
+try{
+const d=await(await fetch(API_BASE+"/api/pipeline/ozet")).json();
+const sira=["bekliyor","kesif","ulasilan","gorusme","sozlesme","satis","komisyon"];
+const renk={bekliyor:"#667",kesif:"#4fc3ff",ulasilan:"#8fb8ff",gorusme:"#fa0",sozlesme:"#c07020",satis:"#8f8",komisyon:"#4f8"};
+document.getElementById("pipelineOzet").innerHTML="Huni: "+
+sira.filter(a=>d[a]).map(a=>`<span style="background:#1a2338;padding:2px 8px;border-radius:10px;margin-right:3px;color:${renk[a]||'#889'}">${a}:${d[a]}</span>`).join("");
+}catch(e){}}
+
+setInterval(()=>{istatistikCek();durumCek();aktiviteCek()},5000);
+setInterval(()=>{if(otoAktifId)otoDurumCek()},4000);
+firmalariCek();taslaklariCek();istatistikCek();durumCek();aktiviteCek();dilleriDoldur();ayarlariYukle();sozlesmeListeCek();pipelineCek();
+setInterval(()=>{document.getElementById("saat")&&(document.getElementById("saat").textContent=new Date().toLocaleTimeString("tr-TR"))},1000);
+</script>
+</body> etiketinden HEMEN ÖNCE eklenmelidir.
+============================================================ -->
+<script>
+(function(){
+    'use strict';
+    const API_5001 = 'http://127.0.0.1:5001';
+    const JARVIS = {
+        token: localStorage.getItem('jarvis_ceo_token') || null,
+        userId: localStorage.getItem('jarvis_user_id') || 'admin',
+        connected: false
+    };
+
+    // --- 1. REA PIPELINE OVERRIDE (Port 5001'e yönlendir) ---
+    if (typeof window.callAI === 'function') {
+        const originalCallAI = window.callAI;
+  

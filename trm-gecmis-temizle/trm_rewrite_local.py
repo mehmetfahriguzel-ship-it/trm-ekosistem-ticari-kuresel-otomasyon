@@ -9,7 +9,7 @@ import subprocess
 import sys
 import tempfile
 
-REPO = os.environ.get("TRM_REPO", r"C:\Users\Habitat\Desktop\trm-ekosistem-ticari-kuresel-otomasyon")
+REPO = os.environ.get("TRM_REPO", r"C:\Users\Habitat\Desktop\sosyal_imece_kuresel_ekosistem")
 SCRIB = os.environ.get("TRM_SCRUB", r"C:\Users\Habitat\Desktop\trm-gecmis-temizle\trm_scrub_index.py")
 BASE = os.environ.get("TRM_BASE", "origin/main")
 TEMPO = tempfile.mkdtemp(prefix="trm_scrub_")

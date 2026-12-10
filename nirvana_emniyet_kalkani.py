@@ -15,6 +15,13 @@ TASARIM İLKELERİ (%99.9 fail-safe):
 """
 from __future__ import annotations
 
+import sys
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
+
 import json
 import os
 import random
@@ -24,14 +31,6 @@ import time
 from datetime import datetime
 from typing import Any, Optional
 from urllib.parse import urlparse
-
-import sys
-try:
-    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
-except Exception:
-    pass
-
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 STATE_DIR = os.path.join(BASE_DIR, "data", "nirvana_emniyet")

@@ -118,7 +118,7 @@ def durdur():
 
 # ── Takip (follow-up) planlayici ──
 def takip_planla(kampanya_id=None, gun=3):
-    """'gonderildi' durumundaki taslaklar icin takip e-postasi uretir."""
+    """'gonderildi' durumundaki ve 'gun' gunden eski taslaklar icin takip e-postasi uretir."""
     c = db.baglan()
     q = """SELECT t.*, f.ad AS firma_ad, f.ulke, f.sehir, f.web, f.sektor, f.urunler,
                   k.ad AS kontak_ad, k.email AS kontak_email
@@ -126,10 +126,15 @@ def takip_planla(kampanya_id=None, gun=3):
            LEFT JOIN firmalar f ON f.id=t.firma_id
            LEFT JOIN kontaklar k ON k.id=t.kontak_id
            WHERE t.durum='gonderildi'"""
-    if kampanya_id: q += f" AND t.kampanya_id={kampanya_id}"
-    c = db.baglan()
-    rows = [dict(r) for r in c.execute(q).fetchall()]
+    par = []
+    if kampanya_id:
+        q += " AND t.kampanya_id=?"; par.append(kampanya_id)
+    if gun and int(gun) > 0:
+        sinir = (datetime.now() - timedelta(days=int(gun))).strftime("%Y-%m-%d %H:%M:%S")
+        q += " AND t.olusturma <= ?"; par.append(sinir)
+    rows = [dict(r) for r in c.execute(q, par).fetchall()]
     uretilen = 0
+    gonderen = ayarlar.deger("smtp_ad", "") or "Sirketimiz"
     for r in rows:
         # ayni firma+asama2 taslak var mi kontrol
         var = c.execute(
@@ -139,7 +144,7 @@ def takip_planla(kampanya_id=None, gun=3):
         firma = {"ad": r["firma_ad"], "ulke": r["ulke"], "sehir": r["sehir"],
                  "web": r["web"], "sektor": r["sektor"], "urunler": r["urunler"]}
         kamp = db.kampanya_getir(r["kampanya_id"]) or {}
-        konu, icerik = em.email_uret(firma, kamp.get("urun",""), "Sirketimiz",
+        konu, icerik = em.email_uret(firma, kamp.get("urun",""), gonderen,
                                      dil=r["dil"], asama="takip1")
         db.taslak_ekle(r["firma_id"], r["kampanya_id"], r["kontak_id"],
                        r["dil"], konu, icerik, "takip1")

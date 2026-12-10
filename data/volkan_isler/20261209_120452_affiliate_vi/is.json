@@ -1,0 +1,13 @@
+{
+ "id": "20261209_120452_affiliate_vi",
+ "tip": "affiliate_video",
+ "baslik": "Otonom: affiliate_video",
+ "durum": "tamamlandi",
+ "olusturma": "2026-12-09 12:04:52",
+ "bitis": "2026-12-09 12:04:58",
+ "parametre": {
+  "script": "C:\\Users\\Habitat\\Desktop\\sosyal_imece_kuresel_ekosistem\\TicaretAI\\affiliate_video_uret.py"
+ },
+ "son_adim": "basladi",
+ "ozet": "script bitti rc=0"
+}

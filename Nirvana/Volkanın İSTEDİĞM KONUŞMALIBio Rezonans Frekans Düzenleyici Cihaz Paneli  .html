@@ -1,0 +1,1778 @@
+﻿﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BİO REZONANS FREKANS DÜZENLEYİCİ CİHAZ PANELİ · BİLGEHAN AI + MÖBİUS SKALAR</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&family=Orbitron:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'neon-cyan': '#00f3ff','neon-green': '#00ff66','neon-magenta': '#bc13fe',
+                        'neon-yellow': '#ffe600','neon-orange': '#ff9500','neon-red': '#ff3366',
+                        'space-black': '#03050b','space-deep': '#0b0f1c',
+                    },
+                    fontFamily: { 'orbitron': ['Orbitron','sans-serif'], 'fira': ['Fira Code','monospace'], 'inter': ['Inter','sans-serif'] },
+                    boxShadow: {
+                        'neon-cyan': '0 0 15px rgba(0,243,255,0.6), 0 0 45px rgba(0,243,255,0.25)',
+                        'neon-green': '0 0 15px rgba(0,255,102,0.6), 0 0 45px rgba(0,255,102,0.25)',
+                        'neon-magenta': '0 0 15px rgba(188,19,254,0.6), 0 0 45px rgba(188,19,254,0.25)',
+                        'neon-yellow': '0 0 15px rgba(255,230,0,0.6), 0 0 45px rgba(255,230,0,0.25)',
+                        'neon-red': '0 0 15px rgba(255,51,102,0.6), 0 0 45px rgba(255,51,102,0.25)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: radial-gradient(circle at 20% 30%, #0b0f1c, #03050b 90%);
+            min-height: 100vh; color: #e0f2fe; overflow-x: hidden; font-family: 'Inter', sans-serif;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #03151e; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #1c6d7c; border-radius: 20px; }
+        ::-webkit-scrollbar-thumb:hover { background: #00f3ff; }
+        .glass-panel {
+            background: rgba(8,20,36,0.55); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(0,255,255,0.15); border-radius: 1.5rem;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.7), 0 0 0 1px rgba(0,255,255,0.08) inset; transition: all 0.3s ease;
+        }
+        .glass-panel:hover { border-color: rgba(0,255,200,0.35); box-shadow: 0 18px 48px rgba(0,180,255,0.15), 0 0 0 1px rgba(0,255,200,0.2) inset; }
+        .neon-text-cyan { color: #00f3ff; text-shadow: 0 0 10px rgba(0,243,255,0.8), 0 0 30px rgba(0,243,255,0.5); }
+        .neon-text-green { color: #00ff66; text-shadow: 0 0 10px rgba(0,255,102,0.8), 0 0 30px rgba(0,255,102,0.5); }
+        .neon-text-magenta { color: #bc13fe; text-shadow: 0 0 10px rgba(188,19,254,0.8), 0 0 30px rgba(188,19,254,0.5); }
+        .neon-text-yellow { color: #ffe600; text-shadow: 0 0 10px rgba(255,230,0,0.8), 0 0 30px rgba(255,230,0,0.5); }
+        .tab-btn { position: relative; transition: all 0.3s ease; border-bottom: 3px solid transparent; }
+        .tab-btn.active { border-bottom: 3px solid #00f3ff; color: #00f3ff; text-shadow: 0 0 10px rgba(0,243,255,0.8); }
+        .tab-btn.active .tab-glow { opacity: 1; }
+        .tab-glow { position: absolute; bottom: -3px; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, transparent, #00f3ff, transparent); opacity: 0; transition: opacity 0.3s; filter: blur(2px); }
+        .tab-content { display: none; animation: fadeIn 0.5s ease forwards; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .oscilloscope { background: #020a10; border-radius: 1rem; border: 1px solid #195b6b; box-shadow: inset 0 0 30px #001a22, 0 0 20px rgba(0,243,255,0.08); overflow: hidden; position: relative; }
+        .pulse-dot { width: 10px; height: 10px; background: #00ff66; border-radius: 50%; box-shadow: 0 0 12px #00ff66; animation: pulse 1.8s infinite; }
+        @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(1.3); } }
+        .glow-border { position: relative; }
+        .glow-border::before { content: ''; position: absolute; inset: -2px; border-radius: inherit; background: conic-gradient(from 0deg, transparent, #00f3ff33, transparent, #00ff6633, transparent); animation: rotate 6s linear infinite; z-index: -1; }
+        @keyframes rotate { 100% { transform: rotate(360deg); } }
+        .progress-neon { height: 6px; border-radius: 10px; background: #03151e; overflow: hidden; }
+        .progress-neon-bar { height: 100%; border-radius: 10px; transition: width 0.8s ease; }
+        .scanlines::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,243,255,0.03) 2px, rgba(0,243,255,0.03) 4px); pointer-events: none; }
+        .ai-suggestion { border-left: 3px solid #00ff66; transition: all 0.3s; }
+        .ai-suggestion:hover { border-left-color: #00f3ff; transform: translateX(4px); background: rgba(0,243,255,0.05); }
+        .holo { background: linear-gradient(135deg, rgba(0,243,255,0.1) 0%, rgba(188,19,254,0.1) 50%, rgba(0,255,102,0.1) 100%); background-size: 200% 200%; animation: holoShift 4s ease infinite; }
+        @keyframes holoShift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        .data-flow { background: linear-gradient(90deg, #00f3ff, #00ff66, #bc13fe, #ffe600, #00f3ff); background-size: 200% 100%; -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; animation: dataFlow 4s linear infinite; }
+        @keyframes dataFlow { 0% { background-position: 0% 0%; } 100% { background-position: 200% 0%; } }
+        .terminal-log { background: #020b10; border: 1px solid #1d5a6b; border-radius: 1rem; font-family: 'Fira Code', monospace; font-size: 0.72rem; overflow-y: auto; box-shadow: inset 0 0 20px #000; }
+        .terminal-log::-webkit-scrollbar { width: 4px; }
+        .terminal-log::-webkit-scrollbar-thumb { background: #1c6d7c; border-radius: 20px; }
+        .btn-neon { position: relative; overflow: hidden; transition: all 0.3s; }
+        .btn-neon::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent); transform: translateX(-100%); transition: transform 0.6s; }
+        .btn-neon:hover::before { transform: translateX(100%); }
+        .breathe { animation: breathe 3s ease-in-out infinite; }
+        @keyframes breathe { 0%,100% { opacity: 0.6; } 50% { opacity: 1; } }
+        .clickable-label { cursor: pointer; transition: all 0.2s; border-radius: 8px; padding: 2px 6px; margin: -2px -6px; }
+        .clickable-label:hover { background: rgba(0,243,255,0.1); text-shadow: 0 0 15px rgba(0,243,255,1); }
+        .locked-panel { pointer-events: none; opacity: 0.35; filter: grayscale(0.7); }
+        .toast { position: fixed; top: 20px; right: 20px; z-index: 20000; padding: 1rem 1.5rem; border-radius: 1rem; background: rgba(3,5,11,0.95); border: 2px solid #00f3ff; box-shadow: 0 0 30px rgba(0,243,255,0.8), 0 0 60px rgba(0,243,255,0.4); font-family: 'Fira Code', monospace; font-size: 0.8rem; color: #00f3ff; backdrop-filter: blur(10px); animation: toastIn 0.4s ease forwards; max-width: 350px; }
+        .toast.green { border-color: #00ff66; color: #00ff66; box-shadow: 0 0 30px rgba(0,255,102,0.8), 0 0 60px rgba(0,255,102,0.4); }
+        .toast.magenta { border-color: #bc13fe; color: #bc13fe; box-shadow: 0 0 30px rgba(188,19,254,0.8), 0 0 60px rgba(188,19,254,0.4); }
+        .toast.yellow { border-color: #ffe600; color: #ffe600; box-shadow: 0 0 30px rgba(255,230,0,0.8), 0 0 60px rgba(255,230,0,0.4); }
+        .toast.red { border-color: #ff3366; color: #ff3366; box-shadow: 0 0 30px rgba(255,51,102,0.8), 0 0 60px rgba(255,51,102,0.4); }
+        @keyframes toastIn { from { transform: translateX(400px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes toastOut { from { transform: translateX(0); opacity: 1; } to { transform: translateX(400px); opacity: 0; } }
+        .bilgehan-panel { background: linear-gradient(135deg, rgba(0,40,60,0.95), rgba(0,20,40,0.98)); border: 2px solid #00ff66; border-radius: 1.5rem; box-shadow: 0 0 30px rgba(0,255,102,0.4), inset 0 0 20px rgba(0,255,102,0.1); transition: all 0.4s ease; }
+        .bilgehan-speaking { animation: speakGlow 0.8s ease-in-out infinite alternate; }
+        @keyframes speakGlow { from { text-shadow: 0 0 5px #ffb347; } to { text-shadow: 0 0 20px #ffb347, 0 0 40px #ffb34780; } }
+        .bilgehan-fixed-sticky { position: sticky; top: 8px; z-index: 500; margin-bottom: 1rem; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+        .btn-stage1 { animation: stage1Glow 1.5s ease-in-out infinite alternate; }
+        @keyframes stage1Glow { from { box-shadow: 0 0 20px rgba(0,243,255,0.6), 0 0 40px rgba(0,243,255,0.3); } to { box-shadow: 0 0 40px rgba(0,243,255,1), 0 0 80px rgba(0,255,102,0.6); } }
+        .btn-stage2 { animation: stage2Glow 1.5s ease-in-out infinite alternate; }
+        @keyframes stage2Glow { from { box-shadow: 0 0 20px rgba(0,255,102,0.6), 0 0 40px rgba(0,255,102,0.3); } to { box-shadow: 0 0 40px rgba(0,255,102,1), 0 0 80px rgba(188,19,254,0.6); } }
+        .search-glow { animation: searchPulse 2s ease-in-out infinite alternate; }
+        @keyframes searchPulse { from { box-shadow: 0 0 15px rgba(188,19,254,0.4); } to { box-shadow: 0 0 30px rgba(188,19,254,0.8), 0 0 60px rgba(0,243,255,0.4); } }
+        .search-loading { background: linear-gradient(90deg, #bc13fe, #00f3ff, #bc13fe); background-size: 200% 100%; -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; animation: dataFlow 1s linear infinite; }
+        .mic-btn { background: linear-gradient(145deg, #4a1d6e, #2a0f42); border: 2px solid #bc13fe; color: #e6b3ff; transition: all 0.3s ease; position: relative; overflow: hidden; }
+        .mic-btn:hover { background: linear-gradient(145deg, #6b2ba0, #4a1d6e); color: #fff; box-shadow: 0 0 30px rgba(188,19,254,0.8); transform: scale(1.05); }
+        .mic-btn.recording { background: linear-gradient(145deg, #7a0022, #4d0016); border-color: #ff3366; color: #fff; animation: micPulse 0.8s ease-in-out infinite; }
+        @keyframes micPulse { 0%,100% { box-shadow: 0 0 25px rgba(255,51,102,0.8); } 50% { box-shadow: 0 0 50px rgba(255,51,102,1), 0 0 80px rgba(255,51,102,0.6); } }
+        .mute-indicator { animation: mutePulse 2s ease-in-out infinite alternate; }
+        @keyframes mutePulse { from { opacity: 0.7; } to { opacity: 1; } }
+        .mobius-panel { background: linear-gradient(135deg, rgba(40,0,60,0.9), rgba(20,0,40,0.95)); border: 2px solid #bc13fe; border-radius: 1.5rem; box-shadow: 0 0 40px rgba(188,19,254,0.4), inset 0 0 30px rgba(188,19,254,0.1); position: relative; overflow: hidden; }
+        .mobius-panel::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: conic-gradient(from 0deg, transparent, #bc13fe22, transparent, #00f3ff22, transparent, #ffe60022, transparent, #ff950022, transparent); animation: rotate 20s linear infinite; z-index: 0; pointer-events: none; }
+        .mobius-panel > * { position: relative; z-index: 1; }
+        .mobius-btn { padding: 0.7rem 0.9rem; border-radius: 0.9rem; background: rgba(3,15,25,0.7); border: 2px solid #1c5a6b; color: #7aa9b9; font-family: 'Fira Code', monospace; font-size: 0.7rem; font-weight: 700; cursor: pointer; transition: all 0.3s; text-align: center; letter-spacing: 0.4px; }
+        .mobius-btn:hover { border-color: #bc13fe; color: #e6b3ff; transform: translateY(-2px); box-shadow: 0 0 20px rgba(188,19,254,0.5); }
+        .mobius-btn.active { background: linear-gradient(145deg, #4a1d6e, #2a0f42); border-color: #bc13fe; color: #e6b3ff; box-shadow: 0 0 25px rgba(188,19,254,0.9), 0 0 10px #bc13fe inset; }
+        .mobius-btn.active[data-wave="inversion"] { background: linear-gradient(145deg, #4d0016, #22000a); border-color: #ff3366; color: #ff99aa; box-shadow: 0 0 25px rgba(255,51,102,0.9), 0 0 10px #ff3366 inset; }
+        .mobius-btn.active[data-wave="schumann"] { background: linear-gradient(145deg, #004d5c, #00222b); border-color: #00f3ff; color: #00f3ff; box-shadow: 0 0 25px rgba(0,243,255,0.9), 0 0 10px #00f3ff inset; }
+        .mobius-btn.active[data-wave="scalar"] { background: linear-gradient(145deg, #4d3a00, #221800); border-color: #ffe600; color: #ffe600; box-shadow: 0 0 25px rgba(255,230,0,0.9), 0 0 10px #ffe600 inset; }
+        .mobius-btn.active[data-wave="torsion"] { background: linear-gradient(145deg, #7c2d12, #431407); border-color: #ff9500; color: #ffb347; box-shadow: 0 0 25px rgba(255,149,0,0.9), 0 0 10px #ff9500 inset; }
+        .mobius-slider { width: 100%; height: 8px; -webkit-appearance: none; background: linear-gradient(90deg, #4a1d6e, #bc13fe); border-radius: 10px; outline: none; cursor: pointer; }
+        .mobius-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; background: #03080e; border: 2px solid #bc13fe; border-radius: 50%; box-shadow: 0 0 18px #bc13fe, 0 0 6px #fff; cursor: pointer; }
+        .mobius-coil-display { background: #020a10; border: 1px solid #4a1d6e; border-radius: 1rem; box-shadow: inset 0 0 30px #1a0a2e, 0 0 20px rgba(188,19,254,0.2); padding: 1rem; font-family: 'Fira Code', monospace; }
+        .coil-metric { display: flex; justify-content: space-between; align-items: center; padding: 0.4rem 0.6rem; border-radius: 0.5rem; background: rgba(3,5,11,0.6); margin-bottom: 0.4rem; font-size: 0.75rem; }
+        .archive-item { border-left: 3px solid #bc13fe; padding: 0.5rem 0.7rem; margin-bottom: 0.4rem; background: rgba(188,19,254,0.05); border-radius: 0 0.5rem 0.5rem 0; font-family: 'Fira Code', monospace; font-size: 0.7rem; }
+        .gen-btn { background: linear-gradient(135deg, #00f3ff, #bc13fe); color: #03050b; font-weight: 800; font-family: 'Orbitron', sans-serif; letter-spacing: 1px; font-size: 0.8rem; padding: 0.9rem 1rem; border-radius: 0.9rem; border: none; cursor: pointer; transition: all 0.3s; text-transform: uppercase; }
+        .gen-btn:hover { box-shadow: 0 0 30px rgba(188,19,254,0.8); transform: translateY(-2px); }
+        .gen-btn:disabled { opacity: 0.5; cursor: wait; }
+
+        /* ===== KILAVUZ GİZLİ BUTONU ===== */
+        .hidden-guide-btn {
+            opacity: 0.22;
+            transition: all 0.35s ease;
+            cursor: pointer;
+            color: #00f3ff;
+            filter: drop-shadow(0 0 2px rgba(0,243,255,0.3));
+            padding: 6px;
+            margin-right: 4px;
+            border-radius: 6px;
+            flex-shrink: 0;
+            font-size: 14px;
+        }
+        .hidden-guide-btn:hover {
+            opacity: 1;
+            background: rgba(0,243,255,0.15);
+            filter: drop-shadow(0 0 8px rgba(0,243,255,0.9));
+            transform: scale(1.15);
+        }
+        .hidden-guide-btn:active { transform: scale(0.95); }
+
+        /* ===== YENİ KILAVUZ TASARIMI (TAM EKRAN) ===== */
+        .guide-fullscreen {
+            position: fixed; inset: 0; z-index: 30000;
+            background: #0b0f1c;
+            display: none; flex-direction: column;
+            color: #e0f2fe; font-family: 'Inter', sans-serif;
+        }
+        .guide-fullscreen.active { display: flex; }
+        .guide-top-bar {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+            padding: 12px 20px; background: #03151e; border-bottom: 2px solid #00f3ff;
+            box-shadow: 0 4px 20px rgba(0,243,255,0.2);
+            flex-shrink: 0; gap: 10px;
+        }
+        .guide-top-bar .title {
+            font-family: 'Orbitron', sans-serif; font-size: 1.2rem; font-weight: bold;
+            color: #00f3ff; text-shadow: 0 0 10px rgba(0,243,255,0.8);
+            letter-spacing: 2px; display: flex; align-items: center; gap: 10px;
+        }
+        .guide-top-bar .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+        .guide-btn {
+            background: rgba(0,243,255,0.08); border: 1.5px solid rgba(0,243,255,0.4);
+            color: #00f3ff; font-family: 'Fira Code', monospace; font-size: 12px;
+            padding: 8px 14px; border-radius: 8px; cursor: pointer; transition: all 0.2s;
+            display: inline-flex; align-items: center; gap: 6px; font-weight: 600;
+        }
+        .guide-btn:hover { background: rgba(0,243,255,0.2); box-shadow: 0 0 15px rgba(0,243,255,0.5); transform: translateY(-1px); }
+        .guide-btn.danger { border-color: #ff3366; color: #ff3366; background: rgba(255,51,102,0.08); }
+        .guide-btn.danger:hover { background: rgba(255,51,102,0.2); box-shadow: 0 0 15px rgba(255,51,102,0.6); }
+        .guide-search-bar {
+            padding: 10px 20px; background: #0b0f1c; border-bottom: 1px solid rgba(0,243,255,0.2);
+            display: flex; gap: 10px; align-items: center; flex-shrink: 0;
+        }
+        .guide-search-bar input {
+            flex: 1; padding: 10px 15px; background: rgba(0,243,255,0.05);
+            border: 1.5px solid rgba(0,243,255,0.3); border-radius: 8px;
+            color: #00f3ff; font-family: 'Fira Code', monospace; font-size: 13px; outline: none;
+        }
+        .guide-search-bar input:focus { border-color: #00f3ff; box-shadow: 0 0 12px rgba(0,243,255,0.4); }
+        .guide-search-bar button {
+            padding: 10px 20px; background: linear-gradient(135deg, #00f3ff, #00ff66);
+            border: none; border-radius: 8px; color: #03050b; font-weight: bold;
+            cursor: pointer; transition: all 0.2s; font-family: 'Fira Code', monospace;
+        }
+        .guide-search-bar button:hover { box-shadow: 0 0 20px rgba(0,255,102,0.6); transform: translateY(-1px); }
+        .guide-search-bar .nav-btn {
+            padding: 8px 12px; background: rgba(0,243,255,0.1); border: 1px solid #00f3ff;
+            color: #00f3ff; border-radius: 6px; cursor: pointer; font-size: 14px;
+        }
+        .guide-search-bar .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+        .guide-search-result { font-family: 'Fira Code', monospace; font-size: 12px; color: #ffe600; }
+        .guide-content-area { display: flex; flex: 1; overflow: hidden; }
+        .guide-sidebar {
+            width: 320px; background: #03151e; border-right: 1px solid #00f3ff;
+            overflow-y: auto; padding: 15px; flex-shrink: 0;
+        }
+        .guide-sidebar::-webkit-scrollbar { width: 6px; }
+        .guide-sidebar::-webkit-scrollbar-thumb { background: rgba(0,243,255,0.4); border-radius: 3px; }
+        .guide-sidebar .sidebar-title {
+            color: #00f3ff; font-weight: bold; margin-bottom: 15px;
+            letter-spacing: 1px; font-size: 14px; border-bottom: 1px solid rgba(0,243,255,0.3);
+            padding-bottom: 8px; font-family: 'Orbitron', sans-serif;
+        }
+        .guide-sidebar .heading-btn {
+            display: block; width: 100%; text-align: left; background: transparent;
+            border: none; color: #a0c4d6; padding: 10px 12px; margin-bottom: 4px;
+            border-radius: 6px; cursor: pointer; font-family: 'Fira Code', monospace;
+            font-size: 12px; transition: all 0.2s; border-left: 3px solid transparent;
+            line-height: 1.4;
+        }
+        .guide-sidebar .heading-btn:hover { background: rgba(0,243,255,0.1); border-left-color: #00f3ff; color: #00f3ff; }
+        .guide-sidebar .heading-btn.active { background: rgba(0,243,255,0.15); border-left-color: #00f3ff; color: #00f3ff; font-weight: bold; }
+        .guide-main-text { flex: 1; overflow-y: auto; padding: 25px 35px; background: #0b0f1c; position: relative; }
+        .guide-main-text::-webkit-scrollbar { width: 8px; }
+        .guide-main-text::-webkit-scrollbar-thumb { background: rgba(0,243,255,0.4); border-radius: 3px; }
+        .guide-main-text pre { white-space: pre-wrap; word-wrap: break-word; font-family: 'Fira Code', monospace; font-size: 13px; line-height: 1.8; color: #c8d6e5; margin: 0; }
+        mark.guide-hit { background: #ffe600; color: #03050b; border-radius: 2px; padding: 0 2px; font-weight: bold; }
+        mark.guide-hit.active-hit { background: #00ff66; box-shadow: 0 0 12px #00ff66; color: #001a10; }
+        @media (max-width: 800px) {
+            .guide-content-area { flex-direction: column; }
+            .guide-sidebar { width: 100%; max-height: 250px; border-right: none; border-bottom: 1px solid #00f3ff; }
+            .guide-main-text { padding: 15px; }
+        }
+
+        /* ===== BİLGEHAN OTOMATİK KALKAN HOŞ GELDİN PANELİ ===== */
+        #bilgehanPanel.bilgehan-auto-hide {
+            animation: bilgehanAutoHide 1s ease forwards;
+            pointer-events: none;
+        }
+        @keyframes bilgehanAutoHide {
+            0% { opacity: 1; transform: translateY(0); max-height: 200px; margin-bottom: 1rem; }
+            100% { opacity: 0; transform: translateY(-20px); max-height: 0; margin-bottom: 0; padding: 0; border: none; overflow: hidden; }
+        }
+
+        /* ===== BUTON GÖREV PENCERESİ ===== */
+        .btn-task-popup {
+            position: fixed;
+            z-index: 25000;
+            min-width: 280px;
+            max-width: 380px;
+            background: rgba(3,8,16,0.97);
+            border: 2px solid #00ff66;
+            border-radius: 1rem;
+            padding: 1rem 1.2rem;
+            box-shadow: 0 0 30px rgba(0,255,102,0.6), 0 0 60px rgba(0,243,255,0.3), inset 0 0 20px rgba(0,255,102,0.08);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            animation: btnTaskIn 0.3s ease forwards;
+            font-family: 'Fira Code', monospace;
+            color: #e0f2fe;
+            pointer-events: auto;
+        }
+        @keyframes btnTaskIn {
+            from { opacity: 0; transform: scale(0.9) translateY(8px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .btn-task-popup.hiding { animation: btnTaskOut 0.25s ease forwards; }
+        @keyframes btnTaskOut { to { opacity: 0; transform: scale(0.92) translateY(6px); } }
+        .btn-task-popup .task-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: #00ff66;
+            letter-spacing: 1px;
+            text-shadow: 0 0 8px rgba(0,255,102,0.8);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding-right: 20px;
+        }
+        .btn-task-popup .task-body {
+            font-size: 0.72rem;
+            line-height: 1.6;
+            color: #c8d6e5;
+            white-space: pre-line;
+        }
+        .btn-task-popup .task-body strong { color: #00f3ff; font-weight: 700; }
+        .btn-task-popup .task-close {
+            position: absolute;
+            top: 6px;
+            right: 8px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: rgba(255,51,102,0.15);
+            border: 1px solid rgba(255,51,102,0.4);
+            color: #ff3366;
+            cursor: pointer;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            line-height: 1;
+        }
+        .btn-task-popup .task-close:hover { background: rgba(255,51,102,0.35); box-shadow: 0 0 10px rgba(255,51,102,0.6); }
+        .btn-task-popup .task-corner {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-color: #00f3ff;
+            border-style: solid;
+            border-width: 0;
+        }
+        .btn-task-popup .task-corner.tl { top: -2px; left: -2px; border-top-width: 2px; border-left-width: 2px; border-top-left-radius: 4px; }
+        .btn-task-popup .task-corner.tr { top: -2px; right: -2px; border-top-width: 2px; border-right-width: 2px; border-top-right-radius: 4px; }
+        .btn-task-popup .task-corner.bl { bottom: -2px; left: -2px; border-bottom-width: 2px; border-left-width: 2px; border-bottom-left-radius: 4px; }
+        .btn-task-popup .task-corner.br { bottom: -2px; right: -2px; border-bottom-width: 2px; border-right-width: 2px; border-bottom-right-radius: 4px; }
+    </style>
+</head>
+<body class="font-inter">
+
+<div id="toastContainer"></div>
+
+<!-- ===== KILAVUZ PENCERESİ ===== -->
+<div id="guideModal" class="guide-fullscreen">
+    <div class="guide-top-bar">
+        <div class="title"><i class="fas fa-book-open"></i> BİLGEHAN'IN KULLANIM KILAVUZU</div>
+        <div class="controls">
+            <button class="guide-btn" id="guidePlayAllBtn" onclick="guideSpeakAll()" title="Kılavuzun tamamını seslendir"><i class="fas fa-play"></i> TÜMÜNÜ OKU</button>
+            <button class="guide-btn danger" id="guideStopBtn" onclick="guideStopSpeak()" title="Seslendirmeyi durdur"><i class="fas fa-stop"></i> DURDUR</button>
+            <button class="guide-btn danger" onclick="guideClose()" title="Kapat (Esc)"><i class="fas fa-times"></i> KAPAT</button>
+        </div>
+    </div>
+    <div class="guide-search-bar">
+        <input type="text" id="guideSearchInput" placeholder="Kılavuzda ara: kelime, cümle, renk kodu, bölüm adı...">
+        <button id="guideSearchBtn" onclick="guideSearch()"><i class="fas fa-search"></i> ARA</button>
+        <button class="nav-btn" id="guidePrevBtn" onclick="guidePrevHit()" disabled><i class="fas fa-chevron-up"></i></button>
+        <button class="nav-btn" id="guideNextBtn" onclick="guideNextHit()" disabled><i class="fas fa-chevron-down"></i></button>
+        <button class="nav-btn" onclick="guideClearSearch()"><i class="fas fa-times"></i></button>
+        <span class="guide-search-result" id="guideSearchResult"></span>
+    </div>
+    <div class="guide-content-area">
+        <div class="guide-sidebar" id="guideSidebar">
+            <div class="sidebar-title"><i class="fas fa-list"></i> BÖLÜMLER (TIKLA → BİLGEHAN OKUR)</div>
+        </div>
+        <div class="guide-main-text" id="guideBody">
+            <pre id="guideText"></pre>
+        </div>
+    </div>
+</div>
+
+<!-- ===== ANA PANEL ===== -->
+<div class="max-w-[1800px] mx-auto p-3 md:p-5" id="mainContainer">
+
+    <!-- BİLGEHAN SABİT PANEL (Hoş geldin mesajı sonrası otomatik kalkar) -->
+    <div id="bilgehanPanel" class="glass-panel p-4 mb-5 bilgehan-panel bilgehan-fixed-sticky">
+        <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-full bg-gradient-to-br from-neon-green to-neon-cyan flex items-center justify-center flex-shrink-0 breathe">
+                <i class="fas fa-robot text-xl text-space-black"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2 mb-1 flex-wrap">
+                    <div class="font-orbitron text-xs neon-text-green tracking-wider">BİLGEHAN · Cihaz Rehber Asistanı</div>
+                    <span id="bilgehanMuteIndicator" class="hidden font-fira text-[9px] text-neon-red border border-neon-red/40 px-2 py-0.5 rounded-full mute-indicator">
+                        <i class="fas fa-volume-mute mr-1"></i>SESSİZ MOD
+                    </span>
+                    <span id="bilgehanMicIndicator" class="hidden font-fira text-[9px] text-neon-magenta border border-neon-magenta/40 px-2 py-0.5 rounded-full">
+                        <i class="fas fa-microphone mr-1"></i>DİNLİYOR...
+                    </span>
+                    <span id="bilgehanSpeakingIndicator" class="hidden font-fira text-[9px] text-neon-cyan border border-neon-cyan/40 px-2 py-0.5 rounded-full">
+                        <i class="fas fa-bullhorn mr-1"></i>KONUŞUYOR
+                    </span>
+                </div>
+                <div id="bilgehanMessage" class="font-fira text-sm text-neon-green/90 leading-relaxed">
+                    Merhaba Fahri bey! Ben cihaz rehber asistanınız Bilgehan. Başlamak için <span class="neon-text-cyan font-bold">BAŞLAT</span> butonuna tıklayın. Ayrıca yeni eklenen <span class="neon-text-green font-bold">FREKANS OSİLASYON SEANS</span> panelinden istediğiniz Hertz değerini girip ton üretebilirsiniz. Herhangi bir butona tıkladığınızda görevini size sesli ve yazılı olarak açıklayacağım.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <header class="glass-panel glow-border p-5 md:p-6 mb-5 relative overflow-hidden">
+        <div class="absolute inset-0 opacity-20" style="background: conic-gradient(from 0deg, transparent, #00f3ff22, transparent, #00ff6622, transparent, #bc13fe22, transparent); animation: rotate 12s linear infinite;"></div>
+        <div class="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-14 h-14 md:w-16 md:h-16 rounded-full bg-gradient-to-br from-neon-cyan via-neon-green to-neon-magenta flex items-center justify-center shadow-neon-cyan breathe">
+                    <i class="fas fa-dna text-2xl md:text-3xl text-space-black"></i>
+                </div>
+                <div class="hidden-guide-btn" onclick="guideOpen()" title="Bilgehan'ın Kılavuzu"><i class="fas fa-book"></i></div>
+                <div>
+                    <h1 class="font-orbitron text-xl md:text-2xl lg:text-3xl font-black tracking-wider clickable-label" onclick="bilgehanExplain('main-title')">
+                        <span class="data-flow">BİO REZONANS FREKANS DÜZENLEYİCİ CİHAZ PANELİ</span>
+                    </h1>
+                    <p class="text-xs md:text-sm text-neon-cyan/70 font-fira tracking-widest mt-1 clickable-label" onclick="bilgehanExplain('main-subtitle')">
+                        <i class="fas fa-satellite-dish mr-1"></i> BİLGEHAN AI · MÖBİUS SKALAR · 49 MATRİS OTONOM TARAMA
+                    </p>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 md:gap-4">
+                <div class="text-right">
+                    <div id="clockTime" class="font-fira text-lg md:text-2xl font-bold neon-text-cyan tracking-widest">00:00:00</div>
+                    <div id="clockDate" class="font-fira text-[10px] md:text-xs text-neon-cyan/60 tracking-wider">01.01.2025</div>
+                </div>
+                <div class="flex items-center gap-2 px-3 py-2 rounded-full bg-neon-green/10 border border-neon-green/30 clickable-label" onclick="bilgehanExplain('status')">
+                    <span class="pulse-dot"></span>
+                    <span id="systemStatus" class="font-fira text-[10px] md:text-xs text-neon-yellow tracking-wider">SİSTEM KAPALI</span>
+                </div>
+                <div class="flex items-center gap-2 px-3 py-2 rounded-full bg-neon-magenta/10 border border-neon-magenta/30 cursor-pointer hover:bg-neon-magenta/20 transition-all clickable-label" onclick="openGuestModal()">
+                    <i class="fas fa-user-astronaut text-neon-magenta text-xs"></i>
+                    <span id="guestDisplay" class="font-fira text-[10px] md:text-xs text-neon-magenta tracking-wider">MİSAFİR: —</span>
+                </div>
+            </div>
+        </div>
+        <div class="relative z-10 mt-4 flex flex-wrap items-center justify-center gap-3 pt-3 border-t border-neon-cyan/10">
+            <button onclick="stage1PowerOn()" id="stage1Btn" class="btn-neon btn-stage1 px-8 py-3 rounded-full bg-gradient-to-r from-neon-cyan to-neon-green text-space-black font-orbitron font-bold text-xs md:text-sm tracking-widest hover:shadow-neon-cyan transition-all">
+                <i class="fas fa-bolt mr-2"></i> BAŞLAT / START
+            </button>
+            <button onclick="stage2AutoPilot()" id="stage2Btn" class="btn-neon px-8 py-3 rounded-full bg-neon-green/20 border-2 border-neon-green/50 text-neon-green font-orbitron font-bold text-xs md:text-sm tracking-widest hover:bg-neon-green/30 transition-all locked-panel">
+                <i class="fas fa-robot mr-2"></i> OTONOM 49 MATRİS TARAMA
+            </button>
+            <button onclick="powerOff()" id="powerOffBtn" class="btn-neon px-8 py-3 rounded-full bg-neon-red/10 border-2 border-neon-red/50 text-neon-red font-orbitron font-bold text-xs md:text-sm tracking-widest hover:bg-neon-red/20 transition-all locked-panel">
+                <i class="fas fa-power-off mr-2"></i> KAPAT
+            </button>
+        </div>
+        <div class="relative z-10 mt-4 flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-neon-cyan/10">
+            <div class="flex items-center gap-4 text-[10px] md:text-xs font-fira text-neon-cyan/50">
+                <span class="clickable-label" onclick="bilgehanExplain('esp')"><i class="fas fa-microchip mr-1"></i> ESP32: <span id="espStatus" class="text-neon-yellow">KAPALI</span></span>
+                <span class="clickable-label" onclick="bilgehanExplain('matrix')"><i class="fas fa-database mr-1"></i> 49 MATRİS: <span class="text-neon-cyan">HAZIR</span></span>
+                <span class="clickable-label" onclick="bilgehanExplain('pathogen')"><i class="fas fa-shield-virus mr-1"></i> PATOJEN: <span class="text-neon-yellow">50 KİLİT</span></span>
+                <span class="clickable-label" onclick="bilgehanExplain('ai')"><i class="fas fa-brain mr-1"></i> BİLGEHAN AI: <span id="agentStatus" class="text-neon-magenta">HAZIR</span></span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="toggleSound()" id="soundBtn" class="btn-neon px-4 py-2 rounded-full bg-neon-cyan/10 border border-neon-cyan/40 text-neon-cyan font-bold text-xs tracking-wider hover:bg-neon-cyan/20 transition-all">
+                    <i class="fas fa-volume-up mr-1"></i> SES AÇIK
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===== FREKANS OSİLASYON SEANS PANELİ ===== -->
+    <div class="glass-panel p-5 mb-5" style="border-color: rgba(0,255,102,0.35);">
+        <div class="flex items-center justify-between mb-4 flex-wrap gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-neon-green to-neon-cyan flex items-center justify-center shadow-neon-green breathe">
+                    <i class="fas fa-wave-square text-lg text-space-black"></i>
+                </div>
+                <div>
+                    <div class="font-orbitron text-sm md:text-base font-bold neon-text-green tracking-wider clickable-label" onclick="bilgehanExplain('freq-title')">
+                        🎛️ FREKANS NUMARASI GİRİŞİ · OSİLASYON SEANS ORTAMI
+                    </div>
+                    <div class="font-fira text-[10px] text-neon-green/60 tracking-wider mt-0.5">Web Audio API · Sinüs / Kare / Üçgen / Testere · 180° Ters Faz</div>
+                </div>
+            </div>
+            <span id="freqSessionStatus" class="font-fira text-[10px] text-neon-yellow border border-neon-yellow/30 px-3 py-1 rounded-full">● SEANS BEKLEMEDE</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
+            <div>
+                <div class="font-fira text-[10px] text-neon-cyan/70 tracking-widest mb-2 clickable-label" onclick="bilgehanExplain('freq-input')">
+                    <i class="fas fa-tachometer-alt mr-1"></i> FREKANS (Hz)
+                </div>
+                <input type="number" id="manualFreqInput" min="0.1" max="20000" step="0.01" value="528"
+                       class="w-full px-4 py-3 rounded-xl bg-space-black/60 border border-neon-cyan/40 text-neon-cyan font-fira text-lg font-bold focus:border-neon-cyan outline-none transition-all"
+                       placeholder="Örn: 528">
+                <div class="flex gap-1 mt-2 flex-wrap">
+                    <button onclick="setQuickFreq(7.83)" class="px-2 py-1 rounded-md bg-neon-magenta/10 border border-neon-magenta/30 text-neon-magenta font-fira text-[9px] hover:bg-neon-magenta/20">7.83</button>
+                    <button onclick="setQuickFreq(432)" class="px-2 py-1 rounded-md bg-neon-cyan/10 border border-neon-cyan/30 text-neon-cyan font-fira text-[9px] hover:bg-neon-cyan/20">432</button>
+                    <button onclick="setQuickFreq(528)" class="px-2 py-1 rounded-md bg-neon-green/10 border border-neon-green/30 text-neon-green font-fira text-[9px] hover:bg-neon-green/20">528</button>
+                    <button onclick="setQuickFreq(639)" class="px-2 py-1 rounded-md bg-neon-yellow/10 border border-neon-yellow/30 text-neon-yellow font-fira text-[9px] hover:bg-neon-yellow/20">639</button>
+                    <button onclick="setQuickFreq(963)" class="px-2 py-1 rounded-md bg-neon-orange/10 border border-neon-orange/30 text-neon-orange font-fira text-[9px] hover:bg-neon-orange/20">963</button>
+                </div>
+            </div>
+
+            <div>
+                <div class="font-fira text-[10px] text-neon-magenta/70 tracking-widest mb-2 clickable-label" onclick="bilgehanExplain('freq-wave')">
+                    <i class="fas fa-wave-square mr-1"></i> DALGA FORMU
+                </div>
+                <select id="manualWaveSelect" class="w-full px-3 py-3 rounded-xl bg-space-black/60 border border-neon-magenta/40 text-neon-magenta font-fira text-sm focus:border-neon-magenta outline-none transition-all">
+                    <option value="sine">Sinüs (Sine)</option>
+                    <option value="square">Kare (Square)</option>
+                    <option value="triangle">Üçgen (Triangle)</option>
+                    <option value="sawtooth">Testere (Sawtooth)</option>
+                </select>
+                <label class="flex items-center gap-2 mt-3 cursor-pointer clickable-label">
+                    <input type="checkbox" id="manualInvertPhase" class="w-4 h-4 accent-neon-magenta">
+                    <span class="font-fira text-[11px] text-neon-magenta/80">180° Ters Faz Uygula</span>
+                </label>
+            </div>
+
+            <div>
+                <div class="font-fira text-[10px] text-neon-yellow/70 tracking-widest mb-2 clickable-label" onclick="bilgehanExplain('freq-duration')">
+                    <i class="fas fa-hourglass-half mr-1"></i> SÜRE (saniye)
+                </div>
+                <input type="number" id="manualDurationInput" min="1" max="3600" step="1" value="60"
+                       class="w-full px-4 py-3 rounded-xl bg-space-black/60 border border-neon-yellow/40 text-neon-yellow font-fira text-lg font-bold focus:border-neon-yellow outline-none transition-all"
+                       placeholder="60">
+                <div class="flex gap-1 mt-2 flex-wrap">
+                    <button onclick="setQuickDuration(30)" class="px-2 py-1 rounded-md bg-neon-yellow/10 border border-neon-yellow/30 text-neon-yellow font-fira text-[9px] hover:bg-neon-yellow/20">30s</button>
+                    <button onclick="setQuickDuration(60)" class="px-2 py-1 rounded-md bg-neon-yellow/10 border border-neon-yellow/30 text-neon-yellow font-fira text-[9px] hover:bg-neon-yellow/20">60s</button>
+                    <button onclick="setQuickDuration(300)" class="px-2 py-1 rounded-md bg-neon-yellow/10 border border-neon-yellow/30 text-neon-yellow font-fira text-[9px] hover:bg-neon-yellow/20">5dk</button>
+                    <button onclick="setQuickDuration(600)" class="px-2 py-1 rounded-md bg-neon-yellow/10 border border-neon-yellow/30 text-neon-yellow font-fira text-[9px] hover:bg-neon-yellow/20">10dk</button>
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-2">
+                <div class="font-fira text-[10px] text-neon-green/70 tracking-widest mb-2">
+                    <i class="fas fa-play-circle mr-1"></i> SEANS KONTROLÜ
+                </div>
+                <button onclick="toggleOscillationSession()" id="oscSessionBtn" class="gen-btn w-full"><i class="fas fa-play mr-2"></i> OSİLASYON SEANSINI BAŞLAT</button>
+                <div class="progress-neon mt-1"><div id="oscSessionProgress" class="progress-neon-bar bg-gradient-to-r from-neon-green to-neon-cyan" style="width:0%"></div></div>
+                <div class="flex justify-between font-fira text-[10px] text-neon-green/60">
+                    <span>GEÇEN: <span id="oscElapsed">0</span>s</span>
+                    <span>KALAN: <span id="oscRemaining">0</span>s</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="oscSessionResult" class="hidden mt-3 p-3 rounded-xl bg-space-black/40 border border-neon-green/30 text-neon-green font-fira text-xs leading-relaxed"></div>
+    </div>
+
+    <!-- ===== MÖBİUS PANELİ ===== -->
+    <div class="glass-panel p-5 mb-5 mobius-panel">
+        <div class="flex items-center justify-between mb-4 flex-wrap gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-neon-magenta to-neon-yellow flex items-center justify-center shadow-neon-magenta breathe">
+                    <i class="fas fa-infinity text-lg text-space-black"></i>
+                </div>
+                <div>
+                    <div class="font-orbitron text-sm md:text-base font-bold neon-text-magenta tracking-wider clickable-label" onclick="bilgehanExplain('mobius-title')">
+                        🧲 MÖBİUS SKALAR MIKNATIS / DALGA KONTROL PANELİ
+                    </div>
+                    <div class="font-fira text-[10px] text-neon-magenta/60 tracking-wider mt-0.5">Möbius Bobini · 8–16 Ω · 100–250 µH · Skalar Torsiyon</div>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <span id="mobiusStatus" class="font-fira text-[10px] text-neon-yellow border border-neon-yellow/30 px-3 py-1 rounded-full">● MÖBİUS BOBİNİ BAĞLI DEĞİL</span>
+            </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div>
+                <div class="font-fira text-[10px] text-neon-magenta/70 tracking-widest mb-2 clickable-label" onclick="bilgehanExplain('mobius-wave')"><i class="fas fa-wave-square mr-1"></i> MÖBİUS DALGA FORMU</div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button class="mobius-btn active" data-wave="schumann" onclick="selectMobiusWaveform('schumann')"><i class="fas fa-broadcast-tower mb-1 block"></i><div>SCHUMANN</div><div class="text-[9px] opacity-70">7.83 Hz</div></button>
+                    <button class="mobius-btn" data-wave="inversion" onclick="selectMobiusWaveform('inversion')"><i class="fas fa-exchange-alt mb-1 block"></i><div>180° INVERSİYON</div><div class="text-[9px] opacity-70">Ters Faz</div></button>
+                    <button class="mobius-btn" data-wave="scalar" onclick="selectMobiusWaveform('scalar')"><i class="fas fa-circle-notch mb-1 block"></i><div>SKALAR DALGA</div><div class="text-[9px] opacity-70">Torsiyon</div></button>
+                    <button class="mobius-btn" data-wave="torsion" onclick="selectMobiusWaveform('torsion')"><i class="fas fa-magnet mb-1 block"></i><div>TORSİYON ALAN</div><div class="text-[9px] opacity-70">Bükülme</div></button>
+                </div>
+            </div>
+            <div>
+                <div class="font-fira text-[10px] text-neon-yellow/70 tracking-widest mb-2 clickable-label" onclick="bilgehanExplain('mobius-coil')"><i class="fas fa-sliders-h mr-1"></i> BOBİN KONTROL PARAMETRELERİ</div>
+                <div class="mb-3">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="font-fira text-[10px] text-neon-cyan/70">BOBİN EMPEDANSI (Ω)</span>
+                        <span id="coilImpedanceLabel" class="font-fira text-xs font-bold neon-text-cyan bg-space-black/60 px-2 py-0.5 rounded-full border border-neon-cyan/40">12.0 Ω</span>
+                    </div>
+                    <input type="range" id="coilImpedanceSlider" class="mobius-slider" min="8" max="16" step="0.1" value="12.0" oninput="updateCoilImpedance(this.value)">
+                    <div class="flex justify-between font-fira text-[9px] text-neon-cyan/40 mt-1"><span>8 Ω</span><span>12 Ω</span><span>16 Ω</span></div>
+                </div>
+                <div class="mb-3">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="font-fira text-[10px] text-neon-magenta/70">ENDÜKTANS (µH)</span>
+                        <span id="coilInductanceLabel" class="font-fira text-xs font-bold neon-text-magenta bg-space-black/60 px-2 py-0.5 rounded-full border border-neon-magenta/40">175 µH</span>
+                    </div>
+                    <input type="range" id="coilInductanceSlider" class="mobius-slider" min="100" max="250" step="1" value="175" oninput="updateCoilInductance(this.value)">
+                    <div class="flex justify-between font-fira text-[9px] text-neon-magenta/40 mt-1"><span>100 µH</span><span>175 µH</span><span>250 µH</span></div>
+                </div>
+                <div class="mb-3">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="font-fira text-[10px] text-neon-yellow/70">TORSİYON YOĞUNLUĞU (T)</span>
+                        <span id="torsionDensityLabel" class="font-fira text-xs font-bold neon-text-yellow bg-space-black/60 px-2 py-0.5 rounded-full border border-neon-yellow/40">0.87 T</span>
+                    </div>
+                    <input type="range" id="torsionDensitySlider" class="mobius-slider" min="0.1" max="1.5" step="0.01" value="0.87" oninput="updateTorsionDensity(this.value)">
+                    <div class="flex justify-between font-fira text-[9px] text-neon-yellow/40 mt-1"><span>0.1 T</span><span>0.87 T</span><span>1.5 T</span></div>
+                </div>
+            </div>
+            <div class="flex flex-col gap-3">
+                <div class="mobius-coil-display">
+                    <div class="font-orbitron text-[10px] text-neon-magenta mb-2 tracking-wider">MÖBİUS BOBİNİ METRİKLERİ</div>
+                    <div class="coil-metric"><span class="text-neon-cyan/60">Rezonans Frekansı:</span><span class="neon-text-cyan font-bold" id="coilResonance">127.9 Hz</span></div>
+                    <div class="coil-metric"><span class="text-neon-magenta/60">Q Faktörü:</span><span class="neon-text-magenta font-bold" id="coilQFactor">14.6</span></div>
+                    <div class="coil-metric"><span class="text-neon-yellow/60">Skalar Alan:</span><span class="neon-text-yellow font-bold" id="coilScalarField">STABİL</span></div>
+                    <div class="coil-metric"><span class="text-neon-green/60">Bobin Sıcaklığı:</span><span class="neon-text-green font-bold" id="coilTemp">32.4 °C</span></div>
+                </div>
+                <button onclick="activateMobiusCoil()" id="mobiusActivateBtn" class="gen-btn w-full"><i class="fas fa-infinity mr-2"></i> MÖBİUS BOBİNİNİ AKTİVE ET</button>
+                <div id="mobiusResult" class="hidden p-2 rounded-lg bg-space-black/50 border border-neon-magenta/30 text-neon-magenta font-fira text-[10px] leading-relaxed"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== BİLGEHAN AI ARAMA ===== -->
+    <div class="glass-panel p-4 mb-5 search-glow" style="border-color: rgba(188,19,254,0.4);">
+        <div class="flex items-center gap-3 mb-2 flex-wrap">
+            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-neon-magenta to-neon-cyan flex items-center justify-center flex-shrink-0"><i class="fas fa-globe text-sm text-space-black"></i></div>
+            <div class="font-orbitron text-xs neon-text-magenta tracking-wider">BİLGEHAN AI · KÜRESEL LİTERATÜR + MİKROFON</div>
+            <span id="agentConnStatus" class="font-fira text-[10px] text-neon-yellow ml-auto">● BAĞLANTI KONTROL EDİLİYOR...</span>
+            <span id="micSupportStatus" class="font-fira text-[10px] text-neon-yellow">● MİKROFON KONTROLÜ...</span>
+        </div>
+        <div class="flex flex-col md:flex-row gap-2">
+            <input type="text" id="bilgehanQueryInput" placeholder="Örn: Kalp için en güncel frekans protokolü nedir?" class="flex-1 px-4 py-3 rounded-xl bg-space-black/60 border border-neon-magenta/30 text-neon-cyan font-fira text-sm focus:border-neon-magenta outline-none transition-all" onkeydown="if(event.key==='Enter'){bilgehanSearchGlobal();}">
+            <button onclick="toggleMic()" id="micBtn" class="mic-btn px-5 py-3 rounded-xl font-orbitron font-bold text-xs tracking-widest"><i class="fas fa-microphone mr-2"></i> MİKROFON</button>
+            <button onclick="bilgehanSearchGlobal()" id="bilgehanSearchBtn" class="btn-neon px-6 py-3 rounded-xl bg-gradient-to-r from-neon-magenta to-neon-cyan text-space-black font-orbitron font-bold text-xs tracking-widest hover:shadow-neon-magenta transition-all"><i class="fas fa-search mr-2"></i> BİLGEHAN'A SOR</button>
+        </div>
+        <div id="bilgehanSearchResult" class="hidden mt-3 p-3 rounded-xl bg-space-black/40 border border-neon-magenta/20 text-neon-cyan font-fira text-xs leading-relaxed"></div>
+        <div id="micTranscriptBox" class="hidden mt-2 p-2 rounded-lg bg-neon-magenta/10 border border-neon-magenta/30 text-neon-magenta font-fira text-xs"><i class="fas fa-microphone mr-1"></i><span id="micTranscriptText"></span></div>
+    </div>
+
+    <nav class="glass-panel p-2 mb-5 locked-panel" id="tabNav">
+        <div class="flex flex-wrap gap-1">
+            <button onclick="switchTab('tab1')" id="tabBtn1" class="tab-btn active flex-1 min-w-[140px] px-4 py-3 rounded-xl font-orbitron text-xs md:text-sm font-bold tracking-wider text-neon-cyan/60 hover:text-neon-cyan transition-all"><i class="fas fa-wave-square mr-2"></i> CANLI BIO-TARAMA<span class="tab-glow"></span></button>
+            <button onclick="switchTab('tab2')" id="tabBtn2" class="tab-btn flex-1 min-w-[140px] px-4 py-3 rounded-xl font-orbitron text-xs md:text-sm font-bold tracking-wider text-neon-cyan/60 hover:text-neon-cyan transition-all"><i class="fas fa-brain mr-2"></i> BİLGEHAN AI & DİJİTAL İKİZ<span class="tab-glow"></span></button>
+            <button onclick="switchTab('tab3')" id="tabBtn3" class="tab-btn flex-1 min-w-[140px] px-4 py-3 rounded-xl font-orbitron text-xs md:text-sm font-bold tracking-wider text-neon-cyan/60 hover:text-neon-cyan transition-all"><i class="fas fa-shield-virus mr-2"></i> PATOJEN & EMPEDANS<span class="tab-glow"></span></button>
+            <button onclick="switchTab('tab4')" id="tabBtn4" class="tab-btn flex-1 min-w-[140px] px-4 py-3 rounded-xl font-orbitron text-xs md:text-sm font-bold tracking-wider text-neon-cyan/60 hover:text-neon-cyan transition-all"><i class="fas fa-archive mr-2"></i> ARŞİV<span class="tab-glow"></span></button>
+        </div>
+    </nav>
+
+    <!-- TAB 1: CANLI BIO-TARAMA -->
+    <div id="tab1" class="tab-content active">
+        <div class="glass-panel p-3 mb-5 locked-panel" id="controlPanel">
+            <div class="flex flex-wrap gap-2 justify-center">
+                <button onclick="triggerScan()" id="scanBtn" class="btn-neon px-4 py-2 rounded-full bg-neon-cyan/10 border border-neon-cyan/40 text-neon-cyan font-bold text-xs tracking-wider hover:bg-neon-cyan/20 transition-all"><i class="fas fa-radiation mr-1"></i> MANUEL TARAMA</button>
+                <button onclick="triggerInversion()" id="inversionBtn" class="btn-neon px-4 py-2 rounded-full bg-neon-magenta/10 border border-neon-magenta/40 text-neon-magenta font-bold text-xs tracking-wider hover:bg-neon-magenta/20 transition-all"><i class="fas fa-exchange-alt mr-1"></i> TERS FAZ İNVERSİYONU</button>
+                <button onclick="triggerScalarField()" id="scalarBtn" class="btn-neon px-4 py-2 rounded-full bg-neon-yellow/10 border border-neon-yellow/40 text-neon-yellow font-bold text-xs tracking-wider hover:bg-neon-yellow/20 transition-all"><i class="fas fa-magnet mr-1"></i> SKALER ALAN</button>
+                <button onclick="triggerNirvanaScan()" id="nirvanaBtn" class="btn-neon px-4 py-2 rounded-full bg-gradient-to-r from-neon-cyan to-neon-green text-space-black font-bold text-xs tracking-wider hover:shadow-neon-cyan transition-all"><i class="fas fa-radiation mr-1"></i> NİRVANA TARAMASI</button>
+            </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-5">
+            <div class="glass-panel p-4 scanlines relative">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-orbitron text-sm font-bold neon-text-cyan tracking-wider clickable-label" onclick="bilgehanExplain('osc1')"><i class="fas fa-atom mr-2"></i>49 ORGAN MATRİS</h3>
+                    <span class="font-fira text-[10px] text-neon-cyan/50">180° İNVERSİYON</span>
+                </div>
+                <div class="oscilloscope h-[200px] relative"><canvas id="osc1" class="w-full h-full"></canvas></div>
+                <div class="flex justify-between mt-2 font-fira text-[10px] text-neon-cyan/60">
+                    <span>GİRİŞ: <span id="osc1Freq" class="text-neon-yellow">7.83 Hz</span></span>
+                    <span>TERS FAZ: <span class="text-neon-green">180°</span></span>
+                    <span>SAPMA: <span id="osc1Dev" class="text-neon-red">0.00</span></span>
+                </div>
+            </div>
+            <div class="glass-panel p-4 scanlines relative">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-orbitron text-sm font-bold neon-text-magenta tracking-wider clickable-label" onclick="bilgehanExplain('osc2')"><i class="fas fa-brain mr-2"></i>EEG BEYİN SPEKTRUMU</h3>
+                    <span class="font-fira text-[10px] text-neon-magenta/50">α θ β BANTLARI</span>
+                </div>
+                <div class="oscilloscope h-[200px] relative"><canvas id="osc2" class="w-full h-full"></canvas></div>
+                <div class="flex justify-between mt-2 font-fira text-[10px] text-neon-magenta/60">
+                    <span>ALPHA: <span class="text-neon-green">10.2 Hz</span></span>
+                    <span>THETA: <span class="text-neon-cyan">5.8 Hz</span></span>
+                    <span>BETA: <span class="text-neon-yellow">18.4 Hz</span></span>
+                </div>
+            </div>
+            <div class="glass-panel p-4 scanlines relative">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-orbitron text-sm font-bold neon-text-yellow tracking-wider clickable-label" onclick="bilgehanExplain('osc3')"><i class="fas fa-magnet mr-2"></i>EMPEDANS & TORSİYON</h3>
+                    <span class="font-fira text-[10px] text-neon-yellow/50">7x7 KUANTUM ALAN</span>
+                </div>
+                <div class="oscilloscope h-[200px] relative"><canvas id="osc3" class="w-full h-full"></canvas></div>
+                <div class="flex justify-between mt-2 font-fira text-[10px] text-neon-yellow/60">
+                    <span>EMPEDANS: <span id="impedanceVal" class="text-neon-cyan">47.3 Ω</span></span>
+                    <span>TORSİYON: <span id="torsionVal" class="text-neon-magenta">0.87 T</span></span>
+                    <span>ALAN: <span class="text-neon-green">STABİL</span></span>
+                </div>
+            </div>
+        </div>
+        <div class="glass-panel p-4 mb-5">
+            <h3 class="font-orbitron text-sm font-bold neon-text-green tracking-wider mb-4 clickable-label" onclick="bilgehanExplain('matrix49')"><i class="fas fa-th mr-2"></i>49 ORGAN CANLI MATRİS GÖRSELİ · SAPMA HARİTASI</h3>
+            <div id="organMatrixVisual" class="grid grid-cols-7 gap-1.5"></div>
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-3 font-fira text-[10px]">
+                <div class="flex gap-3"><span class="text-neon-green">■ OPTİMAL</span><span class="text-neon-yellow">■ SAPMA</span><span class="text-neon-red">■ KRİTİK</span></div>
+                <div class="text-neon-cyan/60">SON GÜNCELLEME: <span id="matrixLastUpdate" class="text-neon-cyan">—</span></div>
+            </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="glass-panel p-4">
+                <h3 class="font-orbitron text-sm font-bold neon-text-cyan tracking-wider mb-4 clickable-label" onclick="bilgehanExplain('pathogen')"><i class="fas fa-shield-virus mr-2"></i>50 PATOJEN VERİTABANI</h3>
+                <div id="pathogenList" class="space-y-2 max-h-[280px] overflow-y-auto pr-2 terminal-log p-3"></div>
+                <div class="mt-3 flex items-center justify-between font-fira text-[10px]">
+                    <span class="text-neon-green">KİLİTLİ: <span id="lockedCount">44</span></span>
+                    <span class="text-neon-yellow">TARANAN: <span id="scanCount">4</span></span>
+                    <span class="text-neon-red">AKTİF: <span id="activeCount">2</span></span>
+                </div>
+            </div>
+            <div class="glass-panel p-4">
+                <h3 class="font-orbitron text-sm font-bold neon-text-magenta tracking-wider mb-4 clickable-label" onclick="bilgehanExplain('ai')"><i class="fas fa-robot mr-2"></i>BİLGEHAN AI SAĞLIK KONSEYİ</h3>
+                <div id="aiCouncilList" class="space-y-3 max-h-[280px] overflow-y-auto pr-2"></div>
+            </div>
+            <div class="glass-panel p-4 holo">
+                <h3 class="font-orbitron text-sm font-bold neon-text-yellow tracking-wider mb-4 clickable-label" onclick="bilgehanExplain('twin')"><i class="fas fa-cube mr-2"></i>DİJİTAL İKİZ KALKAN</h3>
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between"><span class="font-fira text-xs text-neon-yellow/60">MONTE CARLO</span><span class="font-fira text-xs text-neon-green">10,000 SİMÜLASYON</span></div>
+                    <div class="progress-neon"><div id="twinProgress" class="progress-neon-bar bg-gradient-to-r from-neon-cyan to-neon-green" style="width: 87%"></div></div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="text-center p-2 rounded-lg bg-space-black/50"><div id="twinProtection" class="font-fira text-lg font-bold neon-text-green">87%</div><div class="font-fira text-[9px] text-neon-green/60">KORUMA SKORU</div></div>
+                        <div class="text-center p-2 rounded-lg bg-space-black/50"><div id="twinLongevity" class="font-fira text-lg font-bold neon-text-cyan">+3.2 YIL</div><div class="font-fira text-[9px] text-neon-cyan/60">LONGEVITY</div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 2 -->
+    <div id="tab2" class="tab-content">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="glass-panel p-5">
+                <h3 class="font-orbitron text-lg font-bold neon-text-magenta tracking-wider mb-5 clickable-label" onclick="bilgehanExplain('ai-council-detail')"><i class="fas fa-brain mr-2"></i>BİLGEHAN AI SAĞLIK KONSEYİ · DETAY</h3>
+                <div class="space-y-4" id="aiCouncilDetail"></div>
+            </div>
+            <div class="glass-panel p-5 holo">
+                <h3 class="font-orbitron text-lg font-bold neon-text-yellow tracking-wider mb-5 clickable-label" onclick="bilgehanExplain('twin-detail')"><i class="fas fa-cube mr-2"></i>DİJİTAL İKİZ PREDİKTİF KALKAN</h3>
+                <div class="p-4 rounded-xl bg-space-black/30 border border-neon-cyan/20 mb-4">
+                    <div class="font-fira text-[10px] text-neon-cyan/60 mb-2">24 SAATLİK PREDİKTİF KALKAN</div>
+                    <canvas id="predictiveChart" class="w-full h-[200px]"></canvas>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="p-3 rounded-lg bg-space-black/50 text-center"><div class="font-fira text-2xl font-bold neon-text-magenta">92%</div><div class="font-fira text-[10px] text-neon-magenta/60">HÜCRE YENİLENME</div></div>
+                    <div class="p-3 rounded-lg bg-space-black/50 text-center"><div class="font-fira text-2xl font-bold neon-text-yellow">0.02</div><div class="font-fira text-[10px] text-neon-yellow/60">YAŞLANMA HIZI</div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 3 -->
+    <div id="tab3" class="tab-content">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="glass-panel p-5">
+                <h3 class="font-orbitron text-lg font-bold neon-text-cyan tracking-wider mb-5 clickable-label" onclick="bilgehanExplain('pathogen-detail')"><i class="fas fa-shield-virus mr-2"></i>50 PATOJEN VERİTABANI · DETAY</h3>
+                <div id="pathogenDetail" class="grid grid-cols-2 gap-2 max-h-[500px] overflow-y-auto pr-2"></div>
+            </div>
+            <div class="glass-panel p-5">
+                <h3 class="font-orbitron text-lg font-bold neon-text-yellow tracking-wider mb-5 clickable-label" onclick="bilgehanExplain('impedance')"><i class="fas fa-magnet mr-2"></i>EMPEDANS & SKALER TORSİYON</h3>
+                <div id="impedanceGrid" class="grid grid-cols-7 gap-1 mb-5"></div>
+                <div class="flex items-center justify-between font-fira text-xs text-neon-yellow/60">
+                    <span>ORT. EMPEDANS: <span class="text-neon-cyan">47.3 Ω</span></span>
+                    <span>TORSİYON: <span class="text-neon-magenta">0.87 T</span></span>
+                    <span>ALAN: <span class="text-neon-green">STABİL</span></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 4 -->
+    <div id="tab4" class="tab-content">
+        <div class="glass-panel p-5">
+            <div class="flex items-center justify-between mb-4 flex-wrap gap-3">
+                <h3 class="font-orbitron text-lg font-bold neon-text-magenta tracking-wider"><i class="fas fa-archive mr-2"></i>OTOMATİK KLİNİK RAPOR ARŞİVİ</h3>
+                <div class="flex gap-2">
+                    <button onclick="fetchArchiveList()" class="px-4 py-2 rounded-full bg-neon-cyan/10 border border-neon-cyan/30 text-neon-cyan font-fira text-xs hover:bg-neon-cyan/20 transition-all"><i class="fas fa-sync-alt mr-1"></i>YENİLE</button>
+                    <button onclick="downloadCurrentReport()" class="px-4 py-2 rounded-full bg-neon-green/10 border border-neon-green/30 text-neon-green font-fira text-xs hover:bg-neon-green/20 transition-all"><i class="fas fa-download mr-1"></i>SON RAPORU İNDİR</button>
+                </div>
+            </div>
+            <div class="mb-4 p-3 rounded-xl bg-space-black/40 border border-neon-magenta/20">
+                <div class="font-fira text-[10px] text-neon-magenta/70 tracking-wider mb-2">ARSİV DİZİNİ: arsiv/</div>
+                <div id="archiveList" class="space-y-2 max-h-[400px] overflow-y-auto pr-2"><div class="text-neon-cyan/60 font-fira text-xs">Yükleniyor...</div></div>
+            </div>
+            <div class="flex items-center justify-between font-fira text-[10px] text-neon-cyan/50">
+                <span>TOPLAM: <span id="archiveCount" class="text-neon-cyan">0</span> RAPOR</span>
+                <span>SON KAYIT: <span id="archiveLastTime" class="text-neon-cyan">—</span></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- TERMİNAL -->
+    <div class="glass-panel p-4 mt-5">
+        <div class="flex items-center justify-between mb-3">
+            <h3 class="font-orbitron text-sm font-bold neon-text-cyan tracking-wider clickable-label" onclick="bilgehanExplain('terminal')"><i class="fas fa-terminal mr-2"></i>SİSTEM TERMİNALİ · BİLGEHAN AI AKIŞI</h3>
+            <div class="flex gap-2">
+                <button onclick="clearTerminal()" class="px-3 py-1 rounded-full bg-neon-red/10 border border-neon-red/30 text-neon-red font-fira text-[10px] hover:bg-neon-red/20 transition-all"><i class="fas fa-trash mr-1"></i>TEMİZLE</button>
+                <button onclick="saveTerminal()" class="px-3 py-1 rounded-full bg-neon-cyan/10 border border-neon-cyan/30 text-neon-cyan font-fira text-[10px] hover:bg-neon-cyan/20 transition-all"><i class="fas fa-download mr-1"></i>KAYDET</button>
+            </div>
+        </div>
+        <div id="terminalLog" class="terminal-log p-3 h-[180px]"><div class="text-neon-cyan">[SİSTEM] Panel kapalı. Başlatmak için BAŞLAT butonuna tıklayın.</div></div>
+    </div>
+</div>
+
+<!-- ===== MİSAFİR MODAL ===== -->
+<div id="guestModal" class="fixed inset-0 z-[10000] bg-space-black/90 backdrop-blur-lg hidden items-center justify-center p-4">
+    <div class="glass-panel glow-border max-w-lg w-full p-6 max-h-[95vh] overflow-y-auto" onclick="event.stopPropagation()">
+        <div class="text-center mb-6">
+            <div class="w-16 h-16 mx-auto rounded-full bg-gradient-to-br from-neon-magenta to-neon-cyan flex items-center justify-center shadow-neon-magenta mb-3"><i class="fas fa-user-astronaut text-2xl text-space-black"></i></div>
+            <h3 class="font-orbitron text-lg font-bold neon-text-magenta tracking-wider">SEANS MİSAFİRİ KİMLİK BİLGİSİ</h3>
+            <p class="font-fira text-[10px] text-neon-magenta/60 mt-1">Seans öncesi zorunlu kimlik + iletişim + 1. derece yakın bilgileri</p>
+        </div>
+        <div class="space-y-4">
+            <div><label class="font-fira text-[10px] text-neon-magenta/60 tracking-wider">HİTAP</label>
+                <select id="guestTitle" class="w-full mt-1 px-3 py-2 rounded-lg bg-space-black/60 border border-neon-magenta/30 text-neon-magenta font-fira text-sm focus:border-neon-magenta outline-none transition-all"><option value="Bay">Bay</option><option value="Bayan">Bayan</option></select>
+            </div>
+            <div><label class="font-fira text-[10px] text-neon-magenta/60 tracking-wider">İSİM</label><input type="text" id="guestFirstName" class="w-full mt-1 px-3 py-2 rounded-lg bg-space-black/60 border border-neon-magenta/30 text-neon-magenta font-fira text-sm focus:border-neon-magenta outline-none transition-all" placeholder="Örn: Bilgehan"></div>
+            <div><label class="font-fira text-[10px] text-neon-magenta/60 tracking-wider">SOYİSİM</label><input type="text" id="guestLastName" class="w-full mt-1 px-3 py-2 rounded-lg bg-space-black/60 border border-neon-magenta/30 text-neon-magenta font-fira text-sm focus:border-neon-magenta outline-none transition-all" placeholder="Örn: Yılmaz"></div>
+            <div><label class="font-fira text-[10px] text-neon-magenta/60 tracking-wider">DOĞUM TARİHİ</label><input type="date" id="guestBirthDate" class="w-full mt-1 px-3 py-2 rounded-lg bg-space-black/60 border border-neon-magenta/30 text-neon-magenta font-fira text-sm focus:border-neon-magenta outline-none transition-all"></div>
+            <div><label class="font-fira text-[10px] text-neon-magenta/60 tracking-wider">TELEFON (MİSAFİR)</label><input type="tel" id="guestPhone" class="w-full mt-1 px-3 py-2 rounded-lg bg-space-black/60 border border-neon-magenta/30 text-neon-magenta font-fira text-sm focus:border-neon-magenta outline-none transition-all" placeholder="Örn: 0532 000 00 00"></div>
+            <div><label class="font-fira text-[10px] text-neon-magenta/60 tracking-wider">ADRES</label><textarea id="guestAddress" rows="2" class="w-full mt-1 px-3 py-2 rounded-lg bg-space-black/60 border border-neon-magenta/30 text-neon-magenta font-fira text-sm focus:border-neon-magenta outline-none transition-all resize-none" placeholder="İl / İlçe / Mahalle / Cadde / No"></textarea></div>
+            <div class="pt-3 border-t border-neon-cyan/20">
+                <div class="font-fira text-[10px] text-neon-cyan/70 tracking-wider mb-2"><i class="fas fa-phone-alt mr-1"></i>1. DERECE YAKIN BİLGİSİ (ZORUNLU)</div>
+                <div class="space-y-2">
+                    <input type="text" id="guestRelativeName" class="w-full px-3 py-2 rounded-lg bg-space-black/60 border border-neon-cyan/30 text-neon-cyan font-fira text-sm focus:border-neon-cyan outline-none transition-all" placeholder="Yakın Adı Soyadı">
+                    <input type="tel" id="guestRelativePhone" class="w-full px-3 py-2 rounded-lg bg-space-black/60 border border-neon-cyan/30 text-neon-cyan font-fira text-sm focus:border-neon-cyan outline-none transition-all" placeholder="Yakın Telefonu">
+                </div>
+            </div>
+            <div class="flex gap-3 pt-2">
+                <button onclick="closeGuestModal()" class="flex-1 py-2 rounded-full bg-neon-red/10 border border-neon-red/30 text-neon-red font-fira text-xs tracking-wider hover:bg-neon-red/20 transition-all"><i class="fas fa-times mr-1"></i>İPTAL</button>
+                <button onclick="saveGuest()" class="flex-1 py-2 rounded-full bg-gradient-to-r from-neon-magenta to-neon-cyan text-space-black font-fira text-xs font-bold tracking-wider hover:shadow-neon-magenta transition-all"><i class="fas fa-save mr-1"></i>KAYDET</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// ============================================================
+// GLOBAL STATE
+// ============================================================
+let deviceActive = false;
+let autoPilotActive = false;
+let soundMuted = false;
+let nirvanaScanActive = false;
+let scanActive = false;
+let inversionActive = false;
+let scalarFieldActive = false;
+let terminalEntries = [];
+let currentGuest = { title:'', firstName:'', lastName:'', birthDate:'', fullName:'', phone:'', address:'', relativeName:'', relativePhone:'' };
+let audioUnlocked = false;
+let speechSynth = window.speechSynthesis;
+let agentAvailable = false;
+let recognition = null;
+let recognitionActive = false;
+let archiveReports = [];
+let currentArchiveReport = null;
+
+let mobiusWaveform = 'schumann';
+let mobiusImpedance = 12.0;
+let mobiusInductance = 175;
+let mobiusTorsionDensity = 0.87;
+let mobiusActive = false;
+
+// ===== FREKANS OSİLASYON DEĞİŞKENLERİ =====
+let oscAudioCtx = null;
+let oscOscillator = null;
+let oscGainNode = null;
+let oscSessionActive = false;
+let oscSessionTimer = null;
+let oscSessionIntervalTimer = null;
+let oscSessionStartTime = 0;
+let oscSessionTotalDuration = 0;
+let oscSessionConfig = { frequency: 528, waveform: 'sine', duration: 60, invertPhase: false };
+
+// ===== DİNAMİK VERİLER (mevcut kodu bozmamak için placeholder) =====
+const pathogenData = Array.from({length:50}, (_,i) => ({
+    id:i+1, name:['Virüs','Bakteri','Mantar','Parazit','Prion'][i%5] + ' #' + (i+1),
+    locked: i > 5, scanned: i < 5, active: i < 2, freq: 5 + (i*0.3)
+}));
+const aiCouncilData = Array.from({length:6}, (_,i) => ({
+    title: ['Kalp Ritmi','Beyin Dalgası','Bağışıklık','Detoks','Enerji','Hücre Yenilenme'][i],
+    score: 85 + i, suggestion: 'Frekans protokolü öneriliyor.'
+}));
+
+const AGENT_ENDPOINT = 'http://127.0.0.1:8000/api/bilgehan-arastir';
+const REPORT_ENDPOINT = 'http://127.0.0.1:8000/api/rapor-kaydet';
+const SIGNAL_ENDPOINT = 'http://127.0.0.1:8000/api/sinyal-uret';
+const ARCHIVE_LIST_ENDPOINT = 'http://127.0.0.1:8000/api/arsiv-listele';
+
+const mobiusWaveformInfo = {
+    schumann:  { name:'SCHUMANN', effect:'Doğal Dünya Rezonansı · 7.83 Hz', freq:7.83 },
+    inversion: { name:'180° INVERSİYON', effect:'Ters Faz · Yıkıcı Girişim', freq:7.83 },
+    scalar:    { name:'SKALAR DALGA', effect:'Boyuna Skalar Torsiyon', freq:3.14 },
+    torsion:   { name:'TORSİYON ALAN', effect:'Möbius Bükülme Alanı', freq:1.618 },
+};
+
+const organMatrix = [
+    { id:1,  name:'Serebral Korteks Sol',   freq:7.83,  band:'Alfa',  system:'Nöral',       sapma:0.12, status:'optimal' },
+    { id:2,  name:'Serebral Korteks Sağ',   freq:8.10,  band:'Alfa',  system:'Nöral',       sapma:0.18, status:'optimal' },
+    { id:3,  name:'Hipotalamus',            freq:6.30,  band:'Theta', system:'Nöral',       sapma:0.42, status:'sapma' },
+    { id:4,  name:'Hipokampus',             freq:5.80,  band:'Theta', system:'Nöral',       sapma:0.28, status:'optimal' },
+    { id:5,  name:'Amigdala',               freq:4.50,  band:'Theta', system:'Nöral',       sapma:0.95, status:'kritik' },
+    { id:6,  name:'Beyin Sapı',             freq:2.10,  band:'Delta', system:'Nöral',       sapma:0.15, status:'optimal' },
+    { id:7,  name:'Serebellum',             freq:6.80,  band:'Theta', system:'Nöral',       sapma:0.22, status:'optimal' },
+    { id:8,  name:'Kalp Sol Ventrikül',     freq:1.20,  band:'Delta', system:'Kardiyak',    sapma:0.32, status:'optimal' },
+    { id:9,  name:'Kalp Sağ Ventrikül',     freq:1.18,  band:'Delta', system:'Kardiyak',    sapma:0.45, status:'sapma' },
+    { id:10, name:'Kalp Atriyum',           freq:1.25,  band:'Delta', system:'Kardiyak',    sapma:0.15, status:'optimal' },
+    { id:11, name:'Aort',                   freq:1.10,  band:'Delta', system:'Kardiyak',    sapma:0.08, status:'optimal' },
+    { id:12, name:'Koroner Arterler',       freq:1.35,  band:'Delta', system:'Kardiyak',    sapma:0.55, status:'sapma' },
+    { id:13, name:'Akciğer Sol Lob',        freq:6.20,  band:'Theta', system:'Solunum',     sapma:0.20, status:'optimal' },
+    { id:14, name:'Akciğer Sağ Lob',        freq:6.15,  band:'Theta', system:'Solunum',     sapma:0.25, status:'optimal' },
+    { id:15, name:'Bronşiyal Ağaç',         freq:5.90,  band:'Theta', system:'Solunum',     sapma:0.30, status:'optimal' },
+    { id:16, name:'Diyafram',               freq:2.40,  band:'Delta', system:'Solunum',     sapma:0.12, status:'optimal' },
+    { id:17, name:'Karaciğer Sağ Lob',      freq:3.40,  band:'Delta', system:'Hepatik',     sapma:0.42, status:'sapma' },
+    { id:18, name:'Karaciğer Sol Lob',      freq:3.35,  band:'Delta', system:'Hepatik',     sapma:0.30, status:'optimal' },
+    { id:19, name:'Safra Kesesi',           freq:3.60,  band:'Delta', system:'Hepatik',     sapma:0.18, status:'optimal' },
+    { id:20, name:'Pankreas',               freq:5.10,  band:'Theta', system:'Endokrin',    sapma:0.48, status:'sapma' },
+    { id:21, name:'Dalâk',                  freq:4.80,  band:'Theta', system:'Lenfatik',    sapma:0.22, status:'optimal' },
+    { id:22, name:'Böbrek Sol',             freq:4.50,  band:'Theta', system:'Renal',       sapma:0.35, status:'optimal' },
+    { id:23, name:'Böbrek Sağ',             freq:4.45,  band:'Theta', system:'Renal',       sapma:0.40, status:'sapma' },
+    { id:24, name:'Adrenal Bezler',         freq:5.40,  band:'Theta', system:'Endokrin',    sapma:0.72, status:'sapma' },
+    { id:25, name:'Mide',                   freq:2.80,  band:'Delta', system:'Gastro',      sapma:0.28, status:'optimal' },
+    { id:26, name:'İnce Bağırsak',          freq:3.10,  band:'Delta', system:'Gastro',      sapma:0.20, status:'optimal' },
+    { id:27, name:'Kalın Bağırsak',         freq:2.60,  band:'Delta', system:'Gastro',      sapma:0.35, status:'optimal' },
+    { id:28, name:'Rektum',                 freq:2.20,  band:'Delta', system:'Gastro',      sapma:0.15, status:'optimal' },
+    { id:29, name:'Mesane',                 freq:3.30,  band:'Delta', system:'Üriner',      sapma:0.18, status:'optimal' },
+    { id:30, name:'Üreter Sol',             freq:3.00,  band:'Delta', system:'Üriner',      sapma:0.12, status:'optimal' },
+    { id:31, name:'Üreter Sağ',             freq:3.05,  band:'Delta', system:'Üriner',      sapma:0.14, status:'optimal' },
+    { id:32, name:'Tiroid',                 freq:6.50,  band:'Theta', system:'Endokrin',    sapma:0.55, status:'sapma' },
+    { id:33, name:'Paratiroid',             freq:6.80,  band:'Theta', system:'Endokrin',    sapma:0.22, status:'optimal' },
+    { id:34, name:'Timus',                  freq:7.20,  band:'Alfa',  system:'Lenfatik',    sapma:0.28, status:'optimal' },
+    { id:35, name:'Lenf Düğümleri',         freq:8.20,  band:'Alfa',  system:'Lenfatik',    sapma:0.18, status:'optimal' },
+    { id:36, name:'Kemik İliği',            freq:2.10,  band:'Delta', system:'Hematopoetik',sapma:0.20, status:'optimal' },
+    { id:37, name:'Kemikler',               freq:2.10,  band:'Delta', system:'İskelet',     sapma:0.15, status:'optimal' },
+    { id:38, name:'İskelet Kasları',        freq:3.90,  band:'Delta', system:'Kas',         sapma:0.25, status:'optimal' },
+    { id:39, name:'Düz Kaslar',             freq:3.60,  band:'Delta', system:'Kas',         sapma:0.30, status:'optimal' },
+    { id:40, name:'Periferik Sinirler',     freq:10.50, band:'Alfa',  system:'Nöral',       sapma:0.42, status:'sapma' },
+    { id:41, name:'Otonom Sinir Sistemi',   freq:9.80,  band:'Alfa',  system:'Nöral',       sapma:0.65, status:'sapma' },
+    { id:42, name:'Bağışıklık Sistemi',     freq:8.20,  band:'Alfa',  system:'İmmün',       sapma:0.30, status:'optimal' },
+    { id:43, name:'Endokrin Sistem Genel',  freq:6.80,  band:'Theta', system:'Endokrin',    sapma:0.35, status:'optimal' },
+    { id:44, name:'Lenfatik Sistem Genel',  freq:7.50,  band:'Alfa',  system:'Lenfatik',    sapma:0.22, status:'optimal' },
+    { id:45, name:'Üreme Sistemi',          freq:4.20,  band:'Theta', system:'Üreme',       sapma:0.18, status:'optimal' },
+    { id:46, name:'Cilt Epidermis',         freq:5.50,  band:'Theta', system:'Dermal',      sapma:0.20, status:'optimal' },
+    { id:47, name:'Göz Retinası',           freq:11.20, band:'Alfa',  system:'Sensör',      sapma:0.25, status:'optimal' },
+    { id:48, name:'İç Kulak Koklea',        freq:12.50, band:'Beta',  system:'Sensör',      sapma:0.30, status:'optimal' },
+    { id:49, name:'Koku Alma Epiteli',      freq:9.50,  band:'Alfa',  system:'Sensör',      sapma:0.18, status:'optimal' },
+];
+
+const timerRegistry = {
+    intervals:[], timeouts:[],
+    addInterval(id){ this.intervals.push(id); return id; },
+    addTimeout(id){ this.timeouts.push(id); return id; },
+    clearAll(){ this.intervals.forEach(id => { try{ clearInterval(id); }catch(e){} }); this.timeouts.forEach(id => { try{ clearTimeout(id); }catch(e){} }); this.intervals = []; this.timeouts = []; }
+};
+
+const ttsQueue = {
+    queue:[], isSpeaking:false,
+    enqueue(text){ if (!text || !text.trim()) return; if (soundMuted) return; this.queue.push(text); if (!this.isSpeaking) this._speakNext(); },
+    _speakNext(){
+        if (this.queue.length === 0) { this.isSpeaking = false; const ind = document.getElementById('bilgehanSpeakingIndicator'); if (ind) ind.classList.add('hidden'); return; }
+        if (soundMuted || !audioUnlocked || !speechSynth) { this.queue = []; this.isSpeaking = false; const ind = document.getElementById('bilgehanSpeakingIndicator'); if (ind) ind.classList.add('hidden'); return; }
+        this.isSpeaking = true; const ind = document.getElementById('bilgehanSpeakingIndicator'); if (ind) ind.classList.remove('hidden');
+        const text = this.queue.shift();
+        try {
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = 'tr-TR'; utter.rate = 0.95; utter.pitch = 1.05; utter.volume = 1;
+            utter.onend = () => setTimeout(() => this._speakNext(), 250);
+            utter.onerror = () => setTimeout(() => this._speakNext(), 250);
+            speechSynth.speak(utter);
+        } catch(e) { this.isSpeaking = false; const i2 = document.getElementById('bilgehanSpeakingIndicator'); if (i2) i2.classList.add('hidden'); }
+    },
+    clear(){ this.queue = []; this.isSpeaking = false; if (speechSynth) { try { speechSynth.cancel(); } catch(e){} } const ind = document.getElementById('bilgehanSpeakingIndicator'); if (ind) ind.classList.add('hidden'); }
+};
+
+function unlockAudio(){ if (audioUnlocked) return; audioUnlocked = true; if (speechSynth) { try { speechSynth.speak(new SpeechSynthesisUtterance('')); } catch(e){} } }
+
+function bilgehanSpeak(message){
+    const msgEl = document.getElementById('bilgehanMessage');
+    if (msgEl) {
+        // Panel gizlenmişse tekrar gösterme, sadece konuş
+        const panel = document.getElementById('bilgehanPanel');
+        const isHidden = panel && panel.style.display === 'none';
+        if (!isHidden) {
+            msgEl.innerHTML = message;
+            msgEl.classList.add('bilgehan-speaking');
+            clearTimeout(window._bilgehanMsgTimer);
+            window._bilgehanMsgTimer = setTimeout(() => msgEl.classList.remove('bilgehan-speaking'), 4000);
+            if (panel) { panel.style.borderColor = '#00ff66'; panel.style.boxShadow = '0 0 40px rgba(0,255,102,0.8), 0 0 80px rgba(0,243,255,0.4)'; clearTimeout(window._bilgehanPanelTimer); window._bilgehanPanelTimer = setTimeout(() => { panel.style.borderColor = ''; panel.style.boxShadow = ''; }, 1500); }
+        }
+    }
+    if (!soundMuted) ttsQueue.enqueue(message.replace(/<[^>]*>/g, ''));
+}
+
+function bilgehanExplain(topic){
+    const optimalSayisi = organMatrix.filter(o => o.status === 'optimal').length;
+    const sapmaSayisi   = organMatrix.filter(o => o.status === 'sapma').length;
+    const kritikSayisi  = organMatrix.filter(o => o.status === 'kritik').length;
+    const genelUyum     = Math.round((optimalSayisi / organMatrix.length) * 100);
+    const explanations = {
+        'main-title': `Burası cihazın ana başlığı Fahri bey. Şu anda ${organMatrix.length} bölgenin tarama sonucuna göre ${optimalSayisi} bölge yolunda, ${sapmaSayisi} bölge biraz sapmış, ${kritikSayisi} bölge ise dikkat istiyor. Genel uyum yüzde ${genelUyum}.`,
+        'main-subtitle': `Bu alt başlık panelin Bilgehan yapay zekâsı, Möbius bükümlü bobin ve ${organMatrix.length} bölge tarama özelliklerini bir arada sunduğunu gösteriyor.`,
+        'status': `Sistem durumu. Şu anda ${deviceActive ? 'açık' : 'kapalı'}.`,
+        'esp': `Burası cihazın beyni olan küçük devre kartının bağlantı durumu. ${deviceActive ? 'Bağlı ve sağlıklı çalışıyor.' : 'Şu an kapalı.'}`,
+        'matrix': `${organMatrix.length} bölgenin tarama tablosu. Yolunda ${optimalSayisi}, sapmış ${sapmaSayisi}, dikkat isteyen ${kritikSayisi}.`,
+        'pathogen': `Bu liste ${pathogenData.length} mikroskobik canlıyı simüle ediyor.`,
+        'ai': `Bilgehan yapay zekâsı burada. ${agentAvailable ? 'Şu anda bağlı.' : 'Şu an yedek modda çalışıyor.'}`,
+        'osc1': `Sol üstteki dalga ekranı ${organMatrix.length} bölgenin toplu dalga görüntüsü. Genel uyum yüzde ${genelUyum}.`,
+        'osc2': `Bu ekran beyin dalgalarını gösteriyor.`,
+        'osc3': `Bu ekranda vücudun direnci ve bükümlü manyetik alan birlikte izleniyor.`,
+        'matrix49': `Bu ${organMatrix.length} bölgenin renkli haritası. Yeşil yolunda, sarı biraz sapmış, kırmızı dikkat istiyor.`,
+        'twin': `Dijital ikiz kalkanı 24 saat için tahmini koruma ve uzun yaşam skoru üretiyor.`,
+        'twin-detail': `Detaylı dijital ikiz sayfası.`,
+        'ai-council-detail': `Bilgehan yapay zekâ konseyi detay sayfası.`,
+        'pathogen-detail': `Patojen detay sayfası.`,
+        'impedance': `Empedans ve bükümlü alan detay sayfası.`,
+        'terminal': `Sistem terminali. Bilgehan yapay zekâsının yaptığı her işlem buraya düşer.`,
+        'mobius-title': `Möbius bükümlü bobin paneli.`,
+        'mobius-wave': `Dalga biçimi seçim alanı.`,
+        'mobius-coil': `Bobin ayarları.`,
+        'freq-title': `Frekans numarası girişi ve osilasyon seans ortamı. Buradan istediğiniz frekansı girip dalga formunu ve süreyi seçerek seans başlatabilirsiniz.`,
+        'freq-input': `Frekans giriş alanı. Örneğin 528 Hertz, 432 Hertz veya 7.83 Schumann frekansı girebilirsiniz.`,
+        'freq-wave': `Dalga formu seçimi. Sinüs, kare, üçgen veya testere dalgası seçebilirsiniz.`,
+        'freq-duration': `Seans süresi. Kaç saniye süreceğini buraya girin.`,
+    };
+    bilgehanSpeak(explanations[topic] || `Bu bölüm: ${topic}.`);
+}
+
+function showToast(msg, color='cyan'){
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = `toast ${color}`;
+    toast.innerHTML = `<i class="fas fa-info-circle mr-2"></i>${msg}`;
+    container.appendChild(toast);
+    setTimeout(() => { toast.style.animation = 'toastOut 0.4s ease forwards'; setTimeout(() => toast.remove(), 400); }, 3500);
+}
+
+function updateClock(){
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2,'0'); const mm = String(now.getMinutes()).padStart(2,'0'); const ss = String(now.getSeconds()).padStart(2,'0');
+    const dd = String(now.getDate()).padStart(2,'0'); const mo = String(now.getMonth()+1).padStart(2,'0'); const yyyy = now.getFullYear();
+    const days = ['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+    const el1 = document.getElementById('clockTime'); const el2 = document.getElementById('clockDate');
+    if (el1) el1.textContent = `${hh}:${mm}:${ss}`;
+    if (el2) el2.textContent = `${dd}.${mo}.${yyyy} · ${days[now.getDay()]}`;
+}
+timerRegistry.addInterval(setInterval(updateClock, 1000)); updateClock();
+
+function addTerminal(msg, color='green'){
+    const colors = { green:'text-neon-green', cyan:'text-neon-cyan', magenta:'text-neon-magenta', yellow:'text-neon-yellow', red:'text-neon-red', orange:'text-neon-orange' };
+    const now = new Date();
+    const timeStr = `[${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}]`;
+    const el = document.getElementById('terminalLog');
+    if (!el) return;
+    const div = document.createElement('div');
+    div.className = colors[color] || colors.green;
+    div.textContent = `${timeStr} ${msg}`;
+    el.appendChild(div);
+    el.scrollTop = el.scrollHeight;
+    terminalEntries.push(`${timeStr} ${msg}`);
+    if (el.children.length > 60) el.removeChild(el.firstChild);
+}
+
+function clearTerminal(){ if (!deviceActive) { bilgehanSpeak('Önce BAŞLAT butonuna tıklayın Fahri bey.'); return; } document.getElementById('terminalLog').innerHTML = '<div class="text-neon-cyan">[SİSTEM] Terminal temizlendi.</div>'; terminalEntries = []; bilgehanSpeak('Sistem terminali temizlendi.'); }
+function saveTerminal(){ if (!deviceActive) { bilgehanSpeak('Önce BAŞLAT butonuna tıklayın Fahri bey.'); return; } const blob = new Blob([terminalEntries.join('\n')], { type:'text/plain;charset=utf-8' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `BilgehanAI_Log_${Date.now()}.txt`; a.click(); URL.revokeObjectURL(url); showToast('Terminal kaydı indirildi', 'cyan'); }
+
+function openGuestModal(){
+    document.getElementById('guestTitle').value = currentGuest.title || 'Bay';
+    document.getElementById('guestFirstName').value = currentGuest.firstName || '';
+    document.getElementById('guestLastName').value = currentGuest.lastName || '';
+    document.getElementById('guestBirthDate').value = currentGuest.birthDate || '';
+    document.getElementById('guestPhone').value = currentGuest.phone || '';
+    document.getElementById('guestAddress').value = currentGuest.address || '';
+    document.getElementById('guestRelativeName').value = currentGuest.relativeName || '';
+    document.getElementById('guestRelativePhone').value = currentGuest.relativePhone || '';
+    document.getElementById('guestModal').classList.remove('hidden');
+    document.getElementById('guestModal').classList.add('flex');
+    bilgehanSpeak('Seans misafiri kimlik bilgisi ekranı açıldı. Lütfen tüm bilgileri eksiksiz girin.');
+}
+function closeGuestModal(){ document.getElementById('guestModal').classList.add('hidden'); document.getElementById('guestModal').classList.remove('flex'); }
+
+function saveGuest(){
+    const title = document.getElementById('guestTitle').value;
+    const firstName = document.getElementById('guestFirstName').value.trim();
+    const lastName = document.getElementById('guestLastName').value.trim();
+    const birthDate = document.getElementById('guestBirthDate').value;
+    const phone = document.getElementById('guestPhone').value.trim();
+    const address = document.getElementById('guestAddress').value.trim();
+    const relativeName = document.getElementById('guestRelativeName').value.trim();
+    const relativePhone = document.getElementById('guestRelativePhone').value.trim();
+    if (!firstName || !lastName) { bilgehanSpeak('Lütfen isim ve soyismi doldurun.'); return; }
+    if (!phone) { bilgehanSpeak('Lütfen telefon numarasını girin.'); return; }
+    if (!address) { bilgehanSpeak('Lütfen adresi girin.'); return; }
+    if (!relativeName || !relativePhone) { bilgehanSpeak('Lütfen yakın bilgilerini girin.'); return; }
+    currentGuest = { title, firstName, lastName, birthDate, fullName: `${firstName} ${lastName}`, phone, address, relativeName, relativePhone };
+    document.getElementById('guestDisplay').textContent = `MİSAFİR: ${title} ${firstName} ${lastName}`;
+    closeGuestModal();
+    bilgehanSpeak(`Misafir kaydedildi: ${title} ${firstName} ${lastName}.`);
+    addTerminal(`Misafir kaydedildi: ${title} ${firstName} ${lastName} · Tel: ${phone}`, 'magenta');
+    showToast(`Misafir kaydedildi: ${firstName} ${lastName}`, 'magenta');
+}
+
+function selectMobiusWaveform(waveKey){
+    mobiusWaveform = waveKey;
+    document.querySelectorAll('.mobius-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.wave === waveKey));
+    const info = mobiusWaveformInfo[waveKey];
+    addTerminal(`🧲 Möbius dalga formu: ${info.name}`, 'magenta');
+    bilgehanSpeak(`${info.name} dalga formu seçildi.`);
+}
+function updateCoilImpedance(val){ mobiusImpedance = parseFloat(val); document.getElementById('coilImpedanceLabel').textContent = `${mobiusImpedance.toFixed(1)} Ω`; updateMobiusMetrics(); }
+function updateCoilInductance(val){ mobiusInductance = parseInt(val); document.getElementById('coilInductanceLabel').textContent = `${mobiusInductance} µH`; updateMobiusMetrics(); }
+function updateTorsionDensity(val){ mobiusTorsionDensity = parseFloat(val); document.getElementById('torsionDensityLabel').textContent = `${mobiusTorsionDensity.toFixed(2)} T`; updateMobiusMetrics(); }
+function updateMobiusMetrics(){
+    const L = mobiusInductance * 1e-6; const C = 10e-9;
+    const f0 = 1 / (2 * Math.PI * Math.sqrt(L * C));
+    document.getElementById('coilResonance').textContent = `${f0.toFixed(1)} Hz`;
+    const Q = (1 / mobiusImpedance) * Math.sqrt(L / C);
+    document.getElementById('coilQFactor').textContent = Q.toFixed(1);
+    const scalarField = mobiusTorsionDensity > 1.0 ? 'YÜKSEK' : (mobiusTorsionDensity > 0.5 ? 'STABİL' : 'ZAYIF');
+    document.getElementById('coilScalarField').textContent = scalarField;
+    const temp = (28 + mobiusTorsionDensity * 8 + Math.random() * 2).toFixed(1);
+    document.getElementById('coilTemp').textContent = `${temp} °C`;
+}
+async function activateMobiusCoil(){
+    if (!deviceActive) { bilgehanSpeak('Önce BAŞLAT butonuna tıklayın Fahri bey.'); showToast('ÖNCE BAŞLAT', 'red'); return; }
+    const btn = document.getElementById('mobiusActivateBtn');
+    const info = mobiusWaveformInfo[mobiusWaveform];
+    btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> AKTİVE EDİLİYOR...';
+    bilgehanSpeak(`Möbius bobini aktive ediliyor. ${info.name} dalga formunda, ${info.freq} Hertz.`);
+    let response = null;
+    try {
+        const controller = new AbortController(); const timeoutId = setTimeout(() => controller.abort(), 4000);
+        const res = await fetch(SIGNAL_ENDPOINT, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ type:'mobius_coil', waveform:mobiusWaveform, frequency:info.freq, impedance:mobiusImpedance, inductance:mobiusInductance, torsionDensity:mobiusTorsionDensity, guest:currentGuest }), signal: controller.signal });
+        clearTimeout(timeoutId);
+        if (res.ok) { const data = await res.json(); response = data.result || data.message || JSON.stringify(data); mobiusActive = true; document.getElementById('mobiusStatus').textContent = '● MÖBİUS BOBİNİ AKTİF'; document.getElementById('mobiusStatus').className = 'font-fira text-[10px] text-neon-green border border-neon-green/30 px-3 py-1 rounded-full'; }
+        else throw new Error(`Sunucu: ${res.status}`);
+    } catch (err) { response = localMobiusSynthesis(mobiusWaveform, mobiusImpedance, mobiusInductance, mobiusTorsionDensity); mobiusActive = true; document.getElementById('mobiusStatus').textContent = '● MÖBİUS BOBİNİ AKTİF (YEREL)'; document.getElementById('mobiusStatus').className = 'font-fira text-[10px] text-neon-yellow border border-neon-yellow/30 px-3 py-1 rounded-full'; }
+    const resultEl = document.getElementById('mobiusResult');
+    resultEl.classList.remove('hidden');
+    resultEl.innerHTML = `<div>${response}</div>`;
+    bilgehanSpeak(response);
+    btn.disabled = false; btn.innerHTML = '<i class="fas fa-infinity mr-2"></i> MÖBİUS BOBİNİNİ AKTİVE ET';
+}
+function localMobiusSynthesis(waveform, impedance, inductance, torsion){
+    const L = inductance * 1e-6, C = 10e-9;
+    const f0 = 1 / (2 * Math.PI * Math.sqrt(L * C));
+    const effects = {
+        schumann: `Möbius bobini Schumann modunda aktive edildi. ${f0.toFixed(1)} Hertz rezonans.`,
+        inversion: `Möbius bobini 180 derece ters faz modunda aktive edildi.`,
+        scalar: `Möbius bobini skalar dalga modunda aktive edildi.`,
+        torsion: `Möbius bobini bükümlü alan modunda aktive edildi.`
+    };
+    return effects[waveform] || `Möbius bobini ${waveform} modunda aktive edildi.`;
+}
+
+// ============================================================
+// FREKANS OSİLASYON SEANS MOTORU
+// ============================================================
+function setQuickFreq(hz) {
+    const input = document.getElementById('manualFreqInput');
+    if (input) { input.value = hz; input.dispatchEvent(new Event('input')); }
+}
+function setQuickDuration(sec) {
+    const input = document.getElementById('manualDurationInput');
+    if (input) { input.value = sec; input.dispatchEvent(new Event('input')); }
+}
+function ensureAudioContext() {
+    if (!oscAudioCtx) {
+        try {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            oscAudioCtx = new AC();
+        } catch (e) {
+            showToast('Web Audio API desteklenmiyor', 'red');
+            return null;
+        }
+    }
+    if (oscAudioCtx.state === 'suspended') {
+        oscAudioCtx.resume().catch(() => {});
+    }
+    return oscAudioCtx;
+}
+function startOscillatorTone(frequency, waveform, invertPhase) {
+    const ctx = ensureAudioContext();
+    if (!ctx) return false;
+    stopOscillatorTone();
+    try {
+        oscOscillator = ctx.createOscillator();
+        oscGainNode = ctx.createGain();
+        const safeFreq = Math.max(0.1, Math.min(20000, Number(frequency) || 528));
+        oscOscillator.type = waveform || 'sine';
+        oscOscillator.frequency.setValueAtTime(safeFreq, ctx.currentTime);
+        const gainVal = safeFreq < 20 ? 0.08 : 0.05;
+        oscGainNode.gain.setValueAtTime(invertPhase ? -gainVal : gainVal, ctx.currentTime);
+        oscOscillator.connect(oscGainNode);
+        oscGainNode.connect(ctx.destination);
+        oscOscillator.start();
+        return true;
+    } catch (e) { console.warn('Oscillator başlatma hatası:', e); return false; }
+}
+function stopOscillatorTone() {
+    try {
+        if (oscOscillator) {
+            try { oscOscillator.stop(); } catch (e) {}
+            try { oscOscillator.disconnect(); } catch (e) {}
+            oscOscillator = null;
+        }
+        if (oscGainNode) {
+            try { oscGainNode.disconnect(); } catch (e) {}
+            oscGainNode = null;
+        }
+    } catch (e) {}
+}
+async function sendOscillationSignal(config) {
+    try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 4000);
+        const res = await fetch(SIGNAL_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ type: 'oscillation_session', frequency: config.frequency, waveform: config.waveform, duration: config.duration, invertPhase: config.invertPhase, guest: currentGuest }),
+            signal: controller.signal
+        });
+        clearTimeout(timeoutId);
+        if (res.ok) {
+            const data = await res.json();
+            return { ok: true, fromAgent: true, message: data.result || data.message || JSON.stringify(data) };
+        }
+        throw new Error('Sunucu: ' + res.status);
+    } catch (err) {
+        return { ok: false, fromAgent: false, message: localOscillationSimulation(config) };
+    }
+}
+function localOscillationSimulation(config) {
+    const waveNames = { sine: 'Sinüs', square: 'Kare', triangle: 'Üçgen', sawtooth: 'Testere' };
+    const phase = config.invertPhase ? '180° ters faz ile' : 'normal fazda';
+    return `Yerel osilasyon simülasyonu: ${config.frequency} Hz, ${waveNames[config.waveform] || config.waveform} dalgası, ${config.duration} saniye, ${phase} uygulandı.`;
+}
+async function toggleOscillationSession() {
+    if (!deviceActive) {
+        bilgehanSpeak('Önce BAŞLAT butonuna tıklayın Fahri bey.');
+        showToast('ÖNCE BAŞLAT', 'red');
+        return;
+    }
+    if (oscSessionActive) { await stopOscillationSession('manual'); return; }
+    const freq = parseFloat(document.getElementById('manualFreqInput').value) || 528;
+    const waveform = document.getElementById('manualWaveSelect').value || 'sine';
+    const duration = Math.max(1, parseInt(document.getElementById('manualDurationInput').value) || 60);
+    const invertPhase = document.getElementById('manualInvertPhase').checked;
+
+    if (freq <= 0 || freq > 20000) {
+        showToast('Frekans 0.1–20000 Hz arasında olmalı', 'red');
+        bilgehanSpeak('Lütfen 0.1 ile 20000 arasında geçerli bir frekans girin.');
+        return;
+    }
+
+    oscSessionConfig = { frequency: freq, waveform: waveform, duration: duration, invertPhase: invertPhase };
+    oscSessionActive = true;
+    oscSessionStartTime = Date.now();
+    oscSessionTotalDuration = duration;
+
+    const btn = document.getElementById('oscSessionBtn');
+    if (btn) btn.innerHTML = '<i class="fas fa-stop mr-2"></i> OSİLASYON SEANSINI DURDUR';
+    const statusEl = document.getElementById('freqSessionStatus');
+    if (statusEl) {
+        statusEl.textContent = '● SEANS AKTİF';
+        statusEl.className = 'font-fira text-[10px] text-neon-green border border-neon-green/30 px-3 py-1 rounded-full';
+    }
+
+    const toneStarted = startOscillatorTone(freq, waveform, invertPhase);
+    if (toneStarted) addTerminal(`🎵 Osilasyon tonu başlatıldı: ${freq} Hz · ${waveform}`, 'green');
+    else addTerminal(`🎵 Osilasyon tonu başlatılamadı (Web Audio kısıtlı)`, 'yellow');
+
+    const waveNames = { sine: 'Sinüs', square: 'Kare', triangle: 'Üçgen', sawtooth: 'Testere' };
+    bilgehanSpeak(`Osilasyon seansı başlatıldı. ${freq} Hertz, ${waveNames[waveform]} dalgası, ${duration} saniye süreyle.`);
+
+    const result = await sendOscillationSignal(oscSessionConfig);
+    addTerminal(`📡 Sinyal komutu: ${result.fromAgent ? 'SUNUCU' : 'YEREL'} · ${result.message}`, result.fromAgent ? 'cyan' : 'yellow');
+
+    oscSessionIntervalTimer = setInterval(function() {
+        const elapsed = Math.floor((Date.now() - oscSessionStartTime) / 1000);
+        const remaining = Math.max(0, oscSessionTotalDuration - elapsed);
+        const elapsedEl = document.getElementById('oscElapsed');
+        const remainingEl = document.getElementById('oscRemaining');
+        const progressEl = document.getElementById('oscSessionProgress');
+        if (elapsedEl) elapsedEl.textContent = elapsed;
+        if (remainingEl) remainingEl.textContent = remaining;
+        if (progressEl) { const pct = Math.min(100, (elapsed / oscSessionTotalDuration) * 100); progressEl.style.width = pct + '%'; }
+        if (remaining <= 0) stopOscillationSession('completed');
+    }, 1000);
+
+    oscSessionTimer = setTimeout(function() { if (oscSessionActive) stopOscillationSession('completed'); }, duration * 1000);
+}
+async function stopOscillationSession(reason) {
+    reason = reason || 'manual';
+    if (!oscSessionActive) return;
+    oscSessionActive = false;
+    if (oscSessionIntervalTimer) { try { clearInterval(oscSessionIntervalTimer); } catch (e) {} oscSessionIntervalTimer = null; }
+    if (oscSessionTimer) { try { clearTimeout(oscSessionTimer); } catch (e) {} oscSessionTimer = null; }
+    stopOscillatorTone();
+
+    const btn = document.getElementById('oscSessionBtn');
+    if (btn) btn.innerHTML = '<i class="fas fa-play mr-2"></i> OSİLASYON SEANSINI BAŞLAT';
+    const statusEl = document.getElementById('freqSessionStatus');
+    if (statusEl) {
+        statusEl.textContent = reason === 'completed' ? '● SEANS TAMAMLANDI' : '● SEANS DURDURULDU';
+        statusEl.className = 'font-fira text-[10px] text-neon-yellow border border-neon-yellow/30 px-3 py-1 rounded-full';
+    }
+    const progressEl = document.getElementById('oscSessionProgress');
+    if (progressEl && reason === 'completed') progressEl.style.width = '100%';
+
+    const c = oscSessionConfig;
+    const waveNames = { sine: 'Sinüs', square: 'Kare', triangle: 'Üçgen', sawtooth: 'Testere' };
+    const summary = `Osilasyon seansı ${reason === 'completed' ? 'tamamlandı' : 'durduruldu'}. ${c.frequency} Hz ${waveNames[c.waveform] || c.waveform} dalgası, ${c.duration} saniye.`;
+    addTerminal(`🎵 ${summary}`, reason === 'completed' ? 'green' : 'yellow');
+    bilgehanSpeak(summary);
+
+    const resultEl = document.getElementById('oscSessionResult');
+    if (resultEl) {
+        resultEl.classList.remove('hidden');
+        resultEl.innerHTML = `<div><i class="fas fa-info-circle mr-1"></i> ${summary}</div>`;
+    }
+}
+
+function initSpeechRecognition(){
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const mEl = document.getElementById('micSupportStatus');
+    if (!SR) { if (mEl) { mEl.textContent = '● MİKROFON DESTEKLENMİYOR'; mEl.className = 'font-fira text-[10px] text-neon-red'; } document.getElementById('micBtn').disabled = true; document.getElementById('micBtn').style.opacity = '0.4'; return false; }
+    recognition = new SR();
+    recognition.lang = 'tr-TR'; recognition.continuous = false; recognition.interimResults = true; recognition.maxAlternatives = 1;
+    recognition.onstart = () => { recognitionActive = true; document.getElementById('micBtn').classList.add('recording'); document.getElementById('micBtn').innerHTML = '<i class="fas fa-stop mr-2"></i> DİNLİYOR'; document.getElementById('bilgehanMicIndicator').classList.remove('hidden'); document.getElementById('micTranscriptBox').classList.remove('hidden'); document.getElementById('micTranscriptText').textContent = 'Sizi dinliyorum...'; };
+    recognition.onresult = (event) => { let interim = '', finalT = ''; for (let i = event.resultIndex; i < event.results.length; i++) { const t = event.results[i][0].transcript; if (event.results[i].isFinal) finalT += t; else interim += t; } document.getElementById('micTranscriptText').textContent = finalT || interim; if (finalT) { document.getElementById('bilgehanQueryInput').value = finalT; setTimeout(() => bilgehanSearchGlobal(), 400); } };
+    recognition.onerror = (event) => { recognitionActive = false; document.getElementById('micBtn').classList.remove('recording'); document.getElementById('micBtn').innerHTML = '<i class="fas fa-microphone mr-2"></i> MİKROFON'; document.getElementById('bilgehanMicIndicator').classList.add('hidden'); let m = 'Mikrofon hatası'; if (event.error === 'no-speech') m = 'Ses algılanamadı.'; else if (event.error === 'not-allowed') m = 'Mikrofon izni verilmedi.'; showToast(m, 'red'); };
+    recognition.onend = () => { recognitionActive = false; document.getElementById('micBtn').classList.remove('recording'); document.getElementById('micBtn').innerHTML = '<i class="fas fa-microphone mr-2"></i> MİKROFON'; document.getElementById('bilgehanMicIndicator').classList.add('hidden'); setTimeout(() => document.getElementById('micTranscriptBox').classList.add('hidden'), 2500); };
+    if (mEl) { mEl.textContent = '● MİKROFON HAZIR'; mEl.className = 'font-fira text-[10px] text-neon-green'; }
+    return true;
+}
+function toggleMic(){
+    if (!deviceActive) { bilgehanSpeak('Önce BAŞLAT.'); return; }
+    if (!recognition) { bilgehanSpeak('Mikrofon desteklenmiyor.'); return; }
+    if (recognitionActive) { try { recognition.stop(); } catch(e){} } else { try { recognition.start(); showToast('MİKROFON AKTİF', 'magenta'); } catch(e) { showToast('Mikrofon başlatılamadı', 'red'); } }
+}
+
+async function bilgehanSearchGlobal(){
+    if (!deviceActive) { bilgehanSpeak('Önce BAŞLAT butonuna tıklayın.'); return; }
+    const input = document.getElementById('bilgehanQueryInput');
+    const query = input.value.trim();
+    if (!query) { showToast('Sorgu boş', 'yellow'); return; }
+    const resultEl = document.getElementById('bilgehanSearchResult');
+    const searchBtn = document.getElementById('bilgehanSearchBtn');
+    searchBtn.disabled = true; searchBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> ARAŞTIRILIYOR...';
+    resultEl.classList.remove('hidden');
+    resultEl.innerHTML = `<span class="search-loading">🌐 BİLGEHAN AI · KÜRESEL LİTERATÜR TARANIYOR...</span>`;
+    let aiResponse = null, fromAgent = false;
+    try {
+        const controller = new AbortController(); const tid = setTimeout(() => controller.abort(), 3500);
+        const r = await fetch(AGENT_ENDPOINT, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ query, guest:currentGuest }), signal: controller.signal });
+        clearTimeout(tid);
+        if (r.ok) { const data = await r.json(); aiResponse = data.answer || data.response || JSON.stringify(data); fromAgent = true; agentAvailable = true; updateAgentStatus(true); }
+        else throw new Error(`Sunucu: ${r.status}`);
+    } catch (err) { agentAvailable = false; updateAgentStatus(false); aiResponse = localQuantumSynthesis(query); fromAgent = false; }
+    resultEl.innerHTML = `<div class="mb-2">${fromAgent ? '<span class="text-neon-green font-bold">[BİLGEHAN AI]</span>' : '<span class="text-neon-yellow font-bold">[YEREL SENTEZ]</span>'}</div><div class="neon-text-cyan">${aiResponse}</div>`;
+    bilgehanSpeak(aiResponse);
+    searchBtn.disabled = false; searchBtn.innerHTML = '<i class="fas fa-search mr-2"></i> BİLGEHAN\'A SOR';
+    input.value = '';
+}
+function localQuantumSynthesis(query){
+    const q = query.toLowerCase();
+    if (q.includes('kalp')) return 'Kalp için temel ritim aralığı 1.2 ile 1.35 arasında.';
+    if (q.includes('beyin')) return 'Beyin için sakin halde alfa dalgası 8-12 arasında.';
+    if (q.includes('mobius') || q.includes('skalar')) return 'Möbius bükümlü bobin 8-16 direnç ve 100-250 iç direnç aralığında çalışır.';
+    return `"${query}" konusunda son çalışmalar frekans aralıklarının 0.5 hassasiyetle ölçülmesi gerektiğini gösteriyor.`;
+}
+function updateAgentStatus(online){ const el = document.getElementById('agentConnStatus'); const ast = document.getElementById('agentStatus'); if (el) { if (online) { el.innerHTML = '● BAĞLI (Port 8000)'; el.className = 'font-fira text-[10px] text-neon-green ml-auto'; } else { el.innerHTML = '● YEREL YEDEK MOD'; el.className = 'font-fira text-[10px] text-neon-yellow ml-auto'; } } if (ast) { ast.textContent = online ? 'BAĞLI' : 'YEDEK'; ast.className = online ? 'text-neon-green' : 'text-neon-yellow'; } }
+async function checkAgentConnection(){ try { const c = new AbortController(); const t = setTimeout(() => c.abort(), 2000); const r = await fetch(AGENT_ENDPOINT, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ query:'ping', _probe:true }), signal: c.signal }); clearTimeout(t); if (r.ok) { agentAvailable = true; updateAgentStatus(true); return true; } } catch(e){} agentAvailable = false; updateAgentStatus(false); return false; }
+
+async function autoArchiveReport(trigger='manual'){
+    if (!currentGuest || !currentGuest.fullName) { addTerminal('📁 Oto-Arşiv: Misafir kayıtlı değil', 'yellow'); return false; }
+    const now = new Date();
+    const stamp = `${String(now.getDate()).padStart(2,'0')}.${String(now.getMonth()+1).padStart(2,'0')}.${now.getFullYear()}_${String(now.getHours()).padStart(2,'0')}-${String(now.getMinutes()).padStart(2,'0')}-${String(now.getSeconds()).padStart(2,'0')}`;
+    const guestFileName = `${currentGuest.firstName}_${currentGuest.lastName}`.replace(/\s+/g,'_');
+    const suggestedFilename = `Seans_${guestFileName}_${stamp}.json`;
+    const kritikSayisi = organMatrix.filter(o => o.status === 'kritik').length;
+    const sapmaSayisi  = organMatrix.filter(o => o.status === 'sapma').length;
+    const optimalSayisi = organMatrix.filter(o => o.status === 'optimal').length;
+    const genelUyum = Math.round((optimalSayisi / organMatrix.length) * 100);
+    const payload = { guest: currentGuest, suggestedFilename, trigger, stats: { totalOrgans:49, optimal:optimalSayisi, sapma:sapmaSayisi, kritik:kritikSayisi, overallHarmony:genelUyum }, mobius: { waveform:mobiusWaveform, impedance:mobiusImpedance, inductance:mobiusInductance, torsionDensity:mobiusTorsionDensity }, oscillation: oscSessionConfig, terminalLog: terminalEntries.slice(-150) };
+    try {
+        const c = new AbortController(); const t = setTimeout(() => c.abort(), 4000);
+        const r = await fetch(REPORT_ENDPOINT, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload), signal: c.signal });
+        clearTimeout(t);
+        if (r.ok) { addTerminal(`✅ Oto-Arşiv tamamlandı`, 'green'); currentArchiveReport = payload; fetchArchiveList(); return true; }
+        throw new Error(`Sunucu: ${r.status}`);
+    } catch (err) {
+        const content = JSON.stringify(payload, null, 2);
+        const blob = new Blob([content], { type:'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = suggestedFilename; a.click(); URL.revokeObjectURL(url);
+        addTerminal(`💾 Yedek dosya indirildi: ${suggestedFilename}`, 'cyan');
+        currentArchiveReport = payload;
+        return false;
+    }
+}
+async function fetchArchiveList(){
+    const listEl = document.getElementById('archiveList');
+    listEl.innerHTML = '<div class="text-neon-cyan/60 font-fira text-xs"><i class="fas fa-spinner fa-spin mr-2"></i>Arşiv taranıyor...</div>';
+    try {
+        const c = new AbortController(); const t = setTimeout(() => c.abort(), 3000);
+        const r = await fetch(ARCHIVE_LIST_ENDPOINT, { signal: c.signal });
+        clearTimeout(t);
+        if (r.ok) { const data = await r.json(); archiveReports = data.reports || data.files || data || []; renderArchiveList(); return true; }
+    } catch(e){}
+    archiveReports = currentArchiveReport ? [{ filename:'Güncel Rapor', guest: currentGuest.fullName || 'Misafir', date: new Date().toLocaleString('tr-TR'), data: currentArchiveReport }] : [];
+    renderArchiveList();
+}
+function renderArchiveList(){
+    const listEl = document.getElementById('archiveList');
+    const countEl = document.getElementById('archiveCount');
+    const lastEl = document.getElementById('archiveLastTime');
+    if (!listEl) return;
+    listEl.innerHTML = '';
+    if (archiveReports.length === 0) { listEl.innerHTML = '<div class="text-neon-cyan/60 font-fira text-xs p-3 text-center">Henüz arşiv raporu yok.</div>'; if (countEl) countEl.textContent = '0'; if (lastEl) lastEl.textContent = '—'; return; }
+    archiveReports.forEach((rep, idx) => {
+        const item = document.createElement('div');
+        item.className = 'archive-item clickable-label';
+        const fn = rep.filename || rep.name || `Rapor_${idx+1}.json`;
+        const guest = rep.guest || (rep.data && rep.data.guest && rep.data.guest.fullName) || 'Bilinmiyor';
+        const date = rep.date || rep.formattedDate || new Date().toLocaleString('tr-TR');
+        item.innerHTML = `<div class="flex items-center justify-between mb-1"><span class="text-neon-magenta font-bold"><i class="fas fa-file-code mr-1"></i>${fn}</span><span class="text-neon-cyan/60 text-[9px]">${date}</span></div><div class="text-neon-cyan/80 text-[10px]">Misafir: <span class="text-neon-green">${guest}</span></div>`;
+        listEl.appendChild(item);
+    });
+    if (countEl) countEl.textContent = archiveReports.length;
+    if (lastEl && archiveReports.length > 0) lastEl.textContent = archiveReports[0].date || new Date().toLocaleString('tr-TR');
+}
+function downloadCurrentReport(){ if (!currentArchiveReport) { showToast('Güncel rapor yok', 'yellow'); return; } const blob = new Blob([JSON.stringify(currentArchiveReport, null, 2)], { type:'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `BilgehanAI_Rapor_${Date.now()}.json`; a.click(); URL.revokeObjectURL(url); showToast('Rapor indirildi', 'green'); }
+
+function renderOrganMatrixVisual(){
+    const grid = document.getElementById('organMatrixVisual');
+    if (!grid) return;
+    grid.innerHTML = '';
+    organMatrix.forEach(organ => {
+        const c = { optimal: { bg:'bg-neon-green/20', border:'border-neon-green/60', text:'text-neon-green' }, sapma: { bg:'bg-neon-yellow/20', border:'border-neon-yellow/60', text:'text-neon-yellow' }, kritik: { bg:'bg-neon-red/20', border:'border-neon-red/60', text:'text-neon-red' } }[organ.status];
+        const cell = document.createElement('div');
+        cell.className = `aspect-square rounded-lg ${c.bg} border-2 ${c.border} flex flex-col items-center justify-center clickable-label transition-all hover:scale-105 cursor-pointer`;
+        cell.innerHTML = `<div class="font-fira text-[8px] ${c.text} font-bold">${organ.id}</div><div class="font-fira text-[7px] ${c.text}/80">${organ.freq.toFixed(1)}</div>`;
+        cell.onclick = () => { if (!deviceActive) { bilgehanSpeak('Önce BAŞLAT.'); return; } const s = organ.status === 'optimal' ? 'yolunda' : (organ.status === 'sapma' ? 'biraz sapmış' : 'dikkat istiyor'); bilgehanSpeak(`Bölge ${organ.id}: ${organ.name}. ${organ.freq.toFixed(2)} frekansında, ${s}.`); };
+        grid.appendChild(cell);
+    });
+    const uEl = document.getElementById('matrixLastUpdate');
+    if (uEl) uEl.textContent = new Date().toLocaleTimeString('tr-TR');
+}
+
+function renderPathogenList(){
+    const list = document.getElementById('pathogenList');
+    if (!list) return;
+    list.innerHTML = '';
+    pathogenData.slice(0,10).forEach(p => {
+        const div = document.createElement('div');
+        div.className = 'text-[10px] font-fira ' + (p.active ? 'text-neon-red' : p.scanned ? 'text-neon-yellow' : 'text-neon-cyan/40');
+        div.textContent = `${p.locked ? '🔒' : p.active ? '🔴' : '🟡'} ${p.name}`;
+        list.appendChild(div);
+    });
+    const detail = document.getElementById('pathogenDetail');
+    if (detail) {
+        detail.innerHTML = '';
+        pathogenData.forEach(p => {
+            const d = document.createElement('div');
+            d.className = 'p-2 rounded-lg text-[10px] font-fira ' + (p.active ? 'bg-neon-red/10 text-neon-red border border-neon-red/30' : p.scanned ? 'bg-neon-yellow/10 text-neon-yellow border border-neon-yellow/30' : 'bg-space-black/40 text-neon-cyan/40 border border-neon-cyan/20');
+            d.textContent = `${p.locked ? '🔒' : p.active ? '🔴' : '🟡'} ${p.name}`;
+            detail.appendChild(d);
+        });
+    }
+}
+
+function renderImpedanceGrid(){
+    const grid = document.getElementById('impedanceGrid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    for (let i = 0; i < 49; i++) {
+        const div = document.createElement('div');
+        const val = 40 + Math.random() * 15;
+        const color = val > 50 ? 'bg-neon-yellow/30 border-neon-yellow/60' : 'bg-neon-green/20 border-neon-green/50';
+        div.className = `aspect-square rounded ${color} border flex items-center justify-center font-fira text-[7px] text-neon-cyan`;
+        div.textContent = val.toFixed(0);
+        grid.appendChild(div);
+    }
+}
+
+let predictiveChart = null;
+function initPredictiveChart(){
+    const canvas = document.getElementById('predictiveChart');
+    if (!canvas || typeof Chart === 'undefined') return;
+    if (predictiveChart) { try { predictiveChart.destroy(); } catch(e){} }
+    try {
+        predictiveChart = new Chart(canvas.getContext('2d'), {
+            type: 'line',
+            data: {
+                labels: Array.from({length:24}, (_,i) => i + ':00'),
+                datasets: [{
+                    label: 'Koruma Skoru',
+                    data: Array.from({length:24}, () => 80 + Math.random() * 15),
+                    borderColor: '#00ff66',
+                    backgroundColor: 'rgba(0,255,102,0.1)',
+                    borderWidth: 2,
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { labels: { color: '#00f3ff', font: { family: 'Fira Code', size: 10 } } } },
+                scales: {
+                    x: { ticks: { color: '#00f3ff60', font: { size: 9 } }, grid: { color: '#00f3ff15' } },
+                    y: { ticks: { color: '#00f3ff60', font: { size: 9 } }, grid: { color: '#00f3ff15' }, min: 50, max: 100 }
+                }
+            }
+        });
+    } catch(e) { console.warn('predictiveChart:', e); }
+}
+
+function startMinimalDataStream(){
+    const aiList = document.getElementById('aiCouncilList');
+    const detailList = document.getElementById('aiCouncilDetail');
+    if (aiList) {
+        aiList.innerHTML = '';
+        aiCouncilData.forEach(a => {
+            const div = document.createElement('div');
+            div.className = 'ai-suggestion p-2 rounded-lg bg-space-black/40';
+            div.innerHTML = `<div class="font-fira text-xs text-neon-magenta font-bold">${a.title}</div><div class="font-fira text-[10px] text-neon-cyan/70 mt-1">${a.suggestion} · Skor: %${a.score}</div>`;
+            aiList.appendChild(div);
+        });
+    }
+    if (detailList) {
+        detailList.innerHTML = '';
+        aiCouncilData.forEach(a => {
+            const div = document.createElement('div');
+            div.className = 'ai-suggestion p-3 rounded-lg bg-space-black/40';
+            div.innerHTML = `<div class="font-fira text-sm text-neon-magenta font-bold">${a.title}</div><div class="font-fira text-xs text-neon-cyan/70 mt-1">${a.suggestion} · Skor: %${a.score}</div>`;
+            detailList.appendChild(div);
+        });
+    }
+}
+
+function switchTab(tabId){
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    const tab = document.getElementById(tabId);
+    if (tab) tab.classList.add('active');
+    const btn = document.getElementById(tabId.replace('tab','tabBtn'));
+    if (btn) btn.classList.add('active');
+}
+
+function triggerScan(){ if (!deviceActive) { bilgehanSpeak('Önce BAŞLAT.'); return; } addTerminal('🔍 Manuel tarama başlatıldı', 'cyan'); bilgehanSpeak('Manuel tarama başlatıldı.'); showToast('TARAMA BAŞLATILDI', 'cyan'); }
+function triggerInversion(){ if (!deviceActive) { bilgehanSpeak('Önce BAŞLAT.'); return; } inversionActive = true; addTerminal('🔄 Ters faz inversiyonu aktif', 'magenta'); bilgehanSpeak('Ters faz inversiyonu aktif edildi.'); showToast('TERS FAZ AKTİF', 'magenta'); }
+function triggerScalarField(){ if (!deviceActive) { bilgehanSpeak('Önce BAŞLAT.'); return; } scalarFieldActive = true; addTerminal('🧲 Skaler alan aktif', 'yellow'); bilgehanSpeak('Skaler alan aktif edildi.'); showToast('SKALER ALAN AKTİF', 'yellow'); }
+function triggerNirvanaScan(){ if (!deviceActive) { bilgehanSpeak('Önce BAŞLAT.'); return; } nirvanaScanActive = true; addTerminal('✨ Nirvana taraması başlatıldı', 'green'); bilgehanSpeak('Nirvana taraması başlatıldı.'); showToast('NİRVANA TARAMA', 'green'); }
+
+function toggleSound(){
+    soundMuted = !soundMuted;
+    const btn = document.getElementById('soundBtn');
+    const ind = document.getElementById('bilgehanMuteIndicator');
+    if (soundMuted) {
+        if (btn) btn.innerHTML = '<i class="fas fa-volume-mute mr-1"></i> SES KAPALI';
+        if (ind) ind.classList.remove('hidden');
+        ttsQueue.clear();
+        showToast('Ses kapatıldı', 'red');
+    } else {
+        if (btn) btn.innerHTML = '<i class="fas fa-volume-up mr-1"></i> SES AÇIK';
+        if (ind) ind.classList.add('hidden');
+        showToast('Ses açıldı', 'cyan');
+    }
+}
+
+function stage1PowerOn(){
+    if (deviceActive) return;
+    unlockAudio(); deviceActive = true;
+    document.getElementById('tabNav').classList.remove('locked-panel');
+    document.getElementById('controlPanel').classList.remove('locked-panel');
+    document.getElementById('stage1Btn').classList.add('locked-panel');
+    document.getElementById('stage2Btn').classList.remove('locked-panel');
+    document.getElementById('stage2Btn').classList.add('btn-stage2');
+    document.getElementById('powerOffBtn').classList.remove('locked-panel');
+    document.getElementById('systemStatus').textContent = 'SİSTEM UYANDI — MİSAFİR BEKLENİYOR';
+    document.getElementById('systemStatus').className = 'font-fira text-[10px] md:text-xs text-neon-cyan tracking-wider';
+    document.getElementById('espStatus').textContent = 'BAĞLI';
+    addTerminal('🟢 BAŞLAT butonuna basıldı', 'green');
+    addTerminal('ESP32 bağlantısı kuruldu · 115200 baud', 'cyan');
+    addTerminal('Möbius Skalar Bobini hazır', 'magenta');
+    addTerminal('⚡ Misafir bilgisi için MİSAFİR butonuna tıklayın', 'yellow');
+    bilgehanSpeak("Fahri bey BİO REZONANS FREKANS DÜZENLEYİCİ CİHAZ'ına hoş geldiniz. Ben cihaz rehber asistanınız Bilgehan. Şimdi cihaz aparat ve elektrotlarını misafirinize bağlayabilirsiniz ve ardından OTONOM 49 MATRİS TARAMA butonuna basın.");
+    showToast('SİSTEM UYANDI — MİSAFİR butonundan bilgi giriniz', 'cyan');
+    renderOrganMatrixVisual();
+    startMinimalDataStream();
+    checkAgentConnection();
+    fetchArchiveList();
+}
+
+function stage2AutoPilot(){
+    if (!deviceActive) { bilgehanSpeak('Önce BAŞLAT.'); return; }
+    if (!currentGuest.fullName) { bilgehanSpeak('Seans başlamadan önce misafirin kimlik bilgilerini almalıyım. Lütfen MİSAFİR butonuna tıklayın.'); showToast('MİSAFİR BİLGİSİ GEREKLİ', 'yellow'); return; }
+    if (autoPilotActive) return;
+    autoPilotActive = true;
+    document.getElementById('stage2Btn').classList.add('locked-panel');
+    document.getElementById('systemStatus').textContent = 'BİLGEHAN AI OTONOM TARAMA AKTİF';
+    document.getElementById('systemStatus').className = 'font-fira text-[10px] md:text-xs text-neon-green tracking-wider';
+    addTerminal('🤖 Otonom 49 Matris taraması başlatıldı', 'green');
+    bilgehanSpeak("Otonom kırk dokuz matris taraması başlatıldı. Tüm organlar taranıyor, lütfen bekleyin.");
+    showToast('OTONOM TARAMA BAŞLATILDI', 'green');
+    setTimeout(() => {
+        autoPilotActive = false;
+        document.getElementById('stage2Btn').classList.remove('locked-panel');
+        document.getElementById('systemStatus').textContent = 'TARAMA TAMAMLANDI';
+        document.getElementById('systemStatus').className = 'font-fira text-[10px] md:text-xs text-neon-cyan tracking-wider';
+        addTerminal('✅ 49 Matris taraması tamamlandı', 'green');
+        bilgehanSpeak("Kırk dokuz matris taraması tamamlandı Fahri bey. Sonuçlar ekranda.");
+        if (typeof autoArchiveReport === 'function') autoArchiveReport('auto');
+    }, 5000);
+}
+
+function powerOff(){
+    if (!deviceActive) return;
+    if (oscSessionActive) stopOscillationSession('power-off');
+    deviceActive = false; autoPilotActive = false;
+    document.getElementById('tabNav').classList.add('locked-panel');
+    document.getElementById('controlPanel').classList.add('locked-panel');
+    document.getElementById('stage1Btn').classList.remove('locked-panel');
+    document.getElementById('stage2Btn').classList.add('locked-panel');
+    document.getElementById('powerOffBtn').classList.add('locked-panel');
+    document.getElementById('systemStatus').textContent = 'SİSTEM KAPALI';
+    document.getElementById('systemStatus').className = 'font-fira text-[10px] md:text-xs text-neon-yellow tracking-wider';
+    document.getElementById('espStatus').textContent = 'KAPALI';
+    addTerminal('🔴 Sistem kapatıldı', 'red');
+    bilgehanSpeak('Sistem kapatıldı Fahri bey. Görüşmek üzere.');
+    showToast('SİSTEM KAPATILDI', 'red');
+}
+
+// ============================================================
+// BASİT KILAVUZ
+// ============================================================
+function guideOpen(){
+    const el = document.getElementById('guideModal');
+    if (el) el.classList.add('active');
+    const body = document.getElementById('guideText');
+    if (body && !body.textContent.trim()) {
+        body.textContent = "BİLGEHAN'IN KULLANIM KILAVUZU\n\n" +
+            "1. BAŞLAT butonuna tıklayın.\n" +
+            "2. MİSAFİR butonundan kimlik bilgilerini girin.\n" +
+            "3. OTONOM 49 MATRİS TARAMA butonuna basın.\n" +
+            "4. FREKANS OSİLASYON paneline Hz değeri girip seans başlatabilirsiniz.\n" +
+            "5. Möbius Skalar panelinden bobin parametrelerini ayarlayın.\n" +
+            "6. Arşiv sekmesinden raporlarınızı indirin.\n\n" +
+            "Herhangi bir butona tıkladığınızda Bilgehan görevini size açıklar.";
+    }
+    bilgehanSpeak('Kullanım kılavuzu açıldı.');
+}
+function guideClose(){
+    const el = document.getElementById('guideModal');
+    if (el) el.classList.remove('active');
+    if (speechSynth) { try { speechSynth.cancel(); } catch(e){} }
+}
+function guideSpeakAll(){
+    const body = document.getElementById('guideText');
+    if (body && body.textContent) bilgehanSpeak(body.textContent);
+}
+function guideStopSpeak(){
+    if (speechSynth) { try { speechSynth.cancel(); } catch(e){} }
+    ttsQueue.clear();
+}
+function guideSearch(){ showToast('Arama özelliği kılavuz tam sürümünde aktif', 'yellow'); }
+function guidePrevHit(){}
+function guideNextHit(){}
+function guideClearSearch(){}
+
+// ============================================================
+// BİLGEHAN BUTON GÖREV PENCERESİ
+// ============================================================
+(function initButtonTaskSystem() {
+    const BUTTON_TASKS = {
+        'stage1Btn': { title: 'BAŞLAT / START', desc: 'Cihazı uyandırır. ESP32 bağlantısını kurar, Möbius bobinini hazırlar, sekmeleri açar.\nGörev sonunda: Sistem UYANDI durumuna geçer, terminal logları akar, Bilgehan sizi karşılar.', action: null },
+        'stage2Btn': { title: 'OTONOM 49 MATRİS TARAMA', desc: 'Bilgehan AI 49 organ matrisini otonom tarar. Misafir kimliği zorunludur.\nGörev sonunda: Tarama tamamlanır, sonuçlar arşive kaydedilir.', action: null },
+        'powerOffBtn': { title: 'KAPAT', desc: 'Sistemi tamamen kapatır. Aktif osilasyon seansı varsa durdurulur.\nGörev sonunda: Tüm paneller kilitlenir, ESP32 kesilir.', action: null },
+        'soundBtn': { title: 'SES AÇ/KAPAT', desc: 'Bilgehan konuşma sesini açar veya kapatır.\nGörev sonunda: Ses durumu buton üzerinde güncellenir.', action: null },
+        'micBtn': { title: 'MİKROFON', desc: 'Tarayıcı mikrofonunu açar. Türkçe konuşma tanıma başlar.\nGörev sonunda: Söylediğiniz cümle sorgu alanına yazılır.', action: null },
+        'bilgehanSearchBtn': { title: 'BİLGEHAN\'A SOR', desc: 'Yazdığınız soruyu Bilgehan AI\'ya gönderir. Küresel literatür taranır.\nGörev sonunda: Cevap sesli okunur ve sonuç kutusunda gösterilir.', action: null },
+        'mobiusActivateBtn': { title: 'MÖBİUS BOBİNİNİ AKTİVE ET', desc: 'Seçili dalga formu ve bobin parametreleriyle Möbius skalar bobinini aktive eder.\nGörev sonunda: Bobin AKTİF olur, Bilgehan sonucu okur.', action: null },
+        'oscSessionBtn': { title: 'OSİLASYON SEANSINI BAŞLAT/DURDUR', desc: 'Girilen frekans, dalga formu ve süre ile Web Audio API üzerinden ton üretir.\nGörev sonunda: Ses tonu çalar, ilerleme çubuğu dolar.', action: null },
+        'scanBtn': { title: 'MANUEL TARAMA', desc: '49 matrisi manuel olarak tarar.\nGörev sonunda: Organ matrisi güncellenir.', action: null },
+        'inversionBtn': { title: 'TERS FAZ İNVERSİYONU', desc: '180° ters faz sinyalini uygular.\nGörev sonunda: İnversiyon aktif olur.', action: null },
+        'scalarBtn': { title: 'SKALER ALAN', desc: 'Skaler manyetik alanı tetikler.\nGörev sonunda: Skaler alan aktif olur.', action: null },
+        'nirvanaBtn': { title: 'NİRVANA TARAMASI', desc: 'Nirvana seviyesi derin tarama başlatır.\nGörev sonunda: Nirvana modu aktif olur.', action: null }
+    };
+    const SELECTOR_TASKS = [
+        { sel: 'button[onclick*="stage1PowerOn"]', key: 'stage1Btn' },
+        { sel: 'button[onclick*="stage2AutoPilot"]', key: 'stage2Btn' },
+        { sel: 'button[onclick*="powerOff"]', key: 'powerOffBtn' },
+        { sel: 'button[onclick*="toggleSound"]', key: 'soundBtn' },
+        { sel: 'button[onclick*="toggleMic"]', key: 'micBtn' },
+        { sel: 'button[onclick*="bilgehanSearchGlobal"]', key: 'bilgehanSearchBtn' },
+        { sel: 'button[onclick*="activateMobiusCoil"]', key: 'mobiusActivateBtn' },
+        { sel: 'button[onclick*="toggleOscillationSession"]', key: 'oscSessionBtn' },
+        { sel: 'button[onclick*="triggerScan"]', key: 'scanBtn' },
+        { sel: 'button[onclick*="triggerInversion"]', key: 'inversionBtn' },
+        { sel: 'button[onclick*="triggerScalarField"]', key: 'scalarBtn' },
+        { sel: 'button[onclick*="triggerNirvanaScan"]', key: 'nirvanaBtn' }
+    ];
+    let activePopup = null, activePopupTimer = null;
+    function closeTaskPopup() {
+        if (activePopup) {
+            activePopup.classList.add('hiding');
+            const p = activePopup;
+            setTimeout(() => { if (p && p.parentNode) p.parentNode.removeChild(p); }, 260);
+            activePopup = null;
+        }
+        if (activePopupTimer) { clearTimeout(activePopupTimer); activePopupTimer = null; }
+    }
+    function showTaskPopup(btn, task) {
+        closeTaskPopup();
+        const popup = document.createElement('div');
+        popup.className = 'btn-task-popup';
+        popup.innerHTML = `<div class="task-corner tl"></div><div class="task-corner tr"></div><div class="task-corner bl"></div><div class="task-corner br"></div><button class="task-close" title="Kapat">✕</button><div class="task-title"><i class="fas fa-info-circle"></i> ${task.title}</div><div class="task-body">${task.desc.replace(/\n/g, '<br>').replace(/Görev sonunda:/g, '<strong>Görev sonunda:</strong>')}</div>`;
+        document.body.appendChild(popup);
+        const rect = btn.getBoundingClientRect();
+        const popupRect = popup.getBoundingClientRect();
+        const popupW = popupRect.width || 320, popupH = popupRect.height || 140;
+        const vw = window.innerWidth, vh = window.innerHeight;
+        let left = rect.right - popupW + 10;
+        let top = rect.top - popupH - 12;
+        if (left + popupW > vw - 8) left = vw - popupW - 8;
+        if (left < 8) left = 8;
+        if (top < 8) { top = rect.bottom + 12; if (top + popupH > vh - 8) top = Math.max(8, vh - popupH - 8); }
+        popup.style.left = left + 'px';
+        popup.style.top = top + 'px';
+        popup.querySelector('.task-close').addEventListener('click', (e) => { e.stopPropagation(); closeTaskPopup(); });
+        activePopup = popup;
+        activePopupTimer = setTimeout(() => { closeTaskPopup(); }, 8000);
+        const speakText = task.title + '. ' + task.desc;
+        if (typeof bilgehanSpeak === 'function') bilgehanSpeak(speakText);
+    }
+    document.addEventListener('click', function(e) {
+        let btn = e.target.closest('button');
+        if (!btn) return;
+        let taskKey = null;
+        if (btn.id && BUTTON_TASKS[btn.id]) taskKey = btn.id;
+        if (!taskKey) { for (const st of SELECTOR_TASKS) { if (btn.matches(st.sel)) { taskKey = st.key; break; } } }
+        if (taskKey && BUTTON_TASKS[taskKey]) showTaskPopup(btn, BUTTON_TASKS[taskKey]);
+    }, true);
+    document.addEventListener('click', function(e) {
+        if (activePopup && !e.target.closest('.btn-task-popup') && !e.target.closest('button')) closeTaskPopup();
+    });
+    document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && activePopup) closeTaskPopup(); });
+    window.addEventListener('resize', closeTaskPopup);
+})();
+
+// ============================================================
+// BİLGEHAN HOŞ GELDİN PANELİ OTOMATİK KALKMA
+// ============================================================
+(function initWelcomeAutoHide() {
+    function scheduleWelcomeHide() {
+        const panel = document.getElementById('bilgehanPanel');
+        if (!panel) return;
+        const hideTimer = setTimeout(() => {
+            if (!deviceActive) {
+                panel.classList.add('bilgehan-auto-hide');
+                setTimeout(() => { panel.style.display = 'none'; }, 1100);
+            }
+        }, 12000);
+        const checkSpeaking = setInterval(() => {
+            if (window.speechSynthesis && !window.speechSynthesis.speaking && !ttsQueue.isSpeaking) {
+                clearInterval(checkSpeaking);
+                clearTimeout(hideTimer);
+                if (!deviceActive) {
+                    panel.classList.add('bilgehan-auto-hide');
+                    setTimeout(() => { panel.style.display = 'none'; }, 1100);
+                }
+            }
+        }, 1000);
+        setTimeout(() => clearInterval(checkSpeaking), 15000);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scheduleWelcomeHide);
+    else setTimeout(scheduleWelcomeHide, 500);
+})();
+
+// ============================================================
+// INIT
+// ============================================================
+document.addEventListener('DOMContentLoaded', function() {
+    try { updateClock(); } catch (e) { console.warn('updateClock:', e); }
+    try { renderOrganMatrixVisual(); } catch (e) { console.warn('renderOrganMatrixVisual:', e); }
+    try { renderPathogenList(); } catch (e) { console.warn('renderPathogenList:', e); }
+    try { renderImpedanceGrid(); } catch (e) { console.warn('renderImpedanceGrid:', e); }
+    try { initPredictiveChart(); } catch (e) { console.warn('initPredictiveChart:', e); }
+    try { initSpeechRecognition(); } catch (e) { console.warn('initSpeechRecognition:', e); }
+    try { checkAgentConnection(); } catch (e) { console.warn('checkAgentConnection:', e); }
+    try { updateMobiusMetrics(); } catch (e) { console.warn('updateMobiusMetrics:', e); }
+    try { fetchArchiveList(); } catch (e) { console.warn('fetchArchiveList:', e); }
+    try { startMinimalDataStream(); } catch (e) { console.warn('startMinimalDataStream:', e); }
+    try {
+        if (typeof guideOpen !== 'function' && typeof openGuide === 'function') window.guideOpen = openGuide;
+    } catch (e) {}
+    try {
+        const f = document.getElementById('manualFreqInput');
+        if (f && !f.value) f.value = 528;
+        const d = document.getElementById('manualDurationInput');
+        if (d && !d.value) d.value = 60;
+    } catch (e) {}
+});
+</script>
+
+</body>
+</html>

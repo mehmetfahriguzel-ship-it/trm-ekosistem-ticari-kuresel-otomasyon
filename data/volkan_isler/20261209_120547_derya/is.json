@@ -1,0 +1,13 @@
+{
+ "id": "20261209_120547_derya",
+ "tip": "derya",
+ "baslik": "DERYA: baglanti testi: hicbir islem yapma, sadece tamam oldugunu so",
+ "durum": "hata",
+ "olusturma": "2026-12-09 12:05:47",
+ "bitis": "2026-12-09 12:07:51",
+ "parametre": {
+  "gorev": "baglanti testi: hicbir islem yapma, sadece tamam oldugunu soyle ve bitir"
+ },
+ "son_adim": "basladi",
+ "ozet": "sunucu yeniden başladı — iş yarım kaldı"
+}

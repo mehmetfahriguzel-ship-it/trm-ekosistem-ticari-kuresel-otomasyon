@@ -1,0 +1,4 @@
+[2026-12-09 12:04:52] İş başlatıldı: Otonom: is_ilani (tip=is_ilani)
+[2026-12-09 12:04:52] Zamanlayıcı tetikledi (08:30)
+44 ilan -> C:\Users\Habitat\Desktop\IS_ILANLARI.txt
+[2026-12-09 12:04:53] İş tamamlandi: script bitti rc=0

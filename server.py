@@ -60,7 +60,7 @@ except Exception as _wa_hata:
     WA_HATA = "%s: %s" % (type(_wa_hata).__name__, _wa_hata)
 
 KOK = Path(__file__).resolve().parent
-PANEL_AD = "TRM_EKOSISTEM_TICARI_KURESEL_BESLİ_KONTROL_PANELI.html"
+PANEL_AD = "SOSYAL_İMECE_KURESEL_EKOSİSTEM_ KONTROL_PANELI.html"
 VARSAYILAN_PORT = 5000
 PORT_YEDEKLERI = (5000, 5001, 5057, 5080, 5090, 8080)
 PORT_DOSYASI = "sunucu_portu.txt"     # secilen port buradan okunur; port ezberi kaldirildi

@@ -52,14 +52,21 @@ def rol_puani(firma, yon):
     yon='tedarikci' -> firma tedarikci tarafinda olmali
     yon='perakende' -> firma perakende/musteri tarafinda olmali
     yon='' -> taraf notr (her iki rol de kabul)"""
-    if not yon or yon == "her_iki":
+    if not yon or yon in ("her_iki", "aracilik", "broker", "komisyoncu"):
         return 5
+    # yon eslestirme: alici_taraf -> alici (perakende) firma; tedarikci_taraf -> tedarikci firma
+    if yon == "alici_taraf":
+        yon_eff = "perakende"
+    elif yon == "tedarikci_taraf":
+        yon_eff = "tedarikci"
+    else:
+        yon_eff = yon
     firma_rol = rol_tahmin(firma)
     metin = " ".join(str(firma.get(k,"")) for k in
                      ("ad","sektor","urunler","notlar","web")).lower()
-    hedef_kw = ROL_TEDARIKCI if yon == "tedarikci" else ROL_PERAKENDE
+    hedef_kw = ROL_TEDARIKCI if yon_eff == "tedarikci" else ROL_PERAKENDE
     eslesme = sum(1 for k in hedef_kw if k in metin)
-    if firma_rol == yon:
+    if firma_rol == yon_eff:
         return 10
     if firma_rol == "genel":
         return min(8, 3 + eslesme * 2)

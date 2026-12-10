@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
 """
 TRM FULL OTOMASYON - API ENTGRASYON YONETICI
 API anahtarlari varsa sistemi entegre eder, yoksa demo modda calisir

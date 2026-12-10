@@ -1,6 +1,6 @@
 import re
 
-html_file = r"C:\Users\Habitat\Desktop\sosyal_imece\SOSYAL_IMECE_PROJESI_BESLI_KONTROL_PANELI.html"
+html_file = r"C:\Users\Habitat\Desktop\sosyal_imece_kuresel_ekosistem\SOSYAL_IMECE_PROJESI_BESLI_KONTROL_PANELI.html"
 
 with open(html_file, 'r', encoding='utf-8') as f:
     content = f.read()

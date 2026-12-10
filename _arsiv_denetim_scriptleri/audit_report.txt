@@ -1,7 +1,7 @@
 ================================================================================
 SOSYAL IMECE - AUDIT REPORT
 Generated: 2026-11-27 16:36:10
-Root: C:\Users\Habitat\Desktop\sosyal_imece
+Root: C:\Users\Habitat\Desktop\sosyal_imece_kuresel_ekosistem
 Total files: 61515
 ================================================================================
 

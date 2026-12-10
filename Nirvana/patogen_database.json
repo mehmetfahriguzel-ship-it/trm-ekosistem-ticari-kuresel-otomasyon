@@ -1,0 +1,39 @@
+{
+    "COVID-19 S1": {
+        "freq": 120.5,
+        "status": "locked"
+    },
+    "INFLUENZA H1N1": {
+        "freq": 98.2,
+        "status": "locked"
+    },
+    "HIV-1 RT": {
+        "freq": 145.0,
+        "status": "locked"
+    },
+    "HEPATIT B": {
+        "freq": 110.0,
+        "status": "scan"
+    },
+    "HERPES HSV-1": {
+        "freq": 88.5,
+        "status": "locked"
+    },
+    "EPSTEIN-BARR": {
+        "freq": 92.0,
+        "status": "locked"
+    },
+    "CANDIDA ALBICANS": {
+        "freq": 354.0,
+        "status": "active"
+    },
+    "BORRELIA": {
+        "freq": 432.0,
+        "status": "locked"
+    },
+    "ANOMALI_KAYNAK_2846": {
+        "freq": 284.6,
+        "status": "active",
+        "aciklama": "Sistemik mantar/maya (Candida türevleri) veya hücresel metabolik blokaj rezonansı."
+    }
+}

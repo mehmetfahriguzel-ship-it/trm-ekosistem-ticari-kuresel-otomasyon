@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+import sys
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
 """
 TRM FULL OTOMASYON - API ANAHTARLARI DURUM KONTROLU
 Mevcut API anahtarlarini gosterir ve eksik olanlari listeler

@@ -4,7 +4,7 @@ import json
 from datetime import datetime
 
 # 1. Sabit Ana Klasör ve Yedekler Yolu
-base_dir = r"C:\Users\Habitat\Desktop\SOSYAL _İMECE"
+base_dir = r"C:\Users\Habitat\Desktop\sosyal_imece_kuresel_ekosistem"
 backup_dir = os.path.join(base_dir, "yedekler")
 
 # Klasörlerin var olduğundan emin olalım

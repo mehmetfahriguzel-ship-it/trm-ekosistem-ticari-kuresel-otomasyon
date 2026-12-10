@@ -57,7 +57,13 @@ MADDE 4 — FESİH
 Taraflar, 30 (otuz) gün önceden yazılı bildirim ile sözleşmeyi
 feshedebilir.
 
-MADDE 5 — UYUŞMAZLIK
+MADDE 5 — ÖDEME
+Komisyon ödemesi, tarafça bildirilen IBAN / banka hesap
+numarasına, fatura veya yazarın ibraz ettiği satış hasılatına
+istinaden yapılır. Ödeme gününde geçerli TCMB döviz kuru
+kullanılır.
+
+MADDE 6 — UYUŞMAZLIK
 İşbu sözleşmeden doğan uyuşmazlıklarda {ulke or 'ilgili ülke'}
 mahkemeleri ve icra daireleri yetkilidir.
 

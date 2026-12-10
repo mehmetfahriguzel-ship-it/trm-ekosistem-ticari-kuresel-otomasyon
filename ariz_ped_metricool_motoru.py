@@ -18,7 +18,7 @@ try:
 except ImportError:
     sys.exit("Eksik bağımlılık: imageio-ffmpeg. Kurulum: pip install imageio-ffmpeg")
 
-OUTPUT_DIR = r"C:\Users\Habitat\Desktop\trm-ekosistem-ticari-kuresel-otomasyon"
+OUTPUT_DIR = r"C:\Users\Habitat\Desktop\sosyal_imece_kuresel_ekosistem"
 IMG_PATH = os.path.join(OUTPUT_DIR, "ariz_ped_gorsel_gercek.png")
 VID_PATH = os.path.join(OUTPUT_DIR, "ariz_ped_video_gercek.mp4")
 CSV_PATH = os.path.join(OUTPUT_DIR, "metricool_ariz_ped_takvim.csv")

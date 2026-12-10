@@ -249,7 +249,7 @@ if selected_page == "Sistem durumu":
     st.caption("Alarm izleme ve keep-awake servisleri bu Streamlit giriş noktasından başlatılmıyor.")
 
 elif selected_page == "Kontrol paneli":
-    panel_path = Path(__file__).resolve().parent / "SOSYAL_IMECE_UCLU_KONTROL_PANELI.html"
+    panel_path = Path(__file__).resolve().parent / "SOSYAL_İMECE_KURESEL_EKOSİSTEM_KONTROL_PANELI.html"
     if not panel_path.is_file():
         st.error(f"Kontrol paneli dosyası bulunamadı: {panel_path}")
     else:

@@ -1,0 +1,728 @@
+================================================================================
+  🧲 BİO REZONANS FREKANS DÜZENLEYİCİ CİHAZ PANELİ — EKRANDAN EKRANA
+        TAM ÖĞE ENVANTERİ + RENKLİ KULLANIM REHBERİ
+================================================================================
+  Panel dosyası : Bio Rezonans Frekans Düzenleyici Cihaz Paneli .html
+  Boyut         : 173.835 bayt · 2.507 satır (CSS 34-315 · HTML gövde 317-728 · JS 730-2505)
+  Klasör        : C:\Users\Habitat\Desktop\BioRezonansFrekans Düzenleyici Cihaz Klasörü\
+  Okuma         : Not Defteri (UTF-8). Tarayıcı: Chrome veya Edge önerilir.
+  NOT           : Klasörde zaten "Bio Rezonans Paneli - Tam Kullanim Klavuzu.txt"
+                  (69.923 bayt) var — panelin İÇİNDE GÖMÜLÜ kılavuzun dökümü.
+                  Bu YENİ dosya ondan farklı: ekrandaki HER ÖĞEYİ sırayla, id'siyle,
+                  rengiyle ve "nasıl kullanılır" biçiminde sayıyor + kod gerçeklerine
+                  göre çalışan/çalışmayan yanları işaretliyor.
+
+--------------------------------------------------------------------------------
+★ RENK LEGENDİ (panelin kendi paleti — Tailwind konfigürasyonu, satır 17-30)
+--------------------------------------------------------------------------------
+🔵 #00f3ff  CYAN         = ana arayüz, başlıklar, 1. osiloskop, slayderlar
+🟢 #00ff66  GREEN/yşil    = OPTİMAL · başarılı · "yolunda" · canlı sistem
+🟡 #ffe600  YELLOW/sarı   = SAPMA · uyarı · YEREL YEDEK MOD · bekleme
+🟠 #ff9500  ORANGE/turuncu= ara seviye (yalnız empedans ızgarasında 6 ton)
+🔴 #ff3366  RED/kırmızı   = KRİTİK · hata · KAPAT · SES KAPALI
+🟣 #bc13fe  MAGENTA/mor   = BİLGEHAN AI · MÖBİUS SKALAR · misafir · ters faz
+⚫  #03050b  SPACE-BLACK   = arka plan   (⬜ #0b0f1c = panel iç karası)
+⚡ = koda göre doğrulanmış davranış   🧩 = HTML'deki id/öğe adı
+--------------------------------------------------------------------------------
+
+
+================================================================================
+BÖLÜM 0 — DOĞRU AÇILIŞ SIRASI (ilk 60 saniye)
+================================================================================
+YÖNTEM A — en basit ve önerilen:
+  1) HTML dosyasına ÇİFT TIKLA (Chrome/Edge ile açılır; sunucu gerekmez).
+  2) 🟢 BAŞLAT / START → kilitler açılır, ses devreye girer.
+  3) 🟣 üstteki "MİSAFİR: —" kutusu → formu doldur → KAYDET.
+  4) 🟢 OTONOM 49 MATRİS TARAMA → 49 saniyelik otomatik dizi başlar.
+  5) 🔵 SİSTEM TERMİNALİ'ni izle; gerekirse KAYDET ile logu indir.
+  6) 📖 Başlığın solundaki SOLUK kitap simgesi → panelin sesli kılavuzu
+     (BAŞLAT'a bile gerek yok; her zaman açık).
+
+YÖNTEM B — Cihazi_Baslat.bat ile:
+  `python sunucu.py` başlatır (port 8787) ve http://localhost:8787 açar.
+  ⚡ sunucu.py aynı HTML'i "/" yolunda sunduğu için panel yine görünür.
+  ⚠ AMA panel'in veri istekleri 127.0.0.1:8000'e gider; 8787 bu uçları vermez
+    → AI/arşiv otomatik "🟡 YEREL YEDEK MOD"a düşer. (Ayrıntı: BÖLÜM 11.)
+
+⚡ SES UYARISI: Tarayıcı, kullanıcı ilk TIKLAMA olmadan ses çıkarmaya izin vermez.
+   Panel bunu `unlockAudio()` ile çözer (satır 847, 2485): ekranda bir yere
+   ilk kez dokunana kadar Bilgehan KONUŞMAZ ama yazısı yine değişir.
+   Yani "ses gelmiyor" dersen: önce herhangi bir yere tıkla, sonra BAŞLAT.
+
+
+================================================================================
+BÖLÜM 1 — DOM SIRASI: EKRANDA YUKARIDAN AŞAĞIYA NE VAR?
+================================================================================
+Sıra (kaynak kodundaki gerçek sıralama):
+  1. 🔵 toastContainer (320) .................. sağ üst kısa bildirim balonları
+  2. 🟣 guideModal (322-351) ................. panelin GÖMÜLÜ sesli kılavuzu
+  3. 🟣 guideAskModal (354-365) .............. "Bilgehan'a sor" alt penceresi
+  4. 🟢 bilgehanPanel (370-393) .............. sabit yapışık asistan şeridi
+  5. 🔵 header (395-451) ..................... başlık + saat + durum + 3 buton
+  6. 🟣 Möbius skalar bobin paneli (453-519) .. dalga formu + 3 slayder + metrik
+  7. 🟣 BİLGEHAN AI küresel arama + mikrofon (521-535)
+  8. 🔵 tabNav (537-544) ..................... 4 sekmeli gezinme (BAŞLAT'a kilitli)
+  9. tab1 CANLI BIO-TARAMA (546-627)
+ 10. tab2 BİLGEHAN AI & DİJİTAL İKİZ (629-647)
+ 11. tab3 PATOJEN & EMPEDANS (649-665)
+ 12. tab4 ARŞİV (667-685)
+ 13. 🔵 SİSTEM TERMİNALİ (687-696)
+ 14. 🟣 guestModal (699-728) ................ misafir kimlik formu (gizli başlar)
+
+
+================================================================================
+BÖLÜM 2 — 🔵 toastContainer  [id=toastContainer]  (satır 320)
+================================================================================
+NE İŞE YARAR: Her eylemde sağ üstte 3,5 saniyelik kısa mesaj balonu.
+KOD: `showToast(mesaj, renk)` — renkler cyan / green / yellow / red / magenta.
+HANGİ OLAYLARDA ÇIKAR:
+  🟢 "SİSTEM UYANDI — MİSAFİR butonundan bilgi giriniz"  (BAŞLAT)
+  🟢 "BİLGEHAN AI OTONOM TARAMA — 49 MATRİS"              (oto-pilot başı)
+  🟢 "ÖZET — UYUM %78"                                    (oto-pilot sonu)
+  🟡 "MİSAFİR BİLGİSİ GEREKLİ"                            (misafirsiz oto-pilot)
+  🔴 "ÖNCE BAŞLAT"                                        (Möbius/mikrofon erken)
+  🟣 "Misafir kaydedildi: Ad Soyad"  · 🟣 "MİKROFON AKTİF"
+  🔵 "Terminal kaydı indirildi" · 🟢 "Rapor indirildi" · 🔴 "Güncel rapor yok"
+  🔴 "Mikrofon izni verilmedi." / "Ses algılanamadı."
+NASIL KULLANILIR: Dokunmatik değil; kendiliğinden kaybolur. Bilgiyi kaçırdıysan
+  aynı olay 🔵 terminal satırı olarak da yazılır → terminale bak.
+
+
+================================================================================
+BÖLÜM 3 — 🟣 KILAVUZ PENCERESİ  [id=guideModal]  (satır 322-351)
+================================================================================
+NASIL AÇILIR: Başlığın solundaki SOLUK 📖 kitap simgesi (`.hidden-guide-btn`,
+  opaklık %22 → üzerine gelince parlar). ⚡ BAŞLAT gerektirmez.
+NASIL KAPATILIR: 🔴 KAPAT butonu veya ESC.
+
+ÖĞELER (soldan sağa, üst araç çubuğu):
+  🟢 OKU / DURAKLAT  [id=guidePlayBtn, ikon guidePlayIcon, yazı guidePlayTxt]
+      → sesli okumayı başlatır/durdurur. Kısayol: BOŞLUK.
+      Yazı 🟢 "OKU" → "DURAKLAT" olur, buton play-active parlama alır.
+  🔴 DURDUR (⏹ ikon)  → `guideStop()`: okumayı kes + satır sayacını 0'a al.
+  ⏪ ÖNCEKİ BÖLÜM     → `guidePrevSection()`, kısayol ← (yukarıdaki "BÖLÜM x"e atlar)
+  ⏩ SONRAKİ BÖLÜM     → `guideNextSection()`, kısayol →
+  📋 İÇİNDEKİLER       → `guideToggleTOC()`: üstte 16 bölümlük chip şeridi açar
+      [id=guideTOC → guideTOCInner]; chip'e tıklayınca o satıra kaydırır 🟣
+  🟡 1.0x HIZ          [id=guideSpeedBtn] → `guideCycleSpeed()`:
+      0.7 → 1.0 → 1.25 → 1.5 → 1.75 → 2.0x (yukarı ok ⬆ kısayolu da aynı işi yapar)
+  🟣 BİLGEHAN'A SOR    → `guideAskAboutCurrent()`: alt pencere açar (BÖLÜM 4)
+  🔴 KAPAT             → `guideClose()` (ESC de aynı)
+
+ARAMA ŞERİDİ:
+  🔍 [id=guideSearchInput] placeholder: "Kılavuz içinde ara... (örn. empedans,
+     oto-pilot, patojen)" — ENTER veya 🟦 BUL butonu → `guideSearch()`
+     → ⚡ İLK eşleşen satıra kaydırır, [id=guideSearchResult] "✓ Bulundu: satır N"
+        veya "✗ Bulunamadı" yazar (tüm sonuçları değil, İLKİNİ bulur).
+
+GÖVDE VE ALT BİLGİ:
+  📄 [id=guideTextArea] → kılavuz metni satır satır boyanır (522 satır, 16 bölüm).
+      Satır tipleri renklendirilir: ayraç (=/-), "BÖLÜM n" başlığı, "n.n" alt başlık,
+      tablo satırı, sarı vurgu (KARŞILAŞTIRMA / ÖNEMLİ).
+      ⚡ Okunan satır 🔵 "now-reading" parlamasıyla işaretlenir.
+  🟦 [id=guideStatusText] → "Satır N / 522 · %P" veya "Hazır · Bölüm 0"
+  🟩 [id=guideProgressFill] → okuma ilerleme çubuğu (% satır oranı)
+  ⬜ [id=guideLineCount]     → "522 satır"
+KAYDETME: Okunan satır konusu `localStorage['bilgehan_guide_pos']` anahtarında
+  tutulur → pencereyi kapatıp açınca KALDIĞIN YERDEN devam eder.
+  🧹 Sıfırlamak istersen: F12 → Application → Local storage → sil, veya STOP.
+PANELDEKİ 16 BÖLÜM (GUIDE_SECTIONS, satır 1562-1579):
+  0 Panel Nedir · 1 Renk Paleti · 2 Ekranda Ne Var · 3 49 Organ Matrisi ·
+  4 Frekans Karşılaştırma · 5 Osilogram · 6 Canlı Göstergeler · 7 Sinyal Üreteci ·
+  8 AI Konsey · 9 Oto-Pilot · 10 Butonlar · 11 Sesli Asistan · 12 Backend ·
+  13 Senaryolar · 14 Sorun Giderme · 15 Önemli Not
+  ⚠ BÖLÜM 7 (Kuantum Sinyal Üreteci, 0.1-10000 Hz slayder) BU SURUMDE YOK —
+    eski sürümden kalma (yedek: _panel_backup_pre_tur_analiz.html). (BÖLÜM 14.3)
+
+
+================================================================================
+BÖLÜM 4 — 🟣 "BİLGEHAN'A SOR" PENCERESİ  [id=guideAskModal]  (354-365)
+================================================================================
+NE İŞE YARAR: Okuduğun kılavuz bölümü hakkında soru sormak.
+ÖĞELER:
+  📖 [id=guideAskContext] → otomatik: mevcut satırın ±3 satırlık bağlamı (ilk 400 zr)
+  ⌨️  [id=guideAskInput] → sorunuzu yaz, ENTER veya 🟢 GÖNDER
+  🔴 KAPAT → pencereyi kapatır (ana kılavüz açık kalır)
+  💬 [id=guideAskResponse] → cevap; başında kaynak etiketi:
+      🟢 "[BİLGEHAN AI · Port 8000]" (sunucu cevap verdi)
+      🟡 "[YEREL KILAVUZ SENTEZİ]"   (sunucu yok → koda gömülü akıllı eşleştirme)
+⚡ CEVAP KAYNAĞI: `guideLocalAnswer()` (2422-2471) 9 anahtar kelime grubunu tanır
+   (patojen, empedans/torsiyon, oto-pilot, renk, mikrofon, 49 organ, başlat,
+   arşiv, mobius, frekans) ve hazır cevap verir; bilmiyorsa kılavuz metninde
+   kelime arayıp ilk 5 satırı gösterir. Gerçek bir LLM/internet araması YOKTUR.
+   Cevap sesli de okunur (SES açıksa, tr-TR, hız 0.95).
+
+
+================================================================================
+BÖLÜM 5 — 🟢 BİLGİHAN ASİSTAN ŞERİDİ  [id=bilgehanPanel]  (370-393)
+================================================================================
+Ekranın en üstünde YAPIŞIK (sticky) durur; kaydırmada kaybolmaz.
+  ⚡ Avatar: yeşil-camgöbeği gradyan, nefes alan (breathe) halka, 🤖 ikon
+  Başlık: 🟢 "BİLGEHAN · Cihaz Rehber Asistanı"
+  3 DURUM ÇİPTİ (normalde GİZLİ — `hidden`):
+     🔴 [id=bilgehanMuteIndicator] "SESSİZ MOD"   → SES KAPALI'yken görünür
+     🟣 [id=bilgehanMicIndicator]  "DİNLİYOR..."  → mikrofon açıkken görünür
+     🔵 [id=bilgehanSpeakingIndicator] "KONUŞUYOR" → sesli okuma sürerken görünür
+  💬 [id=bilgehanMessage] → asistanın yazdığı son mesaj (ilk hali: "Merhaba
+     Fahri bey! ... BAŞLAT butonuna tıklayın.")
+⚡ DAVRANIŞ: `bilgehanSpeak()` her çağrıda (a) metni buraya yazar, (b) metni
+   HTML etiketlerinden temizleyip 🗣 ses kuyruğuna atar, (c) şeridin çerçevesini
+   1,5 sn 🟢 parlar, (d) mesaj 4 sn "speaking" animasyonu alır.
+   Kuyruk (`ttsQueue`) tek tek sırayla okur; aynı anda iki cümle üst üste binmez.
+   Sesli okuma SES KAPALI, kilitli ses veya ana ekran kilidi açıksa yapılır ama
+   `audioUnlocked` olmazsa tam sessiz kalır (BÖLÜM 0 uyarısı).
+NASIL KULLANILIR: Bu şeridi kontrol ETMEZSİN; sadece okursun/dinlersin.
+   Kapatmak için 🔊 SES KAPALI (BÖLÜM 6.9). Tekrar okutmak için ilgili öğeye tıkla.
+
+
+================================================================================
+BOLUM 6 — 🔵 ÜST BAŞLIK ALANI (header)  (395-451)
+================================================================================
+6.1 Dönen konik gradyan arka plan (12 sn) + 🧬 DNA ikonu — dekoratif.
+6.2 📖 SOLUK KİTAP SİMGESİ → kılavuzu açar (BÖLÜM 3). Fark edilmesi zor:
+    üzerine gelince %100 opaklık + büyüme efekti.
+6.3 Başlık "BİO REZONANS FREKANS DÜZENLEYİCİ CİHAZ PANELİ" — 🔵 TIKLANABİLİR:
+    tıklayınca Bilgehan güncel özet söyler: "49 bölgenin X'i yolunda, Y'si sapmış,
+    Z'si dikkat istiyor; genel uyum %N". (`bilgehanExplain('main-title')`)
+6.4 Alt başlık "BİLGEHAN AI · MÖBİUS SKALAR · 49 MATRİS OTONOM TARAMA" — 📢 TIKLA
+    → panelin ne sunduğunu sesli anlatır.
+6.5 🕐 [id=clockTime] 🔵 saat (SS:DD:SN, her saniye) ve [id=clockDate] 🟦 tarih
+    + gün adı ("22.10.2026 · Çarşamba"). Yerel bilgisayar saati.
+6.6 ⚪ [id=systemStatus] DURUM KAPSÜLI — 4 hali var:
+    🟡 "SİSTEM KAPALI" (başlangıç) → 🔵 "SİSTEM UYANDI — MİSAFİR BEKLENİYOR"
+    → 🟢 "BİLGEHAN AI OTONOM TARAMA AKTİF" → 🟡 "SİSTEM KAPALI" (KAPAT)
+    Tıklanınca sesli açıklar. Yanında 🟢 yanıp sönen nokta var.
+6.7 🟣 MİSAFİR KAPSÜLÜ [id=guestDisplay] — "MİSAFİR: —" yazarken TIKLA → kimlik
+    formu açılır (BÖLÜM 12). Kaydedince "MİSAFİR: Bay Ahmet Yılmaz" olur.
+    ⚡ Bu kapsül BAŞLAT gerektirmez (her zaman tıklanabilir).
+6.8 🔘 ÜÇ BÜYÜK BUTON (sıra önemli — aşamalı kilit sistemi):
+    a) 🔵 "⚡ BAŞLAT / START" [id=stage1Btn]
+       TIKLA → `stage1PowerOn()`: ses kilidi açılır, sekme çubuğu + kontrol
+       paneli + OTONOM + KAPAT kilitleri kalkar, BAŞLAT'nin kendisi kararır
+       (`locked-panel`; tekrar basarsan "zaten aktif" deyip erken çıkar),
+       durum 🔵 olur, 🟢 ESP32: BAĞLI yazısı, osiloskop genlikleri yükselir,
+       terminale 4 satır düşer, matris yeniden çizilir, 🟡 minimal veri akışı
+       başlar, sunucu yoklaması + arşiv listesi çağrılır, Bilgehan uzun karşılama
+       konuşur (elektrotları bağla, sonra OTONOM'a bas deyiş de burada).
+    b) 🟢 "🤖 OTONOM 49 MATRİS TARAMA" [id=stage2Btn] — BAŞLAT'a kadar 🔒 kilitli.
+       TIKLA → `stage2AutoPilot()`: misafir YOKSA 🟡 "MİSAFİR BİLGİSİ GEREKLİ"
+       (konuşur + toast, tarama BAŞLAMAZ). Misafir varsa 49 sn'lik dizi başlar
+       (zaman çizelgesi: BÖLÜM 10). Buton dizi boyunca 🔒 olur (çift tarama yok).
+    c) 🔴 "⏻ KAPAT" [id=powerOffBtn] — BAŞLAT'a kadar 🔒.
+       TIKLA → misafir kayıtlıysa önce 📁 otomatik arşiv denemesi, sonra tüm
+       bayraklar sıfırlanır, ⏱ tüm zamanlayıcılar temizlenir, ses kuyruğu ve
+       mikrofon durur, her şey tekrar 🔒 kilitlenir, 🟡 "SİSTEM KAPALI",
+       🔴 "Sistem KAPATILDI", osiloskoplar %5 genliğe iner, veda konuşur.
+       ⚡ KAPAT saat zamanlayıcısını geri ekler (saat durmaz).
+6.9 📊 DURUM SATIRI (header altı, hepsi 📢 tıklanınca sesli açıklar):
+    🔌 [id=espStatus] "ESP32: 🟡 KAPALI / 🟢 BAĞLI"
+       ⚠ KOD GERÇEĞİ: bu yazıyı SADECE `stage1PowerOn()` / `powerOff()` değiştirir.
+         Panelde seri port/WebSocket/ESP32 bağlantısı YOK; "115200 baud" satırı da
+         terminale yazılan sabit metin. Gerçek donanım için esp32_firmware.ino
+         ayrıca yüklenmeli (bu panel ona bağlanmıyor).
+    🗄 "49 MATRİS: 🔵 HAZIR" — sabit etiket (tıklanınca 38/10/1 özetini söyler)
+    🦠 "PATOJEN: 🟡 50 KİLİT" — sabit etiket; gerçek sayaçlar tab3'te (BÖLÜM 9.1)
+    🧠 [id=agentStatus] "BİLGEHAN AI: 🟣 HAZIR → 🟢 BAĞLI / 🟡 YEDEK"
+       → sunucu yoklamasıyla güncellenir (BÖLÜM 11).
+    🔊 [id=soundBtn] "SES AÇIK" 🔵 butonu → `toggleSound()`:
+       🟢 SES AÇIK ⇄ 🔴 SES KAPALI; kapatınca kuyruk temizlenir,
+       şeritte 🔴 "SESSİZ MOD" çipti belirir. ⚡ BAŞLAT'tan önce basarsan
+       Bilgehan "Önce BAŞLAT." der, ses kapanmaz.
+
+
+================================================================================
+BÖLÜM 7 — 🟣 MÖBİUS SKALAR MIKNATIS / DALGA KONTROL PANELİ  (453-519)
+================================================================================
+Başlık: "🧲 MÖBİUS SKALAR MIKNATIS / DALGA KONTROL PANELİ" + alt bilgi
+"Möbius Bobini · 8-16 Ω · 100-250 µH · Skalar Torsiyon". Başlığa tıkla → sesli anlatır.
+SAĞ ÜST: [id=mobiusStatus] rozeti — 🟡 "● MÖBİUS BOBİNİ BAĞLI DEĞİL"
+   → 🟢 "● MÖBİUS BOBİNİ AKTİF" (sunucu kabul etti) / 🟡 "... AKTİF (YEREL)"
+   → KAPAT'ta tekrar 🟡 bağlı değil olur.
+
+7.1 🔵 MÖBİUS DALGA FORMU — 4 tek seçim butonu (`selectMobiusWaveform`):
+     buton            gerçek frekans   anlamı (koddaki metin)
+     SCHUMANN 🟢aktif 7.83 Hz          Doğal Dünya Rezonansı
+     180° INVERSİYON  7.83 Hz          Ters Faz · Yıkıcı Girişim
+     SKALAR DALGA     3.14 Hz          Boyuna Skalar Torsiyon
+     TORSİYON ALAN    1.618 Hz         Möbius Bükülme Alanı
+   ⚡ Seçim anında terminale 🟣 satır düşer ve Bilgehan seçilen dalga adını söyler.
+      Seçim SLAYDER/OSİLOSKOP değerlerini DEĞİŞTİRMEZ (sadece etiket + sonraki
+      "aktive et" isteğine gömülen frequency değeri).
+
+7.2 🔵 ÜÇ SLAYDER (hepsi `oninput` ile anında, BAŞLAT gerektirmez):
+     a) BOBİN EMPEDANSI (Ω) [id=coilImpedanceSlider] 8–16, adım 0.1, vars. 12.0
+        değer yazısı: [id=coilImpedanceLabel] "12.0 Ω"
+     b) ENDÜKTANS (µH)      [id=coilInductanceSlider] 100–250, adım 1, vars. 175
+        [id=coilInductanceLabel] "175 µH"
+     c) TORSİYON YOĞUNLUĞU (T) [id=torsionDensitySlider] 0.1–1.5, adım 0.01, vars. 0.87
+        [id=torsionDensityLabel] "0.87 T"
+   NASIL KULLANILIR: Sürükle → sağdaki metrik kutusu anında yeniden hesaplanır.
+
+7.3 🟣 "MÖBİUS BOBİNİ METRİKLERİ" kutusu (hesaplanan, canlı):
+     Rezonans Frekansı [id=coilResonance] 🟦 — LC formülü: f0 = 1/(2π√(L·C)), C=10 nF
+        → 175 µH ile ≈ 120.3 Hz (varsayılan ekranda 127.9 Hz basılı gelir, ilk
+        hareketten sonra doğru hesaplanır)
+     Q Faktörü [id=coilQFactor] 🟣 — Q = (1/R)·√(L/C) → empedans artınca düşer
+     Skalar Alan [id=coilScalarField] 🟡 — eşikler: >1.0 T "YÜKSEK",
+        >0.5 T "STABİL", değilse "ZAYIF"
+     Bobin Sıcaklığı [id=coilTemp] 🟢 — ⚠ 28 + (T×8) + RASTGELE 0-2 °C. Sensör yok!
+     ⚡ Bu 4 değer fiziksel değil; slayderların matematiksel türevi + gürültü.
+
+7.4 🟣 "♾ MÖBİUS BOBİNİNİ AKTİVE ET" [id=mobiusActivateBtn]
+   TIKLA → `activateMobiusCoil()`:
+     🔴 BAŞLAT yapılmamışsa: "Önce BAŞLAT" + 🔴 "ÖNCE BAŞLAT" toast → DURUR.
+     Değilse: buton 🔄 "AKTİVE EDİLİYOR..." olur, Bilgehan dalga+frekansı söyler,
+     127.0.0.1:8000/api/sinyal-uret adresine POST gider (4 sn zaman aşımı),
+     gövde: {type:'mobius_coil', waveform, frequency, impedance, inductance,
+             torsionDensity, guest:misafir_bilgileri}.
+     🟢 Sunucu cevap verirse rozet 🟢 AKTİF, cevap metni [id=mobiusResult] içinde.
+     🟡 Sunucu yok/hata/4 sn geçerse → `localMobiusSynthesis()` hazır cümlesi ve
+        rozet 🟡 "AKTİF (YEREL)". (⚠ FastAPI varyantı bu gövdeyi REDDEDER,
+        çünkü `waveType`/`amplitude` bekler — yani o sunucuyla da 🟡 YEREL görürsün.)
+   KULLANIM: Slayderları ayarla → dalga formu seç → butona bas → [id=mobiusResult]
+   kutusunu oku/dinle. Buton tekrar basılabilir (kapanma komutu YOK).
+
+
+================================================================================
+BÖLÜM 8 — 🟣 BİLGEHAN AI · KÜRESEL LİTERATÜR + MİKROFON  (521-535)
+================================================================================
+SAĞ ÜST İKİ DURUM YAZISI:
+  🔵 [id=agentConnStatus]: "● BAĞLANTI KONTROL EDİLİYOR..." → 🟢 "● BAĞLI (Port 8000)"
+     veya 🟡 "● YEREL YEDEK MOD" (sayfa açılışında 1,5 sn sonra yoklanır)
+  🎤 [id=micSupportStatus]: "● MİKROFON KONTROLÜ..." → 🟢 "● MİKROFON HAZIR"
+     veya 🔴 "● MİKROFON DESTEKLENMİYOR" (Firefox/JS kapalı → buton kilitlenir)
+
+8.1 ⌨️ SORGU KUTUSU [id=bilgehanQueryInput]
+   Placeholder: "Örn: Kalp için en güncel frekans protokolü nedir?"
+   ENTER = arama. ⚡ BAŞLAT'tan önce kullanırsan sadece "Önce BAŞLAT" konuşur.
+8.2 🎤 MİKROFON [id=micBtn] 🟣 — `toggleMic()`:
+   TIKLA → Web Speech API tr-TR dinlemeye geçer; buton 🔴 "■ DİNLİYOR" olur,
+   üstte 🟣 "DİNLİYOR..." çipti belirir, 🟣 [id=micTranscriptBox] içinde
+   [id=micTranscriptText] anlık yazı dökümü akıyor (interim sonuçlar).
+   ⚡ Cümle BİTİNCE metin sorgu kutusuna yazılır ve 0,4 sn sonra arama KENDİLİĞİNDEN
+     gönderilir. Tekrar basınca durur. Hata mesajları: "Ses algılanamadı.",
+     "Mikrofon izni verilmedi." (🔴 toast).
+8.3 🔍 "BİLGEHAN'A SOR" [id=bilgehanSearchBtn] 🔵 — `bilgehanSearchGlobal()`:
+   Buton 🔄 "ARAŞTIRILIYOR..." olur → [id=bilgehanSearchResult] içinde
+   "🌐 KÜRESEL LİTERATÜR TARANIYOR..." yazısı belirir → 127.0.0.1:8000/api/ahmet-arastir
+   POST (3,5 sn) {query, guest}.
+   🟢 Cevap gelirse başında "[BİLGEHAN AI]" · 🟡 gelmezse "[YEREL SENTEZ]".
+   ⚡ YERELSENTEZ cevapları sabit 4 kalıp: "kalp" → HRV aralığı, "beyin" → alfa
+     8-12, "mobius/skalar" → 8-16 Ω & 100-250 µH, diğer → jenerik cümle.
+     İNTERNET/GERÇEK LİTERATÜR ARAMASI YOK (her iki :8000 sunucusu da hazır
+     şablon metin döner — BÖLÜM 11). Sorgu kutusu cevap sonrası temizlenir.
+
+
+================================================================================
+BÖLÜM 9 — 🔵 SEKME ÇUBUĞU  [id=tabNav]  (537-544)
+================================================================================
+⚡ BAŞLAT'a kadar çubuk ve içi 🔒 `locked-panel` (gri + tıklanamaz).
+Tıklama → `switchTab(id)`: aktif sekme altı 🟢 çizgili olur, diğer içerikler
+gizlenir. Sekmeler arası geçişte panel DURMAZ (tarama/animasyonlar arka planda
+devam eder; görseller aynı DOM'da display ile saklanır).
+
+  1) 🌊 CANLI BIO-TARAMA [tabBtn1 → #tab1] — varsayılan açık, asıl çalışma ekranı
+  2) 🧠 BİLGEHAN AI & DİJİTAL İKİZ [tabBtn2 → #tab2] — detay görünümleri
+  3) 🦠 PATOJEN & EMPEDANS [tabBtn3 → #tab3] — detay görünümleri
+  4) 📁 ARŞİV [tabBtn4 → #tab4] — ⚡ bu sekmeye her girişte `fetchArchiveList()`
+     yenilenir (sunucu varsa arsiv/ listesi gelir)
+
+
+================================================================================
+BÖLÜM 9.1 — 🌊 CANLI BIO-TARAMA SEKMESİ  (#tab1, 546-627)
+================================================================================
+A) 🔵 KONTROL BUTONLARI [id=controlPanel] — 4 buton, hepsi BAŞLAT ister:
+   a) 📡 "MANUEL TARAMA" [id=scanBtn] → `triggerScan()`: 49 adım × 300 ms;
+      her 10 adımda terminal 🟦 "Tarama: 10/49"... sonunda 🟢 "✅ Tamamlandı" +
+      sesli bitti. ⚡ YALNIZ log üretir; matris renklerini DEĞİŞTİRMEZ.
+   b) 🔀 "TERS FAZ İNVERSİYONU" [id=inversionBtn] 🟣 → osiloskop genlikleri
+      0.55/0.5/0.6'ya fırlar, 3 sn sonra normale döner. 🟣 terminal satırı.
+   c) 🧲 "SKALER ALAN" [id=scalarBtn] 🟡 → AÇ/KAPA toggle (`scalarFieldActive`);
+      açılınca osc3 genliği 0.55, kapanınca 0.4. Sesli "aktive/devre dışı".
+   d) ☀ "NİRVANA TARAMASI" [id=nirvanaBtn] 🟢→🟦 gradyan → 49 × 400 ms döngü;
+      buton yazısı 🔄 "TARANIYOR..." olur, bitince normale döner; TIKLANIRSA
+      TARANIRKEN = durdurma. ⚡ Bu tarama da görsel/sesli; sayısal sonuç yok.
+
+B) 🔵 ÜÇ OSİLOSKOP (canvas, `class Oscilloscope` — satır 1418-1477):
+   1) "⚛ 49 ORGAN MATRİS / 180° İNVERSİYON" 🟦 [id=osc1]
+        alt etiketler: GİRİŞ [id=osc1Freq] 🟡 7.83 Hz · TERS FAZ 🟢 180° ·
+                       SAPMA [id=osc1Dev] 🔴 0.00
+   2) "🧠 EEG BEYİN SPEKTRUMU / α θ β" 🟣 [id=osc2]
+        sabit alt yazı: ALPHA 10.2 · THETA 5.8 · BETA 18.4 Hz (değişmez)
+   3) "🧲 EMPEDANS & TORSİYON / 7x7 KUANTUM ALAN" 🟡 [id=osc3]
+        EMPEDANS [id=impedanceVal] 47.3 Ω · TORSİYON [id=torsionVal] 0.87 T ·
+        ALAN 🟢 STABİL (son ikisi sabit yazı)
+   ⚡ HEPSİ SAHTE VERİ: sinüs + 2. harmonik + `Math.random()` gürültü, 60 fps.
+      Oto-pilot sırasında startFullDataStream/startDynamicMatrix genlik ve
+      frekansı 2,5 sn'de bir ±%5-10 sallar (osc1Freq 7.58-8.08, sapma ±0.15,
+      empedans 46.3-48.3, torsiyon 0.845-0.895). Sensör/ölçüm bağı yok.
+
+C) 🟢 "▦ 49 ORGAN CANLI MATRİS GÖRSELİ · SAPMA HARİTASI" [id=organMatrixVisual]
+   7×7 = 49 kutucuk; her kutuda 🔢 bölge no + frekans (1 ondalık).
+   Renk = durum: 🟢 optimal · 🟡 sapma · 🔴 kritik. Altta renk açıklamaları +
+   SON GÜNCELLEME [id=matrixLastUpdate] 🟦 saat.
+   TIKLA (BAŞLAT sonrası) → o bölgeyi sesli okur: "Bölge 5: Amigdala.
+   4.50 frekansında, dikkat istiyor."
+   ⚡ KOD GERÇEĞİ: 49 kayıt SABİT dizi (satır 769-820) → 38 🟢 / 10 🟡 / 1 🔴.
+      TARAMALAR RENKLERİ DEĞİŞTİRMEZ; "genel uyum %78" daima aynı.
+      🟡 sapma bölgesi: 3 Hipotalamus, 9 Kalp Sağ Ventrikül, 12 Koroner Arterler,
+      17 Karaciğer Sağ Lob, 20 Pankreas, 23 Böbrek Sağ, 24 Adrenal Bezler,
+      32 Tiroid, 40 Periferik Sinirler, 41 Otonom Sinir Sistemi.
+      🔴 kritik bölge: 5 Amigdala (4.50 Hz, sapma 0.95) — tek kritik.
+      Oto-pilot 49'unu da sırayla "tarar", 🔴 Amigdala'da ek "180° ters faz"
+      satırı düşer; genel uyum yine %78 çıkar.
+
+D) 🦠 "50 PATOJEN VERİTABANI" [id=pathogenList] (sol alt panel)
+   Kaydırılabilir liste; satır: 🔒 KİLİTLİ 🟢 · 📡 TARANIYOR 🟡 · ⚠ AKTİF 🔴.
+   Alt sayaçlar: KİLİTLİ [id=lockedCount] · TARANAN [id=scanCount] · AKTİF [id=activeCount]
+   ⚡ HTML'de 44/4/2 yazılı gelir; sayfa açılır açılmaz `updatePathogenCounts()`
+      gerçek diziyle düzeltir: 🟢 47 · 🟡 2 · 🔴 1 (toplam 50).
+   Satıra TIKLA (BAŞLAT sonrası) → "X kilitli ve güvenli / taranıyor /
+   aktif, takip ediliyor" seslendirmesi. Liste sabit, tarama değişken değil.
+
+E) 🧠 "BİLGEHAN AI SAĞLIK KONSEYİ" [id=aiCouncilList]
+   Oto-pilot başladığında 6 sabit öneri 1,5 sn arayla DÜŞER (satır 1286-1320):
+   KARDİYOVASKÜLER 🟢 · NÖRAL SİSTEM 🔵 · METABOLİK 🟡 · EPİGENETİK 🟣 ·
+   BAĞIŞIKLIK 🟢 · MÖBİUS SKALAR 🟣. Liste en fazla 8 satır tutar (eskisi silinir).
+   Karta TIKLA → sistem adı + metin sesli okunur. ⚡ İçerik SABİT metin; LLM yok.
+
+F) 🟡 "DİJİTAL İKİZ KALKAN" (holo panel)
+   MONTE CARLO "10,000 SİMÜLASYON" yazısı · ilerleme çubuğu [id=twinProgress]
+   (sabit %87 — kodda hiç güncellenmez) · KORUMA SKORU [id=twinProtection]
+   🟢 %87 → BAŞLAT'tan sonra 4 sn'de bir 🟢 %85-88, oto-pilotla 🟢 %87-92 ·
+   LONGEVITY [id=twinLongevity] 🔵 "+3.2 YIL" → 🟡 +3.0..+3.7 arası sallanır.
+   ⚡ Rastgele sayı üretimi; simülasyon/ölçüm yok.
+
+
+================================================================================
+BÖLÜM 9.2 — 🧠 BİLGEHAN AI & DİJİTAL İKİZ SEKMESİ (#tab2, 629-647)
+================================================================================
+A) "🧠 BİLGEHAN AI SAĞLIK KONSEYİ · DETAY" [id=aiCouncilDetail]
+   Aynı 6 önerinin iri kartlı hali (sadece ilk 6, i<6). Oto-pilot başlarken dolar;
+   BAŞLAT'tan önce BOŞTUR. Karta TIKLA → sesli okur.
+B) "🧊 DİJİTAL İKİZ PREDİKTİF KALKAN"
+   📈 24 SAATLİK PREDİKTİF KALKAN grafiği [id=predictiveChart] (Chart.js, 🔵 çizgi):
+      00:00-23:00 ekseninde "Koruma Skoru" — `60 + sinüs dalga + RASTGELE 0-10`.
+      Sayfa açılırken BİR KEZ çizilir (initPredictiveChart); sekme değişince
+      yenilenmez. Gerçek tahmin yok.
+   🟣 "92% HÜCRE YENİLENME" ve 🟡 "0.02 YAŞLANMA HIZI" kutuları — ⚡ SABİT metin,
+      hiçbir zaman güncellenmez.
+
+
+================================================================================
+BÖLÜM 9.3 — 🦠 PATOJEN & EMPEDANS SEKMESİ (#tab3, 649-665)
+================================================================================
+A) "🦠 50 PATOJEN VERİTABANI · DETAY" [id=pathogenDetail]
+   Aynı 50 kaydın 2 sütunlu kartlı görünümü (renkli çerçeve + durum etiketi).
+   Kartlar tıklanamaz (sadece sol paneldeki liste tıklanabilir). Kaydırılır.
+B) "🧲 EMPEDANS & SKALER TORSİYON"
+   🟦 "7x7 = 49 HÜCRELİ EMPEDANS IZGARASI" [id=impedanceGrid]: her hücrede 0.1-0.9
+   arası RASTGELE değer, 6 renk tonu (🔵 → 🟢 → 🟡 → 🟠 → 🔴).
+   ⚡ Sayfa açılırken BİR KEZ doldurulur; MANUEL/NİRVANA taraması bu ızgarayı
+     GÜNCELLEMEZ. Alt satır sabit: ORT. EMPEDANS 47.3 Ω · TORSİYON 0.87 T ·
+     ALAN STABİL (tab1'deki canlı değerlerden BAĞIMSIZ, yani metin sabit).
+
+
+================================================================================
+BÖLÜM 9.4 — 📁 ARŞİV SEKMESİ (#tab4, 667-685)
+================================================================================
+"OTOMATİK KLİNİK RAPOR ARŞİVİ" başlığı + iki buton:
+  🔵 "🔄 YENİLE" → `fetchArchiveList()`: 127.0.0.1:8000/api/arsiv-listele (3 sn).
+     🟢 Gelirse `arsiv/` içindeki .json dosyaları listelenir.
+     🟡 Gelmezse (sunucu yok / FastAPI varyantında uç YOK) → liste yalnızca bu
+        oturumda üretilmiş "Güncel Rapor" kaydını gösterir; o da yoksa
+        "Henüz arşiv raporu yok."
+  🟢 "⬇ SON RAPORU İNDİR" → `downloadCurrentReport()`: bellekteki son raporu
+     `BilgehanAI_Rapor_<zaman>.json` olarak indirir. 🟡 Rapor yoksa "Güncel rapor yok".
+İÇERİK: [id=archiveList] satırları — 🟣 dosya adı + 🟦 tarih + 🟢 "Misafir: Ad Soyad".
+  Kart tıklanabilir görünür (`archive-item clickable-label`) ama ⚡ TIKLAMA İŞLEVİ
+  YOK: içinde `onclick` yok; rapor detayı açılamaz. (BÖLÜM 14.4)
+ALT SAYAÇLAR: TOPLAM [id=archiveCount] 🟦 RAPOR · SON KAYIT [id=archiveLastTime].
+KOD GERÇEĞİ: `arsiv/` ve `logs/` klasörleri şu an BOŞ → gerçek arşiv yok.
+Rapor UNVANLARI: `Seans_Ad_Soyad_GG.AA.YYYY_SS-DD-SN.json`.
+
+
+================================================================================
+BÖLÜM 10 — ⏱ OTONOM TARAMANIN ZAMAN ÇİZELGESİ (koddan, saniye saniye)
+================================================================================
+OTONOM butonuna basınca (`runAutoPilotSequence`, satır 1217-1283):
+  0,0 sn  buton 🔒, durum 🟢 "BİLGEHAN AI OTONOM TARAMA AKTİF", 🎉 toast,
+          tam veri akışı + konsey + dinamik matris döngüleri başlar
+  1,5 sn  🟢 "Elektrotları sağ el ve sol ayak bölgesine temas ettirin..."
+  2,0 sn  🟦 "🔄 AŞAMA 1/5: 49 BÖLGE MATRİSİ TARAMASI"
+          → 49 × 400 ms: her bölge için terminal satırı (🟢/🟡/🔴 renkli),
+            her 2 bölgede bir sesli anons, 🔴 bölgede mutlaka anons;
+            🔴 Amigdala'da ek "⚡ 180° ters faz" ve 0,8 sn sonra "✅ dengelendi"
+          ≈ 21,6 sn sürer
+ 23,0 sn  🟣 "⚡ AŞAMA 2/5: Genel 180° Ters Faz" → osiloskop genlikleri yükselir,
+          25,5 sn'de "✅ Faz inversiyonu tamamlandı" 🟢
+ 26,0 sn  🟡 "🦠 AŞAMA 3/5: 50 patojen taranıyor" (sadece satır + anons)
+ 29,0 sn  🟣 "🧲 AŞAMA 4/5: Möbius bobini aktive ediliyor"
+          → rozet 🟢 AKTİF olur (⚡ SİNYAL GÖNDERİLMEZ, sadece etiket)
+ 33,0 sn  🟢 "🎙️ AŞAMA 5/5: SESLİ ÖZET" + "📋 49 tarandı · Optimal: 38 · Sapma: 10
+          · Kritik: 1" → uzun sesli rapor + 🟢 toast "ÖZET — UYUM %78"
+ 36,5 sn  📁 `autoArchiveReport('auto_pilot_complete')` → raporu kaydetmeyi dener
+Toplam ≈ 49 saniye. KAPAT butonu diziyi keser (tüm zamanlayıcılar silinir).
+OTONOM bittiğinde buton 🔒 KİLİTLİ KALIR — ikinci tarama için önce KAPAT → BAŞLAT.
+
+
+================================================================================
+BÖLÜM 11 — 🔌 ARKA PLAN: PANEL ↔ PYTHON (port eşleşmesi ÖNEMLİ)
+================================================================================
+Panel 4 ucu 127.0.0.1:8000'e sorar (satır 757-760):
+  POST /api/ahmet-arastir   → AI cevap metni
+  POST /api/rapor-kaydet    → seans JSON'unu diske yaz
+  POST /api/sinyal-uret     → Möbius bobini aktifleştirme
+  GET  /api/arsiv-listele   → arşiv dosyaları listesi
+
+KLASÖRDEKİ SUNUCULAR:
+  ✅ bilgehan_agent.py .... Flask, 127.0.0.1:8000, `debug=True`; 4 ucun HEPSİ
+     var (satır 30-79). Cevaplar HAZIR ŞABLON:
+       "/api/ahmet-arastir" → "Bilgehan AI: '<soru>' ile ilgili küresel
+        biyorezonans literatürü tarandı. <Ad Soyad> için frekans protokolü
+        optimize edildi." — internet/LLM/arama YOK.
+       "/api/sinyal-uret"  → "Möbius bobini <DALGA> modunda <freq> Hz ile aktifleşti."
+       "/api/rapor-kaydet" → arsiv/<Seans_...>.json yazan TEK gerçek işlev.
+     ⚠ requirements.txt'te flask/flask-cors YOK (yalnız fastapi, uvicorn, pydantic)
+       → `pip install flask flask-cors` gerekir, yoksa sunucu hiç başlamaz.
+  ⚠ ahmet_frekans_arastirici_ajani.py ... FastAPI/uvicorn, gene 8000'i ister.
+     /api/ahmet-arastir ve /api/rapor-kaydet var; /api/sinyal-uret var AMA gövde
+     şeması FARKLI (waveType, frequency, amplitude, duration) → panelin
+     mobius_coil yükü 422 yer, panel 🟡 YEREL'e düşer. /api/arsiv-listele YOK.
+     CORS `allow_origins=["*"]` + `allow_credentials=True` (güvenlik kokuşukluğu).
+  ⚠ sunucu.py ... 127.0.0.1:8787 (Cihazi_Baslat.bat bunu başlatır) ve panelin
+     4 UCUNU DA SUNMAZ. Kendi uçları: GET / (paneli yayar), /api/health,
+     /api/reports, /api/report; POST /api/scan, /api/nirvana, /api/inversion
+     (NirvanaEngine → nirvana_motoru.py + organ_master_matrix.py).
+     ⚡ Panel bu uçların HİÇBİRİNİ ÇAĞIRMIYOR → butonlar Python motoruna dokunmaz.
+  📄 README.md / KURULUM_VE_KULLANIM.md ... `agent_dashboard.py` Streamlit
+     arayüzünden ve http://localhost:8501 adresinden söz eder: panelin
+     docs'unda ÜÇÜNCÜ bir port daha var; HTML paneliyle doğrudan bağı yok.
+  🔌 esp32_firmware.ino ... gerçek cihazın tepegöz kodu; panel seri/USB/ağ ile
+     ona BAĞLANMIYOR (BÖLÜM 6.9).
+
+SONUÇ (gerçekçi beklenti):
+  Sunucuları hiç başlatmazsan → panelin tüm butonları çalışır, 🟡 YEREL YEDEK MOD
+  cevabı verir, arşiv boş kalır, rapor KAPAT/oto-pilot sonunda tarayıcıya
+  JSON OLARAK İNDİRİLİR (indirme yedeği, satır 1087-1094).
+  bilgehan_agent.py + flask kurulup 8000'de çalışırsa → 🟢 BAĞLI, arşiv diske
+  gerçekten yazılır, Möbius "AKTİF" rozeti sunucudan gelir (şablon metinle).
+  8787 ile 8000'i AYNI ANDA farklı süreçler tutamaz: 8000 çakışırsa uvicorn
+  "address already in use" verir.
+
+
+================================================================================
+BÖLÜM 12 — 🟣 MİSAFİR KİMLİK FORMU  [id=guestModal]  (699-728)
+================================================================================
+AÇMA: üstteki 🟣 "MİSAFİR: —" kapsülü (BAŞLAT gerektirmez).
+ALANLAR (yukarıdan aşağı):
+  1) HİTAP        [id=guestTitle] 🔽 Bay / Bayan
+  2) İSİM         [id=guestFirstName]   placeholder "Örn: Ahmet"
+  3) SOYİSİM      [id=guestLastName]    placeholder "Örn: Yılmaz"
+  4) DOĞUM TARİHİ [id=guestBirthDate] 📅 (takvim)
+  5) TELEFON      [id=guestPhone]       placeholder "Örn: 0532 000 00 00"
+  6) ADRES        [id=guestAddress] 📝 (2 satır alan)
+  ——"1. DERECE YAKIN BİLGİSİ (ZORUNLU)"——
+  7) Yakın Adı    [id=guestRelativeName]
+  8) Yakın Telefon[id=guestRelativePhone]
+BUTONLAR: 🔴 İPTAL (kapatır, veri kaybolur) · 🟣→🔵 KAYDET (`saveGuest()`)
+ZORUNLU KONTROLLER (sırayla, eksikte KAYDET YAPMAZ ve Bilgehan sesli uyarır):
+  🟢 isim+soyisim → 🟡 telefon → 🟡 adres → 🟡 yakın adı+telefonu.
+  (Doğum tarihi ZORUNLU DEĞİL — kod gereği boş bırakılabilir.)
+KAYDEDİNCE: kapsül 🟣 "MİSAFİR: Bay Ahmet Yılmaz" olur, 🟣 toast, magenta terminal
+  satırı ("Misafir kaydedildi: ... · Tel: ..."), pencere kapanır, sesli onay.
+⚡ NEREDE SAKLANIR: YALNIZ bellekte (`currentGuest`). localStorage/veritabanı yok
+  → SAYFA YENİLENİNCE MİSAFİR SİLİNİR (KAPAT'ta da silinmez ama F5 siler).
+⚠ GİZLİLİK (KVKK): girilen ad/telefon/adres/doğum tarihi + YAKININ adı ve telefonu
+  her AI sorusunda, her Möbius aktivasyonunda ve arşiv JSON'unda sunucuya
+  gönderilir; son 150 terminal satırı da rapora gömülür (içlerinde misafir
+  telefonu yazılı satır var). Üçüncü kişilerin (yakın) verisini izinsiz
+  girmemeye özen göster; gereksiz alanı boş/dummy doldur.
+
+
+================================================================================
+BÖLÜM 13 — 🔵 SİSTEM TERMİNALİ  (687-696)
+================================================================================
+Başlık: "💻 SİSTEM TERMİNALİ · BİLGEHAN AI AKIŞI" — tıklayınca sesli açıklar.
+  🔴 "🗑 TEMİZLE" [clearTerminal()] → BAŞLAT'tan önce basarsan sadece "Önce BAŞLAT"
+     der; sonra terminali tek satıra indirir ve bellek kaydını (`terminalEntries`)
+     sıfırlar.
+  🔵 "⬇ KAYDET" [saveTerminal()] → aynı gate; basarsa `BilgehanAI_Log_<zaman>.txt`
+     olarak İNDİRİR (klasöre yazmaz; tarayıcı İndirilenler'e düşer).
+LOG ALANI [id=terminalLog] (180 px, kaydırmalı):
+  Renk kodları: 🟢 green · 🔵 cyan · 🟣 magenta · 🟡 yellow · 🔴 red · 🟠 orange
+  Satır biçimi: `[SS:DD:SN] mesaj` — en alt satıra otomatik kaydırır.
+  ⚡ Son 60 satır ekranda tutulur (eskisi silinir); ama KAYDET için tam liste
+     bellekte birikir (limit yok, sekme kapanınca kaybolur).
+Açılışta 4 sabit satır düşer: panel kapalı uyarısı 🟡, AI endpoint 🟣 (8000),
+  Möbius hazır 🟣, kılavuz ipucu 🔵.
+NASIL KULLANILIR: Ne olduğunu anlamak için en güvenilir yer; her buton buraya
+  satır düşürür. Otomatik dekor satırları VAR: "Bilgehan AI: Bölge matrisi
+  senkronize edildi" gibi 4 kalıp oto-pilot sırasında 4 sn'de bir RASTGELE seçilir.
+
+
+================================================================================
+BÖLÜM 14 — ⌨️ KLAVYE + TIKLANABİLİR ETİKETLER (her yerde geçerli)
+================================================================================
+KLAVYE KISAYOLLARI — ⚡ SADECE KILAVUZ PENCERESİ AÇIKKEN:
+  BOŞLUK → OKU/DURAKLAT    ESC → kılavuzu kapat
+  ← → önceki bölüm         → → sonraki bölüm
+  ↑ → okuma hızını değiştir (0.7..2.0x)      ↓ → duraklat
+  (Yazı alanlarında bunlar devre dışı; form doldururken tetiklenmez.)
+📢 TIKLANABİLİR ETİKETLER (`.clickable-label`) → tek tıkla o bölümü sesli anlatır:
+  başlık, alt başlık, durum kapsülü, ESP32/49 MATRİS/PATOJEN/BİLGEHAN AI yazıları,
+  Möbius başlık+dalga+bobin etiketleri, 3 osiloskop başlığı, matris başlığı,
+  patojen satırları, konsey kartları, dijital ikiz başlıkları, arşiv kartları,
+  terminal başlığı, 49 matris kutucuğu.
+  ⚡ Bunlar BİLGİ butonudur: durumu değiştirmez, sadece `bilgehanExplain()` konuşur.
+
+
+================================================================================
+BÖLÜM 15 — SENARYOLAR (adım adım)
+================================================================================
+15.1 STANDART SEANS
+  1. dosyayı aç → 2. 🔵 BAŞLAT → 3. 🟣 MİSAFİR (6 zorunlu alan) → KAYDET
+  4. elektrotları bağla (sesli hatırlatma 1,5 sn sonra gelir)
+  5. 🟢 OTONOM 49 MATRİS TARAMA → ~49 sn bekle (Amigdala 🔴 anonsunu duyarsın)
+  6. toast 🟢 "ÖZET — UYUM %78" → arşiv denemesi → 📁 ARŞİV sekmesine geç
+  7. gerekiyorsa 🔵 "SON RAPORU İNDİR" → 8. 🔴 KAPAT (veda + otomatik arşiv denemesi)
+  9. Yeni misafir: 🔴 KAPAT → 🔵 BAŞLAT → 🟣 MİSAFİR'i yeniden doldur (F5 her şeyi sıfırlar)
+
+15.2 ELLE DALGA DENEMESİ
+  BAŞLAT → 7.1'den dalga formu seç → 7.2 slayderları oynat (metrik kutusu anında
+  değişir) → 7.4 "MÖBİUS BOBİNİNİ AKTİVE ET" → 🟣 sonuç kutusu + rozet.
+  ⚡ Rozet 🟡 "(YEREL)" yazıyorsa sunucu yok; rozet bir daha 🟡'ye dönmez (KAPAT'a dek).
+
+15.3 AI'A SORU SORMAK
+  BAŞLAT → sorgu kutusuna yaz/🎤 söyle → 🔍 BİLGEHAN'A SOR → [id=bilgehanSearchResult].
+  Başında 🟢 "[BİLGEHAN AI]" varsa sunucu cevapladı; 🟡 "[YEREL SENTEZ]" ise sunucu yok.
+  ⚠ İkisi de gerçek araştırma değil (BÖLÜM 11) → klinik karar için kullanma.
+
+15.4 ELLE TARAMA BUTONLARI
+  📡 MANUEL TARAMA (log only) · 🔀 TERS FAZ (3 sn animasyon) ·
+  🧲 SKALER ALAN (toggle) · ☀ NİRVANA TARAMASI (duraklatmak için tekrar bas).
+  Bunlar OTONOM'u kilitlemez; oto-pilot bittiyse yine ikinci OONOM için
+  KAPAT→BAŞLAT gerekir.
+
+15.5 SESLİ KILAVUZ DİNLEMEK (sunucusuz, BAŞLAT'sız)
+  📖 kitap simgesi → ⏩ SONRAKİ BÖLÜM ile ilerle → 🟢 OKU → ⬆ hız →
+  🔍 "empedans" yaz → BUL. Kapatınca ESC. Konum hatırlanır.
+
+15.6 LOG/RAPOR ARŞİVLEME (diske garanti yazma)
+  🔵 terminal KAYDET → .txt indirme · 🟢 ARŞİV "SON RAPORU İNDİR" → .json indirme.
+  bilgehan_agent.py çalışıyorsa ek olarak arsiv/ klasörüne JSON yazılır.
+
+
+================================================================================
+BÖLÜM 16 — SORUN GİDERME (belirti → sebep → çözüm)
+================================================================================
+🔴 Hiçbir buton çalışmıyor / gri → BAŞLAT'a basılmadı → 🔵 BAŞLAT
+🔴 OONOM basınca 🟡 "MİSAFİR BİLGİSİ GEREKLİ" → kimlik eksik → 🟣 MİSAFİR → KAYDET
+🔴 OONOM butonu 🔒 kaldı → dizi bitti ama buton açılmıyor → 🔴 KAPAT → 🔵 BAŞLAT
+🔴 Ses hiç çıkmıyor → (a) ilk tıkama yapılmadı (`audioUnlocked`), (b) 🔊 SES KAPALI,
+   (c) Windows'da tr-TR ses paketi yok → ekrana bir tıkla, 🔊'yi aç,
+   Denetim Masası → Dil → Türkçe "Seslendirme" sesini yükle
+🟡 "● YEREL YEDEK MOD" / 🟡 "[YEREL SENTEZ]" → :8000'de sunucu yok →
+   `pip install flask flask-cors` + `python bilgehan_agent.py`
+   (8000'i uvicorn tutuyorsa onu kapat; ikisi aynı portu paylaşamaz)
+🟡 "● MİKROFON DESTEKLENMİYOR" → Firefox/ses API kapalı → Chrome/Edge + mikrofon izni
+🟡 Arşiv "Henüz arşiv raporu yok." → sunucu yok ya da arsiv/ boş →
+   🟢 "SON RAPORU İNDİR" ile elle JSON al (İndirilenler)
+🔴 Möbius'ta 🟡 "AKTİF (YEREL)" → sinyal sunucusu yok/şema uyuşmuyor (BÖLÜM 11) →
+   rozet YİNE de "AKTİF" gibi görünür; gerçek donanım tetiklenmediğini bil
+🟡 OSİLOSKOP/49 MATRİS hiç değişmiyor → beklenen bu: veriler sabit/random
+   (BÖLÜM 9.1-C); farklı misafirde farklı sonuç ÇIKMAZ
+🔴 İndirme uyarısı "Güncel rapor yok" → bu oturumda henüz rapor üretilmedi →
+   bir seans bitir veya KAPAT'a bas
+🟡 İkonlar/kutular bozuk görünüyorsa → internet yok (CDN: tailwind, Chart.js,
+   Font Awesome 6.5.1, Google Fonts) → çevrimdışıysan still düşer
+🔴 Yanlış misafir kaydı → formu tekrar açıp alanları düzelt (silme butonu YOK,
+   bellekteki tek kayıt üzerine yazılır)
+
+
+================================================================================
+BÖLÜM 17 — BU PANELDE "GERÇEK" OLAN / OLMAYAN HER ŞEY (dürüst liste)
+================================================================================
+✅ GERÇEK (kod gerçekten yapar):
+  · HTML'den 127.0.0.1:8000'e POST/GET istekleri ve 3,5-4 sn zaman aşımları
+  · bilgehan_agent.py ile çalıştığında arsiv/*.json dosyası oluşması
+  · Tarayıcı indirmeleri: BilgehanAI_Log_*.txt · BilgehanAI_Rapor_*.json ·
+    sunucu yoksa Seans_Ad_Soyad_*.json
+  · Türkçe sesli okuma (Web Speech TTS) ve sesli komut (tr-TR tanıma)
+  · localStorage'da tek kayıt: `bilgehan_guide_pos` (kılavuz satır konumu)
+  · LC rezonans ve Q faktörü hesapları (formül gerçek; girdi slayder)
+  · Aşamalı kilit mantığı (BAŞLAT → MİSAFİR → OONOM) ve zaman çizelgesi
+🎭 GÖRSEL/SİMÜLASYON (sayı üretiliyor, ölçülmüyor):
+  · 3 osiloskop dalgaları, EEG α/θ/β yazıları, sapma/empedans/torsiyon değerleri
+  · 49 organ matrisinin renkleri ve frekansları (sabit dizi: 38/10/1)
+  · 50 patojenin durumları (sabit dizi: 47/2/1)
+  · 7×7 empedans ızgarası (rastgele), 24 saatlik prediktif grafik (sinüs+random)
+  · Dijital ikiz skorları, %87 çubuğu, "92% hücre yenilenme", "+3.2 yıl"
+  · Bobin sıcaklığı, "Monte Carlo 10.000 simülasyon", AI konsey metinleri
+  · ESP32 durumu ve "115200 baud" satırı (donanım bağlantısı yok)
+  · "Küresel literatür taraması" ifadeleri (arama yapılmıyor, şablon dönüyor)
+
+
+================================================================================
+BÖLÜM 18 — BİLİNMESİ GEREKEN KUSURLAR / TUTARSIZLIKLAR
+================================================================================
+18.1 🔴 Kılavuz-Bölüm-7 hayaleti: panelin kendi kılavüzü "Kuantum Sinyal Üreteci
+     (0.1–10000 Hz slayder)" anlatıyor; bu sürümde böyle bir öğe YOK. Eski
+     sürüm yedeği: _panel_backup_pre_tur_analiz.html (99.536 bayt).
+18.2 🔴 Docs/sunucu uyuşmazlığı: panel :8000 ister, Cihazi_Baslat.bat :8787 başlatır,
+     README/KURULUM :8501 (Streamlit) anlatır → üç ayrı port, tek eşleşen yok.
+18.3 🟡 HTML başlangıç sayaçları (44/4/2) kod gerçeğiyle (47/2/1) çelişiyor;
+     JS yüklenince düzeltiliyor — F12 ile bakarsan anlık 44 görebilirsin.
+18.4 🟡 Arşiv kartları tıklanabilir görünüyor ama `onclick` yok → rapor açılamaz.
+18.5 🟡 `activateMobiusCoil` hata durumunda bile rozeti 🟢/🟡 "AKTİF" yapıyor →
+     "AKTİF" ibaresi cihaz gerçekten sürüldüğü anlamına gelmez.
+18.6 🟡 Oto-pilot bittiğinde OTONOM butonu 🔒 kalır → aynı oturumda ikinci tarama
+     ancak KAPAT→BAŞLAT ile (misafir kaydı korunur).
+18.7 🟡 F5 = sıfır: misafir, sekmeler, arşiv listesi, konsey kartları gider;
+     sadece kılavuz satır konumu kalır.
+18.8 🟠 FastAPI varyantında CORS `allow_origins=["*"]` + credentails;
+     Flask varyantında `debug=True` (Werkzeug hata sayfası). Her ikisi de
+     yalnız 127.0.0.1'e bağlı — gene de bu paneli ağa/açığa yayma.
+18.9 ⚠ SAĞLIK NOTU: Biyorezonans frekans taramaları bilimsel olarak kanıtlanmış
+     bir tanı/tedavi yöntemi değildir; bu panelin ürettiği sayılar simülasyondur.
+     Hastalık tanısı, ilaç/doz kararı veya "kanser/patojen tespit etti" iddiası
+     için KULLANMA. Cihaz aparatı/elektrotlarla gerçek uygulama yapacaksan
+     elektrik güvenliği ve lisanslı bir sağlık profesyonelinin sorumluluğu şart.
+18.10 ⚠ KULLANICI VERİSİ: Kişisel + 1. derece yakın verisi toplanıyor; bu rehberin
+     BÖLÜM 12 gizlilik notunu oku (KVKK: aydınlatma + açık rıza + minimum veri).
+
+
+================================================================================
+BÖLÜM 19 — HIZLI İD TABLOSU (öğe adı → ne yapar → nerede)
+================================================================================
+toastContainer bildirim balonları · guideModal/TextArea/TOC/TOCInner kılavuz
+guidePlayBtn/Icon/Txt OKU-DURAKLAT · guideSpeedBtn hız · guideSearchInput/BUL/
+guideSearchResult arama · guideStatusText/guideProgressFill/guideLineCount alt bilgi
+guideAskModal/guideAskContext/guideAskInput/guideAskResponse Bilgehan'a sor
+bilgehanPanel/MuteIndicator/MicIndicator/SpeakingIndicator/Message asistan şeridi
+clockTime/clockDate saat-tarih · systemStatus durum kapsülü · guestDisplay misafir
+stage1Btn BAŞLAT · stage2Btn OONOM · powerOffBtn KAPAT · soundBtn SES
+espStatus/agentStatus/agentConnStatus/micSupportStatus bağlantı yazıları
+mobiusStatus bobin rozeti · mobiusActivateBtn aktive et · mobiusResult sonuç
+coilImpedanceSlider/Label · coilInductanceSlider/Label · torsionDensitySlider/Label
+coilResonance/coilQFactor/coilScalarField/coilTemp metrik kutusu
+bilgehanQueryInput sorgu · bilgehanSearchBtn sor · bilgehanSearchResult cevap
+micBtn mikrofon · micTranscriptBox/Text döküm
+tabNav sekme çubuğu · tabBtn1..4 · tab1..4 içerikler
+scanBtn MANUEL · inversionBtn TERS FAZ · scalarBtn SKALER · nirvanaBtn NİRVANA
+osc1/osc2/osc3 canvases · osc1Freq/osc1Dev/impedanceVal/torsionVal etiketler
+organMatrixVisual/matrixLastUpdate 49'lu harita
+pathogenList/lockedCount/scanCount/activeCount · pathogenDetail
+aiCouncilList/aiCouncilDetail konsey · twinProgress/twinProtection/twinLongevity
+predictiveChart 24 saat grafiği · impedanceGrid 7×7 empedans
+archiveList/archiveCount/archiveLastTime arşiv
+terminalLog terminal · guestTitle/FirstName/LastName/BirthDate/Phone/Address/
+guestRelativeName/guestRelativePhone misafir alanları
+================================================================================
+  Rehber sonu · Tüm öğeler 2.507 satırlık HTML'den ve klasördeki Python
+  modüllerinden (bilgehan_agent.py, ahmet_frekans_arastirici_ajani.py,
+  sunucu.py, nirvana_motoru.py, organ_master_matrix.py, agent_dashboard.py),
+  dokümanlardan (README.md, KURULUM_VE_KULLANIM.md), Cihazi_Baslat.bat ve
+  esp32_firmware.ino'dan doğrulandı.
+  Renk kodları: 🟢#00ff66 🟡#ffe600 🔴#ff3366 🔵#00f3ff 🟣#bc13fe 🟠#ff9500
+================================================================================

@@ -127,6 +127,53 @@ def ddg_ara(sorgu, limit=10):
             continue
     return bulunan
 
+
+def _bing_url_coz(href):
+    """Bing /ck/a redirect linklerini gercek URL'ye cevirir."""
+    if "bing.com/ck/a" not in href:
+        return href
+    try:
+        href = href.replace("&amp;", "&")
+        u = urllib.parse.parse_qs(urllib.parse.urlparse(href).query).get("u", [""])[0]
+        if u.startswith("a1"):
+            import base64
+            pad = "=" * (-len(u[2:]) % 4)
+            return base64.urlsafe_b64decode(u[2:] + pad).decode("utf-8", "ignore")
+    except Exception:
+        pass
+    return ""
+
+def bing_ara(sorgu, limit=10):
+    """Bing uzerinden arama (DDG engellenirse yedek)."""
+    bulunan = []
+    gorulen = set()
+    try:
+        r = requests.get("https://www.bing.com/search?q=" + urllib.parse.quote(sorgu)
+                         + "&count=30&setlang=en-US", headers=UA, timeout=15)
+        if r.status_code != 200 or len(r.text) < 2000:
+            return bulunan
+        for m in re.finditer(r'<h2[^>]*>\s*<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>',
+                             r.text, re.S):
+            url = _bing_url_coz(m.group(1)).strip()
+            if not url or _atla_mi(url):
+                continue
+            if not url.startswith("http"):
+                url = "https:" + url
+            dom = sk.domain_cikar(url)
+            if not dom or dom in gorulen:
+                continue
+            gorulen.add(dom)
+            baslik = re.sub(r"<[^>]+>", "", m.group(2))
+            baslik = baslik.replace("&amp;", "&").strip()
+            ad = _ad_temizle(baslik, url) or dom
+            bulunan.append({"ad": ad, "web": dom, "url": url,
+                            "baslik": baslik[:120]})
+            if len(bulunan) >= limit:
+                return bulunan
+    except Exception:
+        pass
+    return bulunan
+
 def topla(sorgu, ulke="", sektor="", limit=10, rol=""):
     """Sorgu calistirir, sonuclari firmalar tablosuna ekler.
     rol: 'tedarikci' / 'perakende' / '' (firmaya rol etiketi)

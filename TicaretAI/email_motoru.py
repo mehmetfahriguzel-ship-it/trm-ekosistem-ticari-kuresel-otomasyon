@@ -13,11 +13,11 @@ SABLONLAR = {
  "konu": "{urun} icin is birligi teklifi - {gonderen}",
  "govde": """Sayin Yetkili,
 
-Firmamiz {gonderen}, {urun} alaninda faaliyet gostermektedir.
+Ben {gonderen}, {urun} alaninda bagimsiz dis ticaret temsilcisi olarak faaliyet gosteriyorum.
 Firmanizin faaliyet alanina hitap edebilecegimizi dusunduk ve
 is birligi olanaklarini degerlendirmek istedik.
 
-Urunlerimiz ve fiyatlandirmamiz hakkinda detayli bilgi
+Urunler ve fiyatlandirma hakkinda detayli bilgi
 ve numunelerimizi memnuniyetle iletebiliriz.
 
 Uygun bir gorusme zamani icin size donus yapmanizi rica ederiz.
@@ -28,11 +28,11 @@ Saygilarimizla,
  "konu": "Business proposal for {urun} - {gonderen}",
  "govde": """Dear Sir/Madam,
 
-We are {gonderen}, active in the field of {urun}.
+I am {gonderen}, an independent trade representative in the field of {urun}.
 We believe our products could be relevant to your business
 and would like to explore cooperation opportunities.
 
-We would be happy to share detailed product information,
+I would be happy to share detailed product information,
 pricing and samples upon your interest.
 
 We look forward to your reply at your convenience.
@@ -43,7 +43,7 @@ Best regards,
  "konu": "Angebot zu {urun} - {gonderen}",
  "govde": """Sehr geehrte Damen und Herren,
 
-wir sind {gonderen} und im Bereich {urun} tatig.
+ich bin {gonderen}, unabhangiger Handelsvertreter im Bereich {urun}.
 Wir glauben, dass unsere Produkte fuer Ihr Unternehmen
 relevant sein konnten und moechten gerne eine
 Zusammenarbeit pruefen.
@@ -59,7 +59,7 @@ Mit freundlichen Gruessen,
  "konu": "Proposition commerciale - {urun} - {gonderen}",
  "govde": """Madame, Monsieur,
 
-Nous sommes {gonderen}, actifs dans le domaine de {urun}.
+Je suis {gonderen}, representant commercial independant dans le domaine de {urun}.
 Nos produits pourraient correspondre a votre activite
 et nous souhaiterions explorer des opportunites de cooperation.
 
@@ -74,7 +74,7 @@ Cordialement,
  "konu": "Propuesta comercial - {urun} - {gonderen}",
  "govde": """Estimado/a:
 
-Somos {gonderen}, empresa activa en el sector de {urun}.
+Soy {gonderen}, representante comercial independiente en el sector de {urun}.
 Creemos que nuestros productos pueden ser de interes
 para su empresa y nos gustaria explorar oportunidades
 de colaboracion.
@@ -90,7 +90,7 @@ Atentamente,
  "konu": "Proposta commerciale - {urun} - {gonderen}",
  "govde": """Gentile Cliente,
 
-Siamo {gonderen}, attivi nel settore {urun}.
+Sono {gonderen}, rappresentante commerciale indipendente nel settore {urun}.
 I nostri prodotti potrebbero essere di interesse
 per la Vostra azienda e desidereremmo esplorare
 opportunita di collaborazione.
@@ -106,7 +106,7 @@ Cordiali saluti,
  "konu": "Proposta comercial - {urun} - {gonderen}",
  "govde": """Prezado/a Sr/Sra,
 
-Somos a {gonderen}, atuando no setor de {urun}.
+Sou {gonderen}, representante comercial independente no setor de {urun}.
 Acreditamos que nossos produtos podem ser relevantes
 para sua empresa e gostaríamos de explorar
 oportunidades de cooperacao.
@@ -247,7 +247,7 @@ Best regards,
  "konu": "Anfrage zu {urun} - {gonderen}",
  "govde": """Sehr geehrte Damen und Herren,
 
-wir sind {gonderen} und im Bereich {urun} tatig.
+ich bin {gonderen}, unabhangiger Handelsvertreter im Bereich {urun}.
 Wir suchen zuverlassige Lieferanten fur unsere Produktion.
 
 Wir wurden uns uber Angaben zu Ihrer Produktionskapazitat,
@@ -261,7 +261,7 @@ Mit freundlichen Gruessen,
  "konu": "Demande de fournisseur - {urun} - {gonderen}",
  "govde": """Madame, Monsieur,
 
-Nous sommes {gonderen}, actifs dans le domaine de {urun}.
+Je suis {gonderen}, representant commercial independant dans le domaine de {urun}.
 Nous recherchons des fournisseurs fiables pour notre production.
 
 Nous souhaiterions connaitre votre capacite de production,
@@ -275,7 +275,7 @@ Cordialement,
  "konu": "Solicitud de proveedor - {urun} - {gonderen}",
  "govde": """Estimado/a:
 
-Somos {gonderen}, empresa activa en el sector de {urun}.
+Soy {gonderen}, representante comercial independiente en el sector de {urun}.
 Buscamos proveedores fiables para nuestra produccion.
 
 Nos gustaria conocer su capacidad de produccion,
@@ -289,7 +289,7 @@ Atentamente,
  "konu": "Richiesta fornitore - {urun} - {gonderen}",
  "govde": """Gentile Cliente,
 
-Siamo {gonderen}, attivi nel settore {urun}.
+Sono {gonderen}, rappresentante commerciale indipendente nel settore {urun}.
 Stiamo cercando fornitori affidabili per la nostra produzione.
 
 Vorremmo conoscere la Vostra capacita produttiva,
@@ -303,7 +303,7 @@ Cordiali saluti,
  "konu": "Pedido de fornecedor - {urun} - {gonderen}",
  "govde": """Prezado/a Sr/Sra,
 
-Somos a {gonderen}, atuando no setor de {urun}.
+Sou {gonderen}, representante comercial independente no setor de {urun}.
 Procuramos fornecedores confiaveis para nossa producao.
 
 Gostariamos de conhecer sua capacidade de producao,
@@ -398,6 +398,303 @@ Z powazaniem,
 {gonderen}"""},
 }
 
+# Aracilik (broker) sablonlari - uretici ile aliciyi bulusturup komisyon aliyoruz.
+# Numune gonderemeyiz; uretici tarafindan koordine edilir.
+ARACILIK_SABLONLAR = {
+"tr": {
+ "konu": "Uretici-Alici Ortakligi Firsati - {urun} - {gonderen}",
+ "govde": """Sayin Yetkili,
+
+Ben {gonderen}, {urun} alaninda bagimsiz ticaret temsilcisi /
+aracilik hizmeti veren bir danismanim.
+
+Ureticileri dogru alicilarla, alicilari da guvenilir ureticilerle
+dogrudan bulusturuyorum. Is birligimiz komisyon esasli olup
+numune veya stok gonderimi tarafimizdan yapilmaz; tum islemler
+ilgili taraflar arasinda dogrudan ve senetli sekilde yurur.
+
+Eger uretim kapasitenizi degerlendirmek veya alici agimizla
+kavusmak istiyorsaniz, kisa bir tanisma gorusmesi planlayabiliriz.
+
+Saygilarimizla,
+{gonderen}"""},
+"en": {
+ "konu": "Manufacturer-Buyer Partnership - {urun} - {gonderen}",
+ "govde": """Dear Sir/Madam,
+
+I am {gonderen}, an independent trade representative /
+commission agent in {urun}.
+
+I connect manufacturers with the right buyers and buyers with
+reliable manufacturers. Our cooperation is commission-based;
+we do not ship samples or stock ourselves — all transactions
+are handled directly and contractually between the parties.
+
+If you wish to evaluate your production capacity or reach our
+buyer network, we would be glad to arrange a short introductory call.
+
+Best regards,
+{gonderen}"""},
+"de": {
+ "konu": "Hersteller-Abnehmer-Vermittlung - {urun} - {gonderen}",
+ "govde": """Sehr geehrte Damen und Herren,
+
+ich bin {gonderen}, unabhangiger Handelsvertreter /
+Kommissionar im Bereich {urun}.
+
+Ich vermittle Hersteller mit den passenden Abnehmern und
+Abnehmer mit zuverlassigen Herstellern. Die Zusammenarbeit
+erfolgt provisionsbasiert; Muster oder Ware versenden wir
+nicht selbst — alle Transaktionen laufen direkt und
+vertraglich zwischen den Parteien.
+
+Wenn Sie Ihre Produktionskapazitat bewerten oder unser
+Abnehmernetzwerk nutzen mochten, freuen wir uns uber ein
+kurzes Kennenlerngespräch.
+
+Mit freundlichen Gruessen,
+{gonderen}"""},
+"fr": {
+ "konu": "Mise en relation fabricant-acheteur - {urun} - {gonderen}",
+ "govde": """Madame, Monsieur,
+
+je suis {gonderen}, representant commercial independant /
+agent commissionnaire dans le domaine de {urun}.
+
+Je mets en relation les fabricants avec les bons acheteurs et
+les acheteurs avec des fabricants fiables. Notre cooperation
+fonctionne a la commission ; nous n'expedions ni echantillons
+ni marchandises — toutes les transactions se font directement
+et contractuellement entre les parties.
+
+Si vous souhaitez evaluer votre capacite de production ou
+acceder a notre reseau d'acheteurs, nous serions ravis
+d'organiser un court appel de presentation.
+
+Cordialement,
+{gonderen}"""},
+"es": {
+ "konu": "Puente fabricante-comprador - {urun} - {gonderen}",
+ "govde": """Estimado/a:
+
+Soy {gonderen}, representante comercial independiente /
+agente de comision en el sector de {urun}.
+
+Pongo en contacto a fabricantes con los compradores adecuados
+y a compradores con fabricantes fiables. Nuestra colaboracion
+es por comision; no enviamos muestras ni mercancia — todas las
+transacciones se gestionan directamente y por contrato entre
+las partes.
+
+Si desea evaluar su capacidad de produccion o acceder a
+nuestra red de compradores, estariamos encantados de
+programar una breve llamada de presentacion.
+
+Atentamente,
+{gonderen}"""},
+"it": {
+ "konu": "Intermediazione produttore-acquirente - {urun} - {gonderen}",
+ "govde": """Gentile Cliente,
+
+sono {gonderen}, rappresentante commerciale indipendente /
+agente commissionario nel settore {urun}.
+
+Metto in contatto produttori con gli acquirenti giusti e
+acquirenti con produttori affidabili. La nostra collaborazione
+avviene a commissione; non spediamo campioni o merci — tutte
+le transazioni avvengono direttamente e per contratto tra le
+parti.
+
+Se desidera valutare la Vostra capacita produttiva o accedere
+alla nostra rete di acquirenti, sarei lieto/a di fissare una
+breve chiamata introduttiva.
+
+Cordiali saluti,
+{gonderen}"""},
+}
+
+# Aliciya giden sablon: "size guvenilir uretici/tedarikci bulurum"
+ALICI_SABLONLAR = {
+"tr": {
+ "konu": "{urun} icin guvenilir tedarikci bulma - {gonderen}",
+ "govde": """Sayin Yetkili,
+
+Ben {gonderen}, bagimsiz dis ticaret aracisi / komisyon
+temsilcisiyim. Turkiye'deki guvenilir ureticileri
+Almanya'daki alicilarla bulusturuyorum.
+
+{urun} alimi yapiyorsaniz, ihtiyaciniza uygun ureticileri
+arastirip size sunabilirim. Is birligimiz komisyon esaslidir;
+numune veya on odeme tarafimizdan yapilmaz, tum islemler
+senetli sekilde taraflar arasinda yurur.
+
+Kisa bir tanisma gorusmesi planlamak ister misiniz?
+
+Saygilarimizla,
+{gonderen}"""},
+"en": {
+ "konu": "Reliable {urun} suppliers for you - {gonderen}",
+ "govde": """Dear Sir/Madam,
+
+I am {gonderen}, an independent foreign trade broker /
+commission agent. I connect reliable manufacturers in
+Turkey with buyers in Germany.
+
+If you are sourcing {urun}, I can research and present
+suppliers that fit your requirements. Our cooperation is
+commission-based; we do not handle samples or prepayment —
+all transactions run contractually between the parties.
+
+Would you be open to a short introductory call?
+
+Best regards,
+{gonderen}"""},
+"de": {
+ "konu": "Zuverlassige {urun}-Lieferanten fur Sie - {gonderen}",
+ "govde": """Sehr geehrte Damen und Herren,
+
+ich bin {gonderen}, unabhangiger Aubenhandelsmakler /
+Kommissionar. Ich vermittle zuverlassige Hersteller in der
+Turkei mit Abnehmern in Deutschland.
+
+Wenn Sie {urun} einkaufen, kann ich passende Lieferanten
+fur Sie recherchieren und vorstellen. Die Zusammenarbeit
+erfolgt provisionsbasiert; Muster oder Vorauszahlungen
+ubernehmen wir nicht — alle Transaktionen laufen
+vertraglich zwischen den Parteien.
+
+Hatten Sie Interesse an einem kurzen Kennenlerngespräch?
+
+Mit freundlichen Gruessen,
+{gonderen}"""},
+"fr": {
+ "konu": "Fournisseurs {urun} fiables pour vous - {gonderen}",
+ "govde": """Madame, Monsieur,
+
+je suis {gonderen}, courtier en commerce exterior independant /
+agent commissionnaire. Je mets en relation des fabricants
+fiables en Turquie avec des acheteurs en Allemagne.
+
+Si vous achetez des {urun}, je peux rechercher et vous
+presenter des fournisseurs adaptes a vos besoins. Notre
+cooperation est a la commission ; nous ne gereons ni
+echantillons ni prepaiements — toutes les transactions se
+font contractuellement entre les parties.
+
+Seriez-vous ouvert a un court appel de presentation ?
+
+Cordialement,
+{gonderen}"""},
+"es": {
+ "konu": "Proveedores de {urun} fiables para usted - {gonderen}",
+ "govde": """Estimado/a:
+
+Soy {gonderen}, agente intermediario de comercio exterior
+independiente / comisionista. Pongo en contacto fabricantes
+fiables en Turquia con compradores en Alemania.
+
+Si adquiere {urun}, puedo investigar y presentarle
+proveedores adecuados a sus necesidades. Nuestra colaboracion
+es por comision; no gestionamos muestras ni pagos
+anticipados — todas las transacciones se realizan
+contractualmente entre las partes.
+
+Le gustaria una breve llamada de presentacion?
+
+Atentamente,
+{gonderen}"""},
+}
+
+# Tedarikciye giden sablon: "size alici/musteri agi getiririm"
+TEDARIKCI_BULUCU_SABLONLAR = {
+"tr": {
+ "konu": "{urun} icin Almania alici agi - {gonderen}",
+ "govde": """Sayin Yetkili,
+
+Ben {gonderen}, bagimsiz dis ticaret aracisi / komisyon
+temsilcisiyim. Turkiye'deki ureticileri Almanya'daki
+alicilarla bulusturuyorum.
+
+{urun} uretiyor veya ihracat yapabiliyorsaniz, Almanya
+pazarindaki alici agima ulasmanizi saglayabilirim.
+Is birligimiz komisyon esaslidir; teslimatta odeme
+prosedurunu birlikte belirleriz.
+
+Kisa bir tanisma gorusmesi planlamak ister misiniz?
+
+Saygilarimizla,
+{gonderen}"""},
+"en": {
+ "konu": "Germany buyer network for your {urun} - {gonderen}",
+ "govde": """Dear Sir/Madam,
+
+I am {gonderen}, an independent foreign trade broker /
+commission agent. I connect manufacturers in Turkey with
+buyers in Germany.
+
+If you produce or can export {urun}, I can give you access
+to my buyer network in the German market. Our cooperation
+is commission-based; we agree the payment procedure at
+delivery together.
+
+Would you be open to a short introductory call?
+
+Best regards,
+{gonderen}"""},
+"de": {
+ "konu": "Abnehmernetzwerk Deutschland fur {urun} - {gonderen}",
+ "govde": """Sehr geehrte Damen und Herren,
+
+ich bin {gonderen}, unabhangiger Aubenhandelsmakler /
+Kommissionar. Ich vermittle Hersteller in der Turkei mit
+Abnehmern in Deutschland.
+
+Wenn Sie {urun} herstellen oder exportieren konnen, kann
+ich Ihnen Zugang zu meinem Abnehmernetzwerk im deutschen
+Markt ermoglichen. Die Zusammenarbeit erfolgt
+provisionsbasiert; das Zahlungsprocedere bei Lieferung
+vereinbaren wir gemeinsam.
+
+Hatten Sie Interesse an einem kurzen Kennenlerngespräch?
+
+Mit freundlichen Gruessen,
+{gonderen}"""},
+"fr": {
+ "konu": "Reseau d'acheteurs Allemagne pour {urun} - {gonderen}",
+ "govde": """Madame, Monsieur,
+
+je suis {gonderen}, courtier en commerce exterior independant /
+agent commissionnaire. Je mets en relation des fabricants
+turcs avec des acheteurs en Allemagne.
+
+Si vous produisez ou pouvez exporter des {urun}, je peux
+vous donner acces a mon reseau d'acheteurs sur le marche
+allemand. Notre cooperation est a la commission ; la
+procedure de paiement a la livraison est definie ensemble.
+
+Seriez-vous ouvert a un court appel de presentation ?
+
+Cordialement,
+{gonderen}"""},
+"es": {
+ "konu": "Red de compradores en Alemania para {urun} - {gonderen}",
+ "govde": """Estimado/a:
+
+Soy {gonderen}, agente intermediario de comercio exterior
+independiente / comisionista. Pongo en contacto fabricantes
+turcos con compradores en Alemania.
+
+Si produce o puede exportar {urun}, puedo darle acceso a mi
+red de compradores en el mercado aleman. Nuestra colaboracion
+es por comision; el procedimiento de pago a la entrega se
+define conjuntamente.
+
+Le gustaria una breve llamada de presentacion?
+
+Atentamente,
+{gonderen}"""},
+}
+
 TAKIP_EK = {
 "tr": "\n\nNot: Bu mesajimiz takip niteligindedir. Detayli bilgi icin tesekkur ederiz.",
 "en": "\n\nNote: This is a follow-up to our previous message. Thank you for your time.",
@@ -406,6 +703,24 @@ TAKIP_EK = {
 "es": "\n\nNota: Este es un mensaje de seguimiento de nuestro correo anterior.",
 "default": "\n\nNote: This is a follow-up message.",
 }
+
+# Urun adi -> dile gore karsilik (sablonda dogal gorunsun diye)
+URUN_TERIM = {
+    "kuru meyve": {
+        "tr": "kuru meyve ve kuruyemiş", "de": "Trockenfrüchte und Nüsse",
+        "en": "dried fruits and nuts", "fr": "fruits secs et fruits à coque",
+        "es": "frutos secos", "it": "frutta secca e frutta in guscio",
+        "pt": "frutos secos", "ru": "  ",
+    },
+}
+
+def _urun_l10n(urun, dil):
+    """Urun adini alici diline cevirir; eslesme yoksa oldugu gibi birakir."""
+    k = (urun or "").lower().strip()
+    for anahtar, ceviriler in URUN_TERIM.items():
+        if anahtar in k:
+            return ceviriler.get(dil, ceviriler.get("en", urun))
+    return urun or "our products"
 
 def _doldur(sablon, firma, urun, gonderen):
     sehir = firma.get("sehir") or ""
@@ -426,10 +741,17 @@ def email_uret(firma, urun, gonderen, dil=None, asama="ilk", yon=None):
             dil = "en"
     if asama == "ilk" and yon == "tedarikci":
         sablon = TEDARIK_SABLONLAR.get(dil, TEDARIK_SABLONLAR["en"])
+    elif asama == "ilk" and yon == "alici_taraf":
+        sablon = ALICI_SABLONLAR.get(dil, ALICI_SABLONLAR["en"])
+    elif asama == "ilk" and yon == "tedarikci_taraf":
+        sablon = TEDARIKCI_BULUCU_SABLONLAR.get(dil, TEDARIKCI_BULUCU_SABLONLAR["en"])
+    elif asama == "ilk" and yon in ("aracilik", "broker", "komisyoncu"):
+        sablon = ARACILIK_SABLONLAR.get(dil, ARACILIK_SABLONLAR["en"])
     else:
         sablon = SABLONLAR.get(dil, SABLONLAR["en"])
-    konu = _doldur(sablon["konu"], firma, urun, gonderen)
-    icerik = _doldur(sablon["govde"], firma, urun, gonderen)
+    urun_gosterim = _urun_l10n(urun, dil)
+    konu = _doldur(sablon["konu"], firma, urun_gosterim, gonderen)
+    icerik = _doldur(sablon["govde"], firma, urun_gosterim, gonderen)
     if asama != "ilk":
         icerik += TAKIP_EK.get(dil, TAKIP_EK["default"])
     return konu, icerik

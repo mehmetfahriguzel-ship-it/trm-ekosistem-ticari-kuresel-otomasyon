@@ -1,14 +1,11 @@
 import subprocess
 import sys
 import traceback
-
-import sys
 try:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 except Exception:
     pass
-
 
 def system_start():
     print("SISTEM TETIKLENIYOR: Master Controller baslatiliyor...")

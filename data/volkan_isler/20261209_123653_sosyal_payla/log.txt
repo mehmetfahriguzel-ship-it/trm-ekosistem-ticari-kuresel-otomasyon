@@ -1,0 +1,4 @@
+[2026-12-09 12:36:53] İş başlatıldı: Otonom: sosyal_paylas (tip=sosyal_paylas)
+[2026-12-09 12:36:53] Zamanlayıcı tetikledi (12:00)
+HATA -> Metricool kimlikleri eksik/placeholder — once gercek API key gerekli
+[2026-12-09 12:36:54] İş hata: script bitti rc=1

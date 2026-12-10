@@ -1,0 +1,6 @@
+[2026-12-09 12:04:52] İş başlatıldı: Otonom: takip_maili (tip=takip_maili)
+[2026-12-09 12:04:52] Zamanlayıcı tetikledi (10:00)
+kampanya 4: 0 takip taslagi
+kampanya 5: 0 takip taslagi
+gonderilecek takip: 0
+[2026-12-09 12:04:52] İş tamamlandi: script bitti rc=0

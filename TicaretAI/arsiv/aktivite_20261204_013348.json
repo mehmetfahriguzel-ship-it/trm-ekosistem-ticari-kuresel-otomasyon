@@ -1,0 +1,95 @@
+{
+  "panel": "aktivite",
+  "kayit_sayisi": 11,
+  "arsiv_tarihi": "2026-12-04 01:33:48",
+  "kayitlar": [
+    {
+      "id": 1,
+      "firma_id": 50,
+      "kampanya_id": null,
+      "tip": "sozlesme_taslak",
+      "tarih": "2026-12-02 19:06:47",
+      "icerik": "Sözleşme taslağı #1 (%12.0)"
+    },
+    {
+      "id": 2,
+      "firma_id": 67,
+      "kampanya_id": null,
+      "tip": "sozlesme_taslak",
+      "tarih": "2026-12-02 19:07:13",
+      "icerik": "Sözleşme taslağı #2 oluşturuldu (%10.0)"
+    },
+    {
+      "id": 3,
+      "firma_id": 65,
+      "kampanya_id": null,
+      "tip": "sozlesme_taslak",
+      "tarih": "2026-12-02 19:07:13",
+      "icerik": "Sözleşme taslağı #3 oluşturuldu (%10.0)"
+    },
+    {
+      "id": 4,
+      "firma_id": 66,
+      "kampanya_id": null,
+      "tip": "sozlesme_taslak",
+      "tarih": "2026-12-02 19:07:13",
+      "icerik": "Sözleşme taslağı #4 oluşturuldu (%10.0)"
+    },
+    {
+      "id": 5,
+      "firma_id": 63,
+      "kampanya_id": null,
+      "tip": "sozlesme_taslak",
+      "tarih": "2026-12-02 19:07:13",
+      "icerik": "Sözleşme taslağı #5 oluşturuldu (%10.0)"
+    },
+    {
+      "id": 6,
+      "firma_id": 64,
+      "kampanya_id": null,
+      "tip": "sozlesme_taslak",
+      "tarih": "2026-12-02 19:07:13",
+      "icerik": "Sözleşme taslağı #6 oluşturuldu (%10.0)"
+    },
+    {
+      "id": 7,
+      "firma_id": 53,
+      "kampanya_id": null,
+      "tip": "sozlesme_taslak",
+      "tarih": "2026-12-02 19:07:13",
+      "icerik": "Sözleşme taslağı #7 oluşturuldu (%10.0)"
+    },
+    {
+      "id": 8,
+      "firma_id": 54,
+      "kampanya_id": null,
+      "tip": "sozlesme_taslak",
+      "tarih": "2026-12-02 19:07:13",
+      "icerik": "Sözleşme taslağı #8 oluşturuldu (%10.0)"
+    },
+    {
+      "id": 9,
+      "firma_id": 56,
+      "kampanya_id": null,
+      "tip": "sozlesme_taslak",
+      "tarih": "2026-12-02 19:07:13",
+      "icerik": "Sözleşme taslağı #9 oluşturuldu (%10.0)"
+    },
+    {
+      "id": 10,
+      "firma_id": 60,
+      "kampanya_id": null,
+      "tip": "sozlesme_taslak",
+      "tarih": "2026-12-02 19:07:13",
+      "icerik": "Sözleşme taslağı #10 oluşturuldu (%10.0)"
+    },
+    {
+      "id": 11,
+      "firma_id": 62,
+      "kampanya_id": null,
+      "tip": "sozlesme_taslak",
+      "tarih": "2026-12-02 19:07:13",
+      "icerik": "Sözleşme taslağı #11 oluşturuldu (%10.0)"
+    }
+  ]
+}

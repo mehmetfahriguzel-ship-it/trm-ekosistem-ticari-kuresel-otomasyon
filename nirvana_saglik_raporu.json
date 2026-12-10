@@ -10,7 +10,7 @@
     },
     {
       "id": 3,
-      "durum": "bakim"
+      "durum": "saglam"
     },
     {
       "id": 4,
@@ -41,6 +41,6 @@
       "durum": "saglam"
     }
   ],
-  "timestamp": "2026-11-27T00:00:00",
-  "kaynak": "nirvana_saglik_raporu"
+  "timestamp": "2026-12-08T15:40:15.429843",
+  "kaynak": "canli_tarama"
 }

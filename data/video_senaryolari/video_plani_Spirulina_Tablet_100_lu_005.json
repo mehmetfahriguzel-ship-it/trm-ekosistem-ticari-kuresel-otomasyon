@@ -1,0 +1,45 @@
+{
+  "format": "Shorts",
+  "urun": "Spirulina Tablet 100'lu",
+  "kategori": "teknoloji",
+  "durum": "ready_for_render",
+  "olusturma": "2026-11-28T14:10:48",
+  "sahneler": [
+    {
+      "saniye": "0-3",
+      "bolum": "hook",
+      "metin": "Spirulina Tablet 100'lu 10 saniyede kanıtlıyor",
+      "gorsel_prompt": "Spirulina Tablet 100'lu — hook sahnesi, 9:16, profesyonel ışık"
+    },
+    {
+      "saniye": "3-8",
+      "bolum": "problem",
+      "metin": "Teknoloji aksesuarlarında kalite/fiyat dengesi bozuk; çabuk bozuluyor.",
+      "gorsel_prompt": "Spirulina Tablet 100'lu — problem sahnesi, 9:16, profesyonel ışık"
+    },
+    {
+      "saniye": "8-18",
+      "bolum": "solution",
+      "metin": "Çözüm: Spirulina Tablet 100'lu. Test edilmiş dayanıklı ürün; uzun garanti + hızlı kargo. Sadece 150.00.",
+      "gorsel_prompt": "Spirulina Tablet 100'lu — solution sahnesi, 9:16, profesyonel ışık"
+    },
+    {
+      "saniye": "18-25",
+      "bolum": "proof",
+      "metin": "Kanıt: Garanti belgesi + gerçek kullanım videosu + iade kolaylığı.",
+      "gorsel_prompt": "Spirulina Tablet 100'lu — proof sahnesi, 9:16, profesyonel ışık"
+    },
+    {
+      "saniye": "25-30",
+      "bolum": "cta",
+      "metin": "Link profilde 👆 Stoklar sınırlı — acele edin → https://www.trendurunlermarket.com/spirulina",
+      "gorsel_prompt": "Spirulina Tablet 100'lu — cta sahnesi, 9:16, profesyonel ışık"
+    }
+  ],
+  "metin": "Spirulina Tablet 100'lu 10 saniyede kanıtlıyor Teknoloji aksesuarlarında kalite/fiyat dengesi bozuk; çabuk bozuluyor. Çözüm: Spirulina Tablet 100'lu. Test edilmiş dayanıklı ürün; uzun garanti + hızlı kargo. Sadece 150.00. Kanıt: Garanti belgesi + gerçek kullanım videosu + iade kolaylığı. Link profilde 👆 Stoklar sınırlı — acele edin → https://www.trendurunlermarket.com/spirulina",
+  "cta_link": "https://www.trendurunlermarket.com/spirulina",
+  "uyumlu_moduller": [
+    "short_video_synthesizer.py (script alani)",
+    "uretim_motoru.py (gorsel_prompt -> kling)"
+  ]
+}

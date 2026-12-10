@@ -26,11 +26,15 @@ try:
 except ImportError:
     SocketIO = None
 
+try:
+    import volkan_cevrimici as volkan
+except Exception:
+    volkan = None
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-# CRITICAL: BESLI file MUST be first in the list
 PANEL_CANDIDATES = [
-    os.path.join(BASE_DIR, "TRM_EKOSISTEM_TICARI_KURESEL_BESLİ_KONTROL_PANELI.html"),
+    os.path.join(BASE_DIR, "SOSYAL_İMECE_KURESEL_EKOSİSTEM_KONTROL_PANELI.html"),
     os.path.join(BASE_DIR, "SOSYAL_IMECE_PROJESI_BESLI_KONTROL_PANELI.html"),
     os.path.join(BASE_DIR, "SOSYAL_IMECE_UCLU_KONTROL_PANELI.html"),
     os.path.join(BASE_DIR, "SOSYAL_IMECE_UCLU_KONTROL_PANELİ.html"),
@@ -109,6 +113,48 @@ def _find_panel() -> Optional[str]:
         if os.path.exists(path): return path
     return None
 
+def _find_ticaret_offline() -> Optional[str]:
+    p = os.path.join(BASE_DIR, "TicaretAI_CEVRIMDISI_PANEL.html")
+    return p if os.path.exists(p) else None
+
+# --- NIRVANA 10 KULE: canli saglik taramasi (onbellekli) ---
+_NIRVANA_KULELER = [
+    (1, "nirvana_shield_core"), (2, "fail_safe_recovery"), (3, "data_integrity_validator"),
+    (4, "performance_monitor"), (5, "audit_trail_manager"), (6, "encryption_key_rotator"),
+    (7, "backup_disaster_recovery"), (8, "rate_limiter_ddos_protection"),
+    (9, "compliance_checker"), (10, "incident_response_manager"),
+]
+_nirvana_cache = {"ts": 0.0, "data": None}
+_nirvana_lock = threading.Lock()
+_NIRVANA_CACHE_SN = 60.0  # tarama sonucu 60 sn cache'lenir
+
+def _nirvana_canli_tara() -> dict:
+    """10 kulenin modul dosyalarini canli import testiyle tarar; sonucu JSON dosyasina da yazar."""
+    import importlib
+    simdi = time.time()
+    with _nirvana_lock:
+        if _nirvana_cache["data"] and (simdi - _nirvana_cache["ts"]) < _NIRVANA_CACHE_SN:
+            return _nirvana_cache["data"]
+    kuleler = []
+    for kid, modul in _NIRVANA_KULELER:
+        try:
+            importlib.import_module(modul)
+            durum = "saglam"
+        except Exception:
+            durum = "ariza"
+        kuleler.append({"id": kid, "durum": durum})
+    rapor = {"kuleler": kuleler, "timestamp": _now(), "kaynak": "canli_tarama"}
+    # Rapor dosyasini da taze tut (baska tuketiciler icin)
+    try:
+        with open(os.path.join(BASE_DIR, "nirvana_saglik_raporu.json"), "w", encoding="utf-8") as f:
+            json.dump(rapor, f, ensure_ascii=False, indent=2)
+    except Exception:
+        pass
+    with _nirvana_lock:
+        _nirvana_cache["ts"] = simdi
+        _nirvana_cache["data"] = rapor
+    return rapor
+
 def _verify_ceo():
     data = request.get_json(silent=True) or {}
     ceo_key = data.get("ceo_key") or request.headers.get("X-CEO-Key") or ""
@@ -168,6 +214,13 @@ def create_app(get_controller: Optional[Callable[[], Any]] = None) -> Flask:
         path = _find_panel()
         if not path: return jsonify({"error": "Panel HTML bulunamadı", "tried": PANEL_CANDIDATES}), 404
         return send_file(path, mimetype="text/html; charset=utf-8")
+
+    @app.route("/ticaret-cevrimdisi")
+    def ticaret_cevrimdisi():
+        """TicaretAI cevrimdisi (offline) paneli — canli sunucu gerektirmez."""
+        p = _find_ticaret_offline()
+        if not p: return jsonify({"error": "TicaretAI_CEVRIMDISI_PANEL.html bulunamadı"}), 404
+        return send_file(p, mimetype="text/html; charset=utf-8")
 
     @app.route("/canli_monitor")
     def canli_monitor():
@@ -261,6 +314,9 @@ def create_app(get_controller: Optional[Callable[[], Any]] = None) -> Flask:
     def system_start():
         if _is_system_running(): return jsonify({"success": True, "status": "already_running"})
         with _state_lock: _system_state["running"] = True; _system_state["started_at"] = _now()
+        if volkan is not None:
+            try: volkan.cekirdek_baslat()
+            except Exception: pass
         ctrl = _get_controller() if _get_controller else None
         try:
             result = ctrl.start() if ctrl is not None and callable(getattr(ctrl, "start", None)) else None
@@ -274,6 +330,9 @@ def create_app(get_controller: Optional[Callable[[], Any]] = None) -> Flask:
 
     @app.route("/api/system/stop", methods=["POST"])
     def system_stop():
+        if volkan is not None:
+            try: volkan.cekirdek_durdur()
+            except Exception: pass
         ctrl = _get_controller() if _get_controller else None
         result = ctrl.stop() if ctrl is not None and callable(getattr(ctrl, "stop", None)) else None
         with _state_lock:
@@ -316,7 +375,43 @@ def create_app(get_controller: Optional[Callable[[], Any]] = None) -> Flask:
     @app.route("/api/command", methods=["POST"])
     def jarvis_command():
         cmd = (request.get_json(silent=True) or {}).get("command", "")
+        # Volkan cekirdek komutlari: is baslat / derya / isler / iptal
+        if volkan is not None:
+            try:
+                r = volkan.komut_isle(cmd)
+                if r.get("isler") is not None:
+                    return jsonify({"message": r.get("mesaj", ""), "status": "success",
+                                    "isler": r["isler"]})
+                return jsonify({"message": r.get("mesaj", ""), "status": "success"})
+            except Exception:
+                pass
         return jsonify({"message": f"'{cmd}' komutu alındı.", "status": "success"})
+
+    # ---- VOLKAN 001 OTONOM IS MERKEZI ----
+    @app.route("/api/volkan/komut", methods=["POST"])
+    def volkan_komut():
+        if volkan is None: return jsonify({"success": False, "mesaj": "volkan modulu yok"}), 500
+        cmd = (request.get_json(silent=True) or {}).get("komut") or \
+              (request.get_json(silent=True) or {}).get("command", "")
+        try:
+            return jsonify(volkan.komut_isle(cmd))
+        except Exception as e:
+            return jsonify({"success": False, "mesaj": str(e)}), 500
+
+    @app.route("/api/volkan/isler")
+    def volkan_isler():
+        if volkan is None: return jsonify([])
+        return jsonify(volkan.is_listele())
+
+    @app.route("/api/volkan/durum")
+    def volkan_durum():
+        if volkan is None: return jsonify({"aktif": False})
+        return jsonify(volkan.cekirdek_durum())
+
+    @app.route("/api/volkan/is/<is_id>/log")
+    def volkan_is_log(is_id):
+        if volkan is None: return jsonify({"log": ""})
+        return jsonify({"log": volkan.is_log(is_id)})
 
     # ---- CANLI HAREKETLİLİK MONİTÖRÜ (gerçek iş döngüsü + olay akışı) ----
     _canli = {"aktif": False, "döngü": None, "olaylar": [], "adim": "beklemede",
@@ -479,6 +574,11 @@ def create_app(get_controller: Optional[Callable[[], Any]] = None) -> Flask:
 
     @app.route("/api/nirvana/saglik")
     def nirvana_saglik():
+        # Oncelik: canli tarama (her zaman guncel). Basarisiz olursa dosyaya dus.
+        try:
+            return jsonify(_nirvana_canli_tara())
+        except Exception:
+            pass
         p = os.path.join(BASE_DIR, "nirvana_saglik_raporu.json")
         if os.path.exists(p):
             try:
@@ -591,6 +691,25 @@ def create_app(get_controller: Optional[Callable[[], Any]] = None) -> Flask:
             _save_ceo_store(s)
         return jsonify({"status": "success", "message": "Talep alındı"})
 
+    # ---- TicaretAI alt-uygulamasi: /ticaret altinda mount edilir ----
+    try:
+        import sys as _sys
+        import importlib.util as _ilu
+        _ticaret_dir = os.path.join(BASE_DIR, "TicaretAI")
+        _ticaret_app_py = os.path.join(_ticaret_dir, "app.py")
+        if os.path.isdir(_ticaret_dir) and os.path.exists(_ticaret_app_py):
+            if _ticaret_dir not in _sys.path:
+                _sys.path.insert(0, _ticaret_dir)
+            _spec = _ilu.spec_from_file_location("ticaretai_server", _ticaret_app_py)
+            _ticaret_mod = _ilu.module_from_spec(_spec)
+            _spec.loader.exec_module(_ticaret_mod)
+            from werkzeug.middleware.dispatcher import DispatcherMiddleware
+            app.wsgi_app = DispatcherMiddleware(app.wsgi_app,
+                                                {"/ticaret": _ticaret_mod.app})
+            print("[TicaretAI] /ticaret altinda mount edildi")
+    except Exception as _exc:
+        print(f"[TicaretAI] mount hatasi (devre disi): {_exc}")
+
     return app
 
 def _sample_agents():
@@ -611,12 +730,12 @@ def main():
     print("Sosyal İmece Kontrol Merkezi -> http://127.0.0.1:5000/")
     print("CEO anahtarı:", CEO_API_KEY if len(CEO_API_KEY) < 10 else "***")
     print("=" * 60)
+    _port = int(os.environ.get("SI_PORT", "5000"))
     socketio = app.extensions.get("control_socketio")
     if socketio is not None:
-        socketio.run(app, host="0.0.0.0", port=5000, debug=False, allow_unsafe_werkzeug=True)
+        socketio.run(app, host="0.0.0.0", port=_port, debug=False, allow_unsafe_werkzeug=True)
     else:
-        app.run(host="0.0.0.0", port=5000, debug=False, threaded=True)
+        app.run(host="0.0.0.0", port=_port, debug=False, threaded=True)
 
 if __name__ == "__main__":
     main()
-

@@ -1,0 +1,45 @@
+{
+  "format": "Shorts",
+  "urun": "Omega 3 Kapsül 60'lı",
+  "kategori": "genel",
+  "durum": "ready_for_render",
+  "olusturma": "2026-11-28T14:10:48",
+  "sahneler": [
+    {
+      "saniye": "0-3",
+      "bolum": "hook",
+      "metin": "Bir müşteri Omega 3 Kapsül 60'lı ile ne yaşadığını anlattı",
+      "gorsel_prompt": "Omega 3 Kapsül 60'lı — hook sahnesi, 9:16, profesyonel ışık"
+    },
+    {
+      "saniye": "3-8",
+      "bolum": "problem",
+      "metin": "İhtiyaç duyulan ürünü güvenilir, uygun fiyatlı ve hızlı kargo ile bulmak zor.",
+      "gorsel_prompt": "Omega 3 Kapsül 60'lı — problem sahnesi, 9:16, profesyonel ışık"
+    },
+    {
+      "saniye": "8-18",
+      "bolum": "solution",
+      "metin": "Çözüm: Omega 3 Kapsül 60'lı. Doğrulanmış tedarikçi + şeffaf fiyat + kolay iade ile risksiz alışveriş. Sadece 185.00.",
+      "gorsel_prompt": "Omega 3 Kapsül 60'lı — solution sahnesi, 9:16, profesyonel ışık"
+    },
+    {
+      "saniye": "18-25",
+      "bolum": "proof",
+      "metin": "Kanıt: Gerçek ürün videosu + müşteri puanı + iade garantisi.",
+      "gorsel_prompt": "Omega 3 Kapsül 60'lı — proof sahnesi, 9:16, profesyonel ışık"
+    },
+    {
+      "saniye": "25-30",
+      "bolum": "cta",
+      "metin": "Link profilde 👆 Stoklar sınırlı — acele edin → https://www.trendurunlermarket.com/omega-3",
+      "gorsel_prompt": "Omega 3 Kapsül 60'lı — cta sahnesi, 9:16, profesyonel ışık"
+    }
+  ],
+  "metin": "Bir müşteri Omega 3 Kapsül 60'lı ile ne yaşadığını anlattı İhtiyaç duyulan ürünü güvenilir, uygun fiyatlı ve hızlı kargo ile bulmak zor. Çözüm: Omega 3 Kapsül 60'lı. Doğrulanmış tedarikçi + şeffaf fiyat + kolay iade ile risksiz alışveriş. Sadece 185.00. Kanıt: Gerçek ürün videosu + müşteri puanı + iade garantisi. Link profilde 👆 Stoklar sınırlı — acele edin → https://www.trendurunlermarket.com/omega-3",
+  "cta_link": "https://www.trendurunlermarket.com/omega-3",
+  "uyumlu_moduller": [
+    "short_video_synthesizer.py (script alani)",
+    "uretim_motoru.py (gorsel_prompt -> kling)"
+  ]
+}

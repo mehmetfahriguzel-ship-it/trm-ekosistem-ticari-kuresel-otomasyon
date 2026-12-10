@@ -1,4 +1,10 @@
 # -*- coding: utf-8 -*-
+import sys
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
 """
 TRM Nirvana v3.0 - REPORTING_MASTER_AGENT
 Autonomous expert agent for system-wide log analysis and business intelligence reporting.

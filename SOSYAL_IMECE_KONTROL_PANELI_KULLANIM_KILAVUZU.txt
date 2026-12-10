@@ -1,0 +1,172 @@
+================================================================================
+SOSYAL İMECE KÜRESEL EKOSİSTEM MERKEZİ OTONOM PANELİ — KULLANIM KILAVUZU
+Dosya: SOSYAL_İMECE_KURESEL_EKOSİSTEM_KONTROL_PANELI.html
+Tarih: 05.12.2026
+================================================================================
+
+İÇİNDEKİLER
+  1) Paneli Başlatma
+  2) Genel Yapı (6 Panel)
+  3) Ses Sistemi (Ses Açma / Ses Kapama / BAŞLAT / KAPAT)
+  4) Volkan'ın Açıklama Sistemi (Tıklanabilir Yazılar)
+  5) Panel Bazında Özellikler
+  6) Sık Karşılaşılan Sorunlar
+
+
+--------------------------------------------------------------------------------
+1) PANELİ BAŞLATMA
+--------------------------------------------------------------------------------
+• HTML dosyasını çift tıklayıp tarayıcıda açın (Chrome/Edge önerilir).
+• Sesli özellikler için önce mutlaka bir ses butonuna basın:
+    - "🔓 Volkan 001 AI Ajanı BAŞLAT"  → karşılama konuşması + 1200 ajan başlar
+    - veya herhangi bir paneldeki "🔊 Ses Açma"
+• Tarayıcı mikrofon/ses izni isterse "İzin Ver" deyin.
+• Değişikliklerin görünmesi için Ctrl+F5 (hard refresh) yapın.
+
+• TicaretAI panelinin çalışması için arka planda sunucu gerekir:
+    - PANEL_BASLAT.bat            → port 5003 (önerilen, /ticaret mount)
+    - TicaretAI\baslat.bat        → port 5002 (bağımsız)
+  Sunucu kapalıysa panel "TicaretAI sunucusu bulunamadı" mesajı gösterir;
+  sekmeye tekrar tıklamak yeniden dener.
+
+
+--------------------------------------------------------------------------------
+2) GENEL YAPI — 6 PANEL (üstteki numaralı butonlar veya tuşlar 1-6)
+--------------------------------------------------------------------------------
+1 → 🚀 Ultimate Komuta Merkezi      : 1200 ajanlık otonom ekosistem, akış
+                                     alanı, radar, REA Pipeline, Kara Kutu
+2 → 📊 Ana Gösterge Paneli          : 10 kule sağlık, telemetri, talepler,
+                                     SMDA hızlı kontrol, sağlık endeksi
+3 → 🧠 Gelişmiş AI + SMDA Paneli    : AI modülü, dil doğruluğu, SMDA tam
+                                     kontrol, canlı log, döngü takvimi
+4 → 🎛️ Komuta Merkezi / Drive Sosyal: Platform kontrolü, medya üretimi,
+                                     CEO onay paneli, canlı konsol, acil durum
+5 → 🤖 J.A.R.V.I.S. Agent Ecosystem : Modüler ajan metrikleri, radar, teklifler,
+                                     talepler, takvim, gelir, komut akışı
+6 → 🛒 TicaretAI Müşteri Avcısı     : Küresel firma bulma, e-posta taslağı,
+                                     sözleşme, tam otomasyon (sunucu gerekir)
+
+
+--------------------------------------------------------------------------------
+3) SES SİSTEMİ
+--------------------------------------------------------------------------------
+🔊 SES AÇMA (her panelin başında)
+  • Volkan'ın sesli asistanını açar.
+  • Volkan der: "Şu an ses açıldı."
+
+🔓 VOLKAN 001 AI AJANI BAŞLAT (Ultimate paneli)
+  • Volkan der: "Sayın başkanım, Sosyal İmece Küresel Ekosistem Merkezi
+    Otonom Paneline hoş geldiniz. Ben Volkan 001 yapay zeka ajanınızım.
+    1200 yapay zeka ajanı ile komutlarınızı bekliyoruz."
+  • Ses motoru açılır, panel kilidi kalkar, ajanlar göreve başlar.
+
+🔇 SES KAPAMA (her panelin başında)
+  • TÜM sesleri kalıcı kapatır: Volkan, Bilgehan (kılavuz okuyucu) ve
+    ses üreten her şey susar.
+  • Kapandıktan sonra hiçbir butona basılsa bile Volkan konuşmaz.
+  • Panel kilitlenir (butonlar devre dışı kalır).
+
+⏻ KAPAT (Ultimate paneli)
+  • Volkan der: "Sayın başkanım, bir sonraki komutlarınızı yerine
+    getirmek üzere şimdilik hoşcakalın, kendinize iyi bakın."
+  • Tüm ajanlar durdurulur, sesler kalıcı kapatılır.
+
+NOT: Ses Kapama'dan sonra tekrar ses istiyorsanız "🔊 Ses Açma" veya
+"🔓 BAŞLAT" butonuna basmanız yeterlidir.
+
+
+--------------------------------------------------------------------------------
+4) VOLKAN'IN AÇIKLAMA SİSTEMİ — TIKLANABİLİR YAZILAR
+--------------------------------------------------------------------------------
+• Paneldeki başlıklar, kart başlıkları ve açıklama metinleri tıklanabilir.
+  Üzerine gelince mavi çerçeve belirir.
+• Tıkladığınızda Volkan sırayla şunları anlatır:
+    1) Adı
+    2) Ne işe yarar
+    3) Ne işi yapar
+    4) İşin sonunda ne sonuç olur
+  Aynı açıklama ekranın köşesindeki Volkan baloncuğunda da yazıyla görünür.
+• Örnek: "🏰 Sistemin 10 Kule Sağlık Durumu" kartına tıklayınca her kulenin
+  görevi anlatılır. 10 kule penceresinin her biri de ayrı butondur.
+• Alt kısımdaki "📋 Öğe Rehberi" bölümleri her panelin butonlarını
+  4 satırlık açıklamayla listeler ve tıklanabilir.
+• Ses kapalıysa Volkan konuşmaz ama açıklama baloncuğu yine görünür.
+
+
+--------------------------------------------------------------------------------
+5) PANEL BAZINDA ÖNE ÇIKAN ÖZELLİKLER
+--------------------------------------------------------------------------------
+PANEL 1 — ULTIMATE KOMUTA MERKEZİ
+  • 🔓 BAŞLAT / ⏻ KAPAT : sistemi başlat/kapat
+  • 🐉 Akış Alanı       : aynı anda en fazla 24 ajanı canlı akışta gösterir
+  • 🕳️ Kara Kutu        : hatalı ajanları onarım için ayırır, sonra geri verir
+  • 🧠 REA Pipeline     : metin görevini AI'a çalıştırır (tek/çift aşamalı)
+  • 🎙️ Sesli Eylemler   : hazır raporları tek tıkla okutma
+  • Klavye 1-6         : panel değiştirir
+
+PANEL 2 — ANA GÖSTERGE
+  • 🏰 10 Kule          : güvenlik/kurtarma/veri/performans vb. sağlık
+  • ⚡ Hareket / 🔍 Yeniden Tara : kule animasyonu ve tarama
+  • 📈 Telemetri        : canlı metrik osiloskobu
+  • ⚙️ SMDA Hızlı Kontrol : test veya onaylı canlı dağıtım
+  • 💠 Derin Teşhis     : sağlık endeksini kalibre eder
+
+PANEL 3 — GELİŞMİŞ AI + SMDA
+  • 🧠 AI Test          : yapay zeka modülünü doğrular
+  • ⚙️ SMDA Tam Kontrol : başlat/durdur/dry-run/özel dakika
+  • 🖥️ SMDA Canlı Log   : her işlemin zaman damgalı kaydı
+  • 📅 Döngü Takvimi    : son 30 günün dağıtım döngüleri
+
+PANEL 4 — KOMUTA MERKEZİ / DRIVE SOSYAL
+  • 📡 8 Kanallı Telemetri : WhatsApp, CPU, RAM, AI, SMDA, gecikme, hata, TRM
+  • 📢 Platform Kontrolü   : platform aç/kapat + toplu yayın
+  • 🎬 Medya Üret          : metinden ses/görsel/video üretimi
+  • 👑 CEO Yönetim Paneli  : erişim onayı, pasif alma, çıkışa zorlama
+  • 🚨 ACİL DURUM           : tüm otonom süreçleri durdurur (Global Lock)
+  • 📺 Canlı Medya          : üretilen içeriği önizleme penceresinde gösterir
+
+PANEL 5 — J.A.R.V.I.S.
+  • Üstteki modül butonları: Metrikler, Radar, Ajanlar, Teklifler,
+    Talepler, Takvim, Gelir, Kategoriler, Komut Akışı
+  • Alt komut satırı: yazılı komut + 🎤 mikrofonla sesli komut
+  • Her modül butonuna basınca Volkan o ekranı anlatır
+
+PANEL 6 — TİCARETAI MÜŞTERİ AVCISI (sunucu gerekir)
+  • 🚀 Tek Tıkla Tam Otomasyon : ürün+ülke → firma bul → ulaş → sözleşme
+  • 📇 Firmalar : ekle, web'den ara, CSV/JSON aktar, dışa aktar, sil
+  • ✉️ E-posta Taslakları : 12+ dilde taslak, çeviri, takip planı, SMTP test
+  • 📄 Komisyon Sözleşmeleri : taslak/gönderildi/onaylandı durumları
+  • ⚙️ Ayarlar : SMTP bilgileri (şifre "***" maskelenir)
+
+
+--------------------------------------------------------------------------------
+6) SIK KARŞILAŞILAN SORUNLAR
+--------------------------------------------------------------------------------
+• Sayfa boş/bozuk görünüyorsa        → Ctrl+F5 ile yenileyin
+• Ses gelmiyor                        → 🔊 Ses Açma veya 🔓 BAŞLAT'a basın,
+                                        tarayıcı ses iznini onaylayın
+• Hiçbir buton konuşmuyor            → 🔇 Ses Kapama aktif demektir;
+                                        🔊 Ses Açma ile normale dönün
+• Butonlar tıklanmıyor               → Panel kilitli olabilir;
+                                        önce 🔓 BAŞLAT'a basın
+• TicaretAI boş ekran                → PANEL_BASLAT.bat çalışıyor mu?
+                                        Sekmeye tekrar tıklayın
+• Volkan Türkçe ses bulamadı uyarısı → Tarayıcıda tr-TR sesi yok;
+                                        metin modunda çalışmaya devam eder
+• Kılavuzu sesli okutmak             → "📘 Kılavuz" → "🔊 Tümünü Oku"
+                                        (Bilgehan sesi; Ses Kapama'da susar)
+
+
+================================================================================
+VOLKAN KONUŞMA ÖRNEKLERİ
+================================================================================
+BAŞLAT   : "Sayın başkanım, Sosyal İmece Küresel Ekosistem Merkezi Otonom
+            Paneline hoş geldiniz. Ben Volkan 001 yapay zeka ajanınızım.
+            1200 yapay zeka ajanı ile komutlarınızı bekliyoruz."
+KAPAT    : "Sayın başkanım, bir sonraki komutlarınızı yerine getirmek üzere
+            şimdilik hoşcakalın, kendinize iyi bakın."
+PANEL    : "Sayın başkanım, [panel adı] panelindesiniz. Ne işe yarar: ...
+            Ne işi yapar: ... Sonuç: ..."
+ÖGE      : "Sayın başkanım, [öğe adı]. Ne işe yarar: ... Ne işi yapar: ...
+            Sonuç: ..."
+================================================================================

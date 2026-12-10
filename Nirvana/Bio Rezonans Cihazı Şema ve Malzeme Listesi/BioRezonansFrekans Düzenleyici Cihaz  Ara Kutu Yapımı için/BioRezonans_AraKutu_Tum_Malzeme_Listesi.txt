@@ -1,0 +1,101 @@
+================================================================================
+BIOREZONANS NIRVANA 3X - DIJITAL ARA KUTU v2 (DOGRTLMTILMIS TASARIM)
+Firmware pinout: esp32_firmware.ino ile BIREBIR uyumlu
+================================================================================
+
+MIMARI (tek gercek kaynak: esp32_firmware.ino)
+--------------------------------------------------------------------------------
+  12V DC adaptör
+    -> LM2596 buck -> 5V bus
+    -> AMS1117-3.3 -> 3.3V bus (ESP32 + modüller)
+  ESP32-WROOM-32 dev kart
+    SPI (bit-bang, Adafruit_AD9833):  GPIO25=FSYNC  GPIO26=MOSI  GPIO27=SCK
+    I2C (Wire, ADS1115):              GPIO21=SDA   GPIO22=SCL
+    GSR yedek analog pin:            GPIO34 (ADC1_CH6)
+    Nabız yedek analog pin:          GPIO35 (ADC1_CH7)
+    Seri/WebSocket:                  UART0 (USB) + WiFi SoftAP "BioAura_Network"
+  AD9833 DDS modül  -> 0.1Hz-12.5MHz sinüs/kare/testere
+  ADS1115 16-bit ADC -> GSR/biyo-empedans ölçümü (A0)
+  Analog çıkış katı: op-amp (TL072/TDA2030) + 100-1kΩ koruyucu direnç + TVS
+  Elektrotlar: paslanmaz çelik silindirler / bakır ayak pedalları
+
+FIRMWAREDE YAPILAN GÜNCELLEME
+  - ADS1115 I2C desteği eklendi (adres 0x48, A0-GND, ±6.144V, 128SPS)
+  - GSR okuma sırası: ADS1115 A0 -> yoksa GPIO34 simülasyon
+  - Seri log: "OK:ADS1115_DETECTED" / "WARN:ADS1115_NOT_FOUND"
+
+--------------------------------------------------------------------------------
+A) ELEKTRONIK BILESENLER (satin alma listesi)
+--------------------------------------------------------------------------------
+
+Mikrodenetleyici & Modüller
+  [ 1] ESP32-WROOM-32 DevKit (38 pin, USB)                    x1
+  [ 2] AD9833 DDS sinyal jeneratör modülü (0.1Hz-12.5MHz)      x1
+  [ 3] ADS1115 16-Bit 4-kanal I2C ADC modülü (adres 0x48)      x1
+  [ 4] MCP4725 12-Bit DAC modülü (I2C) — opsiyonel genlik     x1
+  [ 5] CP2102'li harici USB-UART — sadece harici kart için    x1
+
+Güç Katı
+  [ 6] LM2596 DC-DC buck modül (12V->5V)                       x1
+  [ 7] AMS1117-3.3 LDO modül (5V->3.3V)                        x1
+  [ 8] 470µF/25V + 100µF/25V elektrolitik kapasitör            x2
+  [ 9] 100nF seramik kapasitör (104)                           x4
+  [10] 1N4007 diyot (ters polarite koruma)                     x2
+  [11] 5mm kırmızı LED + 1kΩ direnç (güç göstergesi)           x1
+
+Analog Çıkış Katı (vücut bağlantısı)
+  [12] TL072 / TDA2030 op-amp (veya PAM8403 class-D)           x1-2
+  [13] Koruyucu direnç 470Ω-1kΩ 1/4W (çıkış serisi)            x2
+  [14] TVS diyot / zener (kibrit uçları koruması)              x1
+  [15] 10Ω + 100nF RC snubber (bobin çıkışı)                   x1
+
+Ölçüm Girişi
+  [16] INA128 enstrümantasyon amplifikatör modülü — GSR hassasiyeti için opsiyonel x1
+  [17] GSR/parmak elektrot girişi için 2-pin klemens          x1
+
+Klemensler & Bağlantı (PCB vidalı, 5.08mm)
+  [18] 2'li klemens — 12V giriş (J1)                           x1
+  [19] 3'li klemens — A0/A1 elektrot çıkışı (J2)               x1
+  [20] 3'li klemens — AC çıkış / bobin (J3)                    x1
+  [21] 4'li klemens — FREQ ADJ / panel pot (J4)                x1
+  [22] Panel tipi banan soket çifti (kırmızı+siyah)            x2
+
+--------------------------------------------------------------------------------
+B) BOBIN VE ELEKTROT (temassiz/toksiyon taraf)
+--------------------------------------------------------------------------------
+  [23] Möbiüs skaler bobin: bifilar 180° çift sarım, 0.50mm
+       (24AWG) emaye bakır tel, 100-250µH, 8-16Ω, Ø8-10cm     x1
+  [24] Paslanmaz çelik/pirinç el silindirleri (elektrot)       x1 çift
+  [25] Altın kaplama bobin sarım aparatı                       x1
+  [26] Bakır plaka ayak pedalları (medikal iletken)            x1 çift
+  [27] Kafa bandı + kafa elektrotu                             x1
+  [28] Parmak/bilek elektrot-aparat seti                       x1 takım
+
+--------------------------------------------------------------------------------
+C) KABLO VE SARF
+--------------------------------------------------------------------------------
+  [29] AWG22 silikon çok telli bakır kablo seti                 x1 set
+  [30] BNC konnektör + korumalı (shielded) kablolar             x1 takım
+  [31] ECG/EEG iletken jel, alkollü mendil, sarma bandı         x1 set
+  [32] Kablo rakoru PG7/PG9, izolasyon bandı, termoshop        x1 set
+
+--------------------------------------------------------------------------------
+D) KASA / MONTAJ
+--------------------------------------------------------------------------------
+  [33] ABS proje kutusu ~150x100x50mm                          x1
+  [34] DC jak 2.1/5.5mm panel tipi                              x1
+  [35] 2-pin rocker power switch                                x1
+  [36] 10k/50k lineer panel potansiyometresi + topuz            x1
+  [37] M3 standoff seti + vida/pul                             x1 set
+  [38] 12V 3A adaptör (harici)                                  x1
+
+--------------------------------------------------------------------------------
+E) YAZILIM
+--------------------------------------------------------------------------------
+  esp32_firmware.ino  (Arduino IDE: esp32 core + Adafruit_AD9833)
+    Pinler: FSYNC=25  MOSI=26  SCK=27  SDA=21  SCL=22
+    Komut: FREQ:[hz];PHASE:[oran];ACTION:START|STOP  (115200 baud)
+    WebSocket: WiFi AP "BioAura_Network" port 81
+    GSR: ADS1115 A0 öncelikli, GPIO34 yedek
+  Python backend: bilgehan_agent.py (:8000) -> FREQ komutlarını köprüler
+================================================================================

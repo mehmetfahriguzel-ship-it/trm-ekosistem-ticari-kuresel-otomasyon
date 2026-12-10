@@ -10,7 +10,10 @@ from pathlib import Path
 
 
 ROOT_DIR = Path(__file__).resolve().parent
-TEMPLATE_DIR = ROOT_DIR / "Uluslararası TRM Otonom Ekosistemi"
+# Sablon = bu projenin kendisi (en guncel surum).
+# Onceden "Uluslararası TRM Otonom Ekosistemi" adinda ayri bir paket
+# kopyasi bekleniyordu; o klasor artik yok, bu yuzden kok dizin sablon.
+TEMPLATE_DIR = ROOT_DIR
 IGNORE_NAMES = {
     ".git",
     "__pycache__",
@@ -20,6 +23,14 @@ IGNORE_NAMES = {
     ".streamlit-lib",
     ".python-libs",
     ".python-user",
+    ".user-python",
+    ".ngrok-lib",
+    "gstack",
+    ".aider.tags.cache.v4",
+    "Uluslararası TRM Otonom Eko Sistemi",
+    "Uluslararası TRM Otonom Ekosistemi grupları",
+    "kurmakistediginfirmaadi",
+    "SosyalImece_Fazlalik_Yedek",
 }
 
 
@@ -102,7 +113,7 @@ def clone_company_system(company_name, start_guardian=True):
     shutil.copytree(
         TEMPLATE_DIR,
         target_dir,
-        ignore=shutil.ignore_patterns(*IGNORE_NAMES),
+        ignore=shutil.ignore_patterns(*IGNORE_NAMES, target_dir.name),
     )
 
     guardian_source = TEMPLATE_DIR / "guardian_agent.py"

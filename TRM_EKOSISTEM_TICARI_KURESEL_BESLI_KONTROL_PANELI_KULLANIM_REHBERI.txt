@@ -3,7 +3,7 @@ TRM EKOSISTEM TICARI KURESEL OTOMASYON - "Besli Kontrol Paneli"
 A'DAN Z'YE KULLANIM REHBERI (RENK KODLU, EN UFAK AYRINTI SEVİYESİNE KADAR)
 ================================================================================
 
-Hedef dosya : C:\Users\Habitat\Desktop\trm-ekosistem-ticari-kuresel-otomasyon
+Hedef dosya : C:\Users\Habitat\Desktop\sosyal_imece_kuresel_ekosistem
                \TRM_EKOSISTEM_TICARI_KURESEL_BESLI_KONTROL_PANELI.html
 Boyut       : 212.721 bayt / 4.676 satir (tek dosya, harici CSS/JS dosyasi YOK)
 Hazirlanma  : 2026-10-22
@@ -521,7 +521,7 @@ BOLUM 10 - KURULUM: PANELI ACMAK VE BAGLANTIYI GERCEKTEN KURMAK
 --------------------------------------------------------------------------------
 
 ADIM 1 - Dosyayi acin
-  C:\Users\Habitat\Desktop\trm-ekosistem-ticari-kuresel-otomasyon\
+  C:\Users\Habitat\Desktop\sosyal_imece_kuresel_ekosistem\
   TRM_EKOSISTEM_TICARI_KURESEL_BESLI_KONTROL_PANELI.html dosyasina cift tiklayin
   (Edge/Chrome). Dosya adres cubugunda file:///... ile baslar. Bu onemli, cunku:
 
