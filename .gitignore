@@ -79,9 +79,3 @@ data/nirvana_emniyet/yedek/
 
 # Arsivlenmis git deposu ve kisisel/buyuk dosyalar
 _git_arsiv/
-UTEYKDER_FAHRI_UYE_ARSIVI/
-UTEYKDER_UYE_BELGELER/
-data/avatars/
-SadTalker/
-.vendor/
-cloudflared.exe
