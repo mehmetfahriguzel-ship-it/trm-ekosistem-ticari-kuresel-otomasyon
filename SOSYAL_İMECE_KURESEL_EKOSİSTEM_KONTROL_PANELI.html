@@ -2518,6 +2518,8 @@
 </div>
 <button onclick="var e=document.getElementById('volkan-is-merkezi');e.style.display=e.style.display==='none'?'flex':'none';" title="Volkan İş Merkezi"
   style="position:fixed;left:12px;bottom:12px;z-index:9999;background:rgba(15,15,28,.95);border:1px solid rgba(120,140,255,.4);color:#dfe3ff;border-radius:20px;padding:6px 14px;font-size:12px;cursor:pointer;">📋 İşler</button>
+<button onclick="fetch('/api/volkan/komut',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({komut:'demo'})}).then(r=>r.json()).then(d=>{alert(d.mesaj||'Demo işi başlatıldı');});" title="DemoAtolye — interaktif demo üret"
+  style="position:fixed;left:12px;bottom:44px;z-index:9999;background:rgba(15,15,28,.95);border:1px solid rgba(52,211,153,.4);color:#dfe3ff;border-radius:20px;padding:6px 14px;font-size:12px;cursor:pointer;">🎬 Demo</button>
 <script>
 (function(){
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}

@@ -1,0 +1,63 @@
+{
+  "baslik": "TicaretAI Ekosistemi",
+  "altbaslik": "Otonom B2B ticaret + icerik uretim sistemi — canli demo",
+  "adimlar": [
+    {
+      "dosya": "ekranlar/01.png",
+      "baslik": "Kontrol Paneli",
+      "metin": "Tum sistem tek ekrandan: kampanyalar, cevap takibi, gunluk otonom isler.",
+      "hotspotlar": [
+        {
+          "x": 22,
+          "y": 30,
+          "etiket": "B2B Kampanyalar",
+          "metin": "Dunyadan alici ve tedarikci firmalara otomatik cok dilli e-posta kampanyalari."
+        },
+        {
+          "x": 78,
+          "y": 30,
+          "etiket": "Cevap Takibi",
+          "metin": "Gelen mailler IMAP ile taranir, cevap verenler otomatik isaretlenir."
+        }
+      ]
+    },
+    {
+      "dosya": "ekranlar/02.png",
+      "baslik": "Volkan 001 Is Yonetici",
+      "metin": "Her gorev ayri klasorde, birbirine karismadan 7/24 calisir. Siz sadece komut verirsiniz.",
+      "hotspotlar": [
+        {
+          "x": 78,
+          "y": 30,
+          "etiket": "Komut Merkezi",
+          "metin": "'is baslat video', 'derya cevap', 'isler' gibi komutlar — panel acik/kapali fark etmez."
+        },
+        {
+          "x": 50,
+          "y": 66,
+          "etiket": "Is Kayitlari",
+          "metin": "Her isin kendi log'u ve ciktilari var — tam denetlenebilirlik."
+        }
+      ]
+    },
+    {
+      "dosya": "ekranlar/03.png",
+      "baslik": "Icerik Fabrikasi",
+      "metin": "Gunluk urun videosu + caption + affiliate link — sosyal medyada komisyon getirisi.",
+      "hotspotlar": [
+        {
+          "x": 50,
+          "y": 25,
+          "etiket": "Video Ciktilari",
+          "metin": "15 saniyelik dikey videolar, Turkce seslendirmeli, story formatinda."
+        },
+        {
+          "x": 85,
+          "y": 70,
+          "etiket": "Yayim",
+          "metin": "6 sosyal hesap Metricool'a baglaninca tam otomatik yayinlanir."
+        }
+      ]
+    }
+  ]
+}

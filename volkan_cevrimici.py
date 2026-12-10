@@ -20,6 +20,7 @@ from datetime import datetime, timedelta
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 TICARET = os.path.join(BASE, "TicaretAI")
+DEMO = os.path.join(BASE, "DemoAtolye")
 IS_KOK = os.path.join(BASE, "data", "volkan_isler")
 DERYA_API = "http://127.0.0.1:8000"
 TICARET_API = "http://127.0.0.1:5003/ticaret/api"
@@ -145,6 +146,14 @@ def _is_calistir(job, komut):
             _derya_is(job, p.get("gorev", ""))
         elif tip == "script":
             _calistir_script(job, p["script"])
+        elif tip == "demo_uret":
+            kaynak = p.get("kaynak") or os.path.join(DEMO, "ornek")
+            if not os.path.isabs(kaynak):
+                kaynak = os.path.join(BASE, kaynak)
+            cikti = os.path.join(IS_KOK, job["id"], "cikti", "demo.html")
+            _log_yaz(job["id"], f"Demo üretiliyor: {kaynak} -> {cikti}")
+            _calistir_script(job, os.path.join(DEMO, "demo_uret.py"),
+                             [kaynak, cikti])
         else:
             # gunluk is tipleri -> script eslesmesi
             eslesme = {t[0]: t[2] for t in GUNLUK_ISLER}
@@ -265,7 +274,8 @@ def cekirdek_durdur():
 KOMUT_YARDIM = (
     "Volkan komutları:\n"
     "• derya <görev> — Sanal El DERYA ajanına görev ver\n"
-    "• iş başlat video / lead / ilan / takip / mail\n"
+    "• iş başlat video / lead / ilan / takip / mail / sosyal\n"
+    "• demo [klasör] — interaktif ürün demosu üret (DemoAtolye)\n"
     "• işler — aktif iş listesi\n"
     "• iptal <iş-id> — işi durdur\n"
     "• durum — sistem özeti"
@@ -318,6 +328,13 @@ def komut_isle(metin):
         return {"success": True, "mesaj": f"DERYA ajanına sevk edildi (iş {is_id}). "
                 f"İlerlemeyi 'işler' ile izleyebilirsiniz."}
 
+    if "demo" in k or "gosterim" in k or "tanitim videosu degil demo" in k:
+        m2 = re.search(r"demo\s+(\S+)", k)
+        kaynak = m2.group(1) if m2 else ""
+        is_id = is_baslat("demo_uret", f"Demo üretimi{': '+kaynak if kaynak else ' (örnek)'}",
+                          {"kaynak": kaynak})
+        return {"success": True, "mesaj": f"Demo üretimi başladı (iş {is_id}). "
+                f"Çıktı: data/volkan_isler/{is_id}/cikti/demo.html"}
     if "video" in k:
         is_id = is_baslat("affiliate_video", "Affiliate ürün videosu",
                           {"script": os.path.join(TICARET, "affiliate_video_uret.py")})

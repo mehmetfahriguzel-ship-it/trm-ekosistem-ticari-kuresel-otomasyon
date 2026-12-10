@@ -1,0 +1,50 @@
+=============================================================
+DEMO ATOLYE — Supademo tarzi interaktif demo uretici
+=============================================================
+
+NE YAPAR?
+Ekran goruntulerinize tiklanabilir "hotspot" noktalari koyar,
+adim adim anlatilan tek dosyalik HTML demo ciktisi verir.
+Karsi taraf linki/dosyayi acinca kendi hizinda tiklar.
+
+=============================================================
+KENDI DEMONUZU YAPMA (3 adim)
+=============================================================
+
+1) KLASOR OLUSTUR:  DemoAtolye\benim_demo\
+   icine  ekranlar\  adinda klasor + PNG ekran goruntuleri koy
+   (Win+Shift+S ile ekran goruntusu alip PNG olarak kaydet)
+
+2)  adimlar.json  dosyasi olustur (ornek\adimlar.json'a bak):
+
+   {
+     "baslik": "Sistemin Adi",
+     "altbaslik": "Kisa aciklama",
+     "adimlar": [
+       {
+         "dosya": "ekranlar/01.png",
+         "baslik": "Adim basligi",
+         "metin": "Aciklama metni",
+         "hotspotlar": [
+           {"x": 50, "y": 30, "etiket": "Baslik", "metin": "Detay"}
+         ]
+       }
+     ]
+   }
+
+   x,y = ekran goruntusundeki noktanin YUZDE konumu (0-100).
+   Or: sag ust kose ~ x:90 y:10 | orta ~ x:50 y:50
+
+3) CALISTIR:
+   cd C:\Users\Habitat\Desktop\DemoAtolye
+   python demo_uret.py benim_demo benim_demo.html
+
+   Cikti tek dosya — tarayicida acilir, isterseniz
+   GitHub Pages / Netlify / Google Drive ile paylasabilirsiniz.
+
+=============================================================
+ORNEK HAZIR
+=============================================================
+DEMO_ORNEGI_TICARETAI.html  (masa ustunde) — TicaretAI panelinin
+ornek demosu, 3 adim + 5 hotspot.
+=============================================================
